@@ -1,0 +1,66 @@
+{
+  "schema": "ce.residue-sample/1",
+  "frozen": "2026-12-06",
+  "leg": "residue_replay_sample",
+  "instrument": "40948fbb55e7fb5b77a5bdf9e8199d5327fb5f34",
+  "corpus": {
+    "sessions": 1904,
+    "excluded_sessions": 18,
+    "live_sessions": 5,
+    "subagent_records": 3173,
+    "unreadable_records": 0,
+    "quiet_minutes": 60,
+    "exclusions": ["this repository", "the owner's personal archive", "four projects that hold copies of it"]
+  },
+  "population": {
+    "total": 16339,
+    "whole_main": 5887,
+    "whole_subagent": 0,
+    "fragment_main": 2586,
+    "fragment_subagent": 7866,
+    "outside": {"blind": 23391, "unapplied": 0, "unjudged": 3258, "oversize": 0},
+    "sessions_with_population": 20,
+    "largest_session_population": 11645,
+    "continuation_summaries_skipped": 812
+  },
+  "filters_admit": {
+    "neg": 5514, "told": 52, "commented": 1311, "shell": 206, "switched": 762, "overridden": 366, "inverse": 908,
+    "commented_exact": 0, "commented_broad": 1311
+  },
+  "strata": [
+    {"name": "random", "target": 200, "cap": 10, "filled": 182},
+    {"name": "neg", "target": 40, "cap": 5, "filled": 40},
+    {"name": "told", "target": 40, "cap": 5, "filled": 23},
+    {"name": "commented", "target": 40, "cap": 5, "filled": 40},
+    {"name": "shell", "target": 40, "cap": 5, "filled": 30},
+    {"name": "switched", "target": 40, "cap": 5, "filled": 40},
+    {"name": "overridden", "target": 40, "cap": 5, "filled": 40},
+    {"name": "inverse", "target": 40, "cap": 5, "filled": 40}
+  ],
+  "sample": {"events": 435, "sessions": 20, "largest_per_session": 45, "oversize_line": 0, "vanished": 0},
+  "labelling": {
+    "passes": 2, "labelled_a": 435, "labelled_b": 435, "malformed": 0,
+    "agreed": 408, "agreed_with_label": 38,
+    "differ": 27, "a_only": 19, "b_only": 4, "both_differ": 4
+  },
+  "arbitration": {
+    "rulings": 27,
+    "positives_read": 38, "positives_overturned": 2,
+    "negatives_read": 30, "negatives_overturned": 1
+  },
+  "truth": {
+    "with_label": 53, "without_label": 382, "unsure_rows": 25, "payload_rows": 17,
+    "basis": {"agreed": 340, "checked": 65, "arbitrated": 27, "overturned": 3},
+    "rows": {
+      "erased-prose": [6, 3], "erased-label": [0, 0], "instructed-avoid": [0, 0], "instructed-remove": [1, 1],
+      "mark-vocabulary": [1, 0],
+      "commented": [0, 0], "shell": [0, 0], "switched": [0, 0], "overridden": [0, 0], "inverse": [0, 0],
+      "other": [46, 28]
+    }
+  },
+  "sha256": {
+    "events": "e134b7a955e10d5ff4d0c80d697d337ecb85f033c71a3346ca53d139919f8d80",
+    "sessions": "df95b34e91588267ce8673f931cba9a249f4553b943aac7af11be528bccb43cd",
+    "truth": "37b38a93f8c6fd8f87cf3d2859055b257f1717c4450a5583071742142e62dbb2"
+  }
+}
