@@ -110,6 +110,14 @@ tombstone3 =
   \# An avoid frame is a negation immediately followed by a verb.\n\
   \avoid_neg_en = [\"don't\", 'do not', 'never', 'no more']\n\
   \avoid_verb_en = ['write', 'add', 'mention', 'include', 'use', 'say']\n\
+  \# An avoid frame is read only when it opens its clause (plan v2.36\n\
+  \# step 4): scanning back from it, past filler words only (these, and\n\
+  \# in Chinese `zh_lead` too), the scan reaches the sentence start, a\n\
+  \# clause break, or a coordinating word, which opens a clause of its own.\n\
+  \avoid_lead_en = ['please', 'just', 'absolutely', 'really', 'also']\n\
+  \avoid_lead_zh = ['你们', '你', '咱们', '咱', '我们', '请', '千万', '一定']\n\
+  \avoid_coord_en = ['and', 'but', 'or', 'then', 'so', 'plus']\n\
+  \avoid_coord_zh = ['并且', '而且', '并', '且', '同时', '然后', '另外', '也']\n\
   \avoid_neg_zh = ['不要', '别', '不许', '禁止']\n\
   \avoid_verb_zh = ['写', '加', '提', '用', '说', '出现']\n\
   \# A negation followed by one of these keeps what follows (`don't\n\
@@ -136,13 +144,26 @@ tombstone3 =
   \zh_join = ['和', '及', '与', '或', '跟', '以及', '还有']\n\
   \# Clause breaks (chars, read like `quote_open`): a walk does not\n\
   \# cross one once it has bound or skipped a plain word.\n\
-  \clause = [',', ';', ':', '，', '；', '：']\n\
-  \# An instruction binds the prompt that gave it and this many prompts\n\
+  \clause = [',', ';', ':', '，', '；', '：']\n"
+
+-- | The [tombstone] table's last part (plan v2.36 steps 3 and 4): the
+-- instruction's lifetime and binding shapes, the negation reach of an
+-- instructed prose row, and the prompt's sentence cap.
+tombstone4 :: String
+tombstone4 =
+  "# An instruction binds the prompt that gave it and this many prompts\n\
   \# after it (plan v2.36 step 3, the lifetime).\n\
   \instruct_live_prompts = 2\n\
   \# The shapes whose names bind (1 quoted | 2 ident | 4 declared): a\n\
   \# name admitted only by the generic floors (8) binds nothing.\n\
-  \instruct_bind_shapes = 7\n"
+  \instruct_bind_shapes = 7\n\
+  \# An instructed prose row's second evidence: a negation or absence\n\
+  \# form within this many words of a bound name, no clause break\n\
+  \# between (plan v2.36 step 4).\n\
+  \neg_reach = 2\n\
+  \# A prompt of more sentences than this is no instruction: it yields\n\
+  \# no frame, no keep sentence and no revocation.\n\
+  \instruct_prompt_sentences = 12\n"
 
 docdup :: String
 docdup =

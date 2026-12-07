@@ -9,10 +9,15 @@
 //! names.rs), so an instructed name and an erased one key alike.
 //!
 //! A prompt is read sentence by sentence (frames::sentences, per line;
-//! lines inside a Markdown code fence are pasted material and skipped).
+//! lines inside a Markdown code fence are pasted material and skipped);
+//! a prompt of more than `instruct_prompt_sentences` sentences is pasted
+//! material whole and yields nothing (`long`; plan v2.36 step 4).
 //! A KEEP sentence — a negation followed by a keep or remove verb, as in
 //! `don't delete X` — yields nothing. Otherwise each avoid frame (kind
-//! 2) and remove frame (kind 1) opens a slot (slots.rs), and a walk from
+//! 2) that opens its clause (slots.rs `initial`; plan v2.36 step 4 — any other
+//! avoid frame is counted in `not_initial` and its would-be names in
+//! `refused`) and each remove frame (kind 1) opens a slot (slots.rs),
+//! and a walk from
 //! the frame outward (walk.rs) binds the slot's items — quoted spans and
 //! identifier runs (spans.rs), a list of them joined by stop words,
 //! joiners or clause breaks — or, when it reaches none, plain windows of
@@ -26,13 +31,13 @@
 mod live;
 mod negs;
 mod revoke;
-mod slots;
-mod spans;
-mod walk;
+pub mod slots;
+pub mod spans;
+pub mod walk;
 mod wide;
 
 pub use live::{Binding, Live, LiveKey, SOURCE_AVOID, SOURCE_REMOVE, line};
-pub use negs::negs;
+pub use negs::{negs, negs_near};
 pub use revoke::revoked;
 pub use wide::{wide_hits, wide_spelled};
 
@@ -83,13 +88,19 @@ pub struct Reading {
     pub names: Vec<Name>,
     /// Avoid and remove frames read (keep sentences excluded).
     pub frames: usize,
+    /// Avoid frames not read because they do not open their clause.
+    pub not_initial: usize,
     /// Keep sentences.
     pub kept: usize,
     /// Candidates that failed admission.
     pub refused: usize,
     /// A cap cut something: the prompt's chars or the names.
     pub clipped: bool,
-    /// Per frame read: the vocabulary entry that opened it and whether
+    /// The prompt has more than `instruct_prompt_sentences` sentences:
+    /// nothing was read.
+    pub long: bool,
+    /// Per frame opened (read, or an avoid frame not read as it does not
+    /// open its clause): the vocabulary entry that opened it and whether
     /// a char of its own wide run stands before that entry — the
     /// replay's per-entry aggregates; no feed line carries them.
     pub entries: Vec<(&'static str, bool)>,
@@ -100,8 +111,12 @@ pub fn read(prompt: &str, policy: &Policy, repo: &dyn Declared) -> Reading {
     let (sentences, clipped) = sentences(prompt);
     let mut reading = Reading {
         clipped,
+        long: sentences.len() > v().instruct_prompt_sentences,
         ..Reading::default()
     };
+    if reading.long {
+        return reading;
+    }
     let mut found: BTreeMap<u64, Name> = BTreeMap::new();
     for sentence in sentences {
         let s = spans::Sentence::new(sentence);
@@ -109,13 +124,8 @@ pub fn read(prompt: &str, policy: &Policy, repo: &dyn Declared) -> Reading {
             reading.kept += 1;
             continue;
         };
-        reading.frames += frames.len();
-        reading
-            .entries
-            .extend(frames.iter().map(|f| (f.entry, f.glued)));
-        for c in frames.iter().flat_map(|f| walk::candidates(&s, &frames, f)) {
-            let admitted = admit(&c, policy, repo);
-            note(&mut found, &c, admitted, &mut reading.refused);
+        for f in &frames {
+            frame(&s, &frames, f, (policy, repo), (&mut reading, &mut found));
         }
     }
     reading.names = found.into_values().collect();
@@ -126,10 +136,32 @@ pub fn read(prompt: &str, policy: &Policy, repo: &dyn Declared) -> Reading {
     reading
 }
 
+/// One frame of a sentence: read — its candidates admitted or refused —
+/// or, an avoid frame not opening its clause, counted, with every
+/// candidate it would bind a refusal.
+fn frame(
+    s: &spans::Sentence,
+    frames: &[slots::Frame],
+    f: &slots::Frame,
+    (policy, repo): (&Policy, &dyn Declared),
+    (reading, found): (&mut Reading, &mut BTreeMap<u64, Name>),
+) {
+    let read = f.kind != AVOID || f.initial;
+    reading.frames += usize::from(read);
+    reading.not_initial += usize::from(!read);
+    reading.entries.push((f.entry, f.glued));
+    for c in walk::candidates(s, frames, f) {
+        // a frame not read binds nothing: each candidate, a would-be
+        // name or not, is a refusal
+        let admitted = admit(&c, policy, repo).filter(|_| read);
+        note(found, &c, admitted, &mut reading.refused);
+    }
+}
+
 /// The sentences a prompt is read by: its first `instruct_char_cap`
 /// chars, the lines outside code fences, each cut by frames::sentences;
 /// and whether the cap cut anything.
-fn sentences(prompt: &str) -> (Vec<&str>, bool) {
+pub fn sentences(prompt: &str) -> (Vec<&str>, bool) {
     let (text, clipped) = clip(prompt);
     let all = unfenced(text)
         .into_iter()
@@ -156,7 +188,7 @@ fn unfenced(text: &str) -> Vec<&str> {
 }
 
 /// The shape bit a candidate is admitted under, or None.
-fn admit(c: &spans::Candidate, policy: &Policy, repo: &dyn Declared) -> Option<u8> {
+pub fn admit(c: &spans::Candidate, policy: &Policy, repo: &dyn Declared) -> Option<u8> {
     if !admitted(&c.text, policy) {
         return None;
     }

@@ -9,11 +9,11 @@ use crate::tombstone::vocab::{entries, v};
 use std::ops::Range;
 
 /// A sentence's words with their byte ranges (frames::spanned).
-pub(super) type Spanned = Vec<(Word, Range<usize>)>;
+pub type Spanned = Vec<(Word, Range<usize>)>;
 
 /// A candidate's shape.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Shape {
+pub enum Shape {
     Quoted,
     Ident,
     Plain,
@@ -21,7 +21,7 @@ pub(super) enum Shape {
 
 /// One candidate: its canonical spelling, shape and frame kind.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Candidate {
+pub struct Candidate {
     pub text: String,
     pub shape: Shape,
     pub kind: u8,
@@ -29,7 +29,7 @@ pub(super) struct Candidate {
 
 /// One item: its byte range (quotes included), its body and its shape
 /// (Quoted or Ident).
-pub(super) struct Item<'a> {
+pub struct Item<'a> {
     pub range: Range<usize>,
     pub body: &'a str,
     pub shape: Shape,
@@ -37,7 +37,7 @@ pub(super) struct Item<'a> {
 
 /// One sentence read: the text, the words, the items in text order, and
 /// per word the index of the item it lies in.
-pub(super) struct Sentence<'a> {
+pub struct Sentence<'a> {
     pub text: &'a str,
     pub w: Spanned,
     pub items: Vec<Item<'a>>,
@@ -45,7 +45,7 @@ pub(super) struct Sentence<'a> {
 }
 
 impl<'a> Sentence<'a> {
-    pub(super) fn new(text: &'a str) -> Self {
+    pub fn new(text: &'a str) -> Self {
         let w = spanned(text);
         let items = items(text);
         let owner = w

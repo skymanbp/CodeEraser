@@ -2468,8 +2468,8 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang.hs|3deecfb8d7add250|0": {
     "target": "../../../core/app/CE/Lang.hs",
-    "line": 162,
-    "end": 166,
+    "line": 163,
+    "end": 167,
     "text": ", (\"docdup.min_doc_tokens\", toJSON Doc.minDocTokens)"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common.hs|4bff64707e0d1aba|0": {
@@ -2480,20 +2480,20 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|29b54ac156107d11|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 156,
-    "end": 170,
+    "line": 177,
+    "end": 191,
     "text": "\\# Structured-docstring skeleton line prefixes (plan\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|58b50a2cf06c5b02|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 171,
-    "end": 173,
+    "line": 192,
+    "end": 194,
     "text": "\\# The inline exemption marker (plan :79-80). Without a ` -- <why>`\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|ebc155351a85d80c|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 152,
-    "end": 155,
+    "line": 173,
+    "end": 176,
     "text": "\\license_markers = [\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Wire.hs|6c6e6a1e762976b9|0": {
@@ -9669,26 +9669,26 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/candidates.rs|2de959edc2eec3a9|0": {
     "target": "../../../cli/src/tombstone/candidates.rs",
-    "line": 63,
-    "end": 83,
+    "line": 64,
+    "end": 84,
     "text": "/// Every candidate surface of one side: a label whose frame binds a"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/candidates.rs|717d62b894a414a3|0": {
     "target": "../../../cli/src/tombstone/candidates.rs",
-    "line": 84,
-    "end": 102,
+    "line": 85,
+    "end": 103,
     "text": "for s in surfaces::prose(p, added) {"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/candidates.rs|dee73f542a0cb9e1|0": {
     "target": "../../../cli/src/tombstone/candidates.rs",
-    "line": 164,
-    "end": 197,
+    "line": 165,
+    "end": 198,
     "text": "/// A candidate surface becomes a row — unless the segment around it"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/candidates.rs|dee73f542a0cb9e1|1": {
     "target": "../../../cli/src/tombstone/candidates.rs",
-    "line": 164,
-    "end": 197,
+    "line": 165,
+    "end": 198,
     "text": "/// A candidate surface becomes a row — unless the segment around it"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/feed.rs|76dc77bc4f04c087|0": {
@@ -9795,8 +9795,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|4f343e180e924f7a|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 155,
-    "end": 212,
+    "line": 156,
+    "end": 213,
     "text": "/// Measure a changeset. `session` = erased keys carried over from"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|cc090a27c2d16298|0": {
@@ -9807,8 +9807,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|f8f384f793b988a4|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 121,
-    "end": 146,
+    "line": 122,
+    "end": 147,
     "text": "pub struct Exempt {"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|49ce2b0323816e50|0": {

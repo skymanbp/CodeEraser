@@ -6,9 +6,10 @@
 //! The hub decides which pairs get here (a file in the changelog role
 //! never does); this module reads one side.
 
-use super::instruct::{Binding, negs, wide_spelled};
+use super::instruct::{Binding, negs_near, wide_spelled};
 use super::names::{self, Erased};
 use super::role::{self, Witness};
+use super::vocab::v;
 use super::{Exempt, Findings, Kind, PairText, Row, frames, surfaces};
 use crate::scan::lang::Lang;
 use std::collections::{BTreeMap, BTreeSet};
@@ -91,7 +92,7 @@ pub(super) fn of(
             line: s.start,
             kind: Kind::Prose,
             marks,
-            negs: negs(&s.text),
+            negs: negs_near(&s.text, &bound, v().neg_reach),
             source: bound.iter().fold(0, |src, (k, _)| src | known.source(*k)),
             names: bound.len(),
             name: bound.first().map_or("", |(_, n)| n.as_str()),

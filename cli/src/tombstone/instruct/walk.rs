@@ -28,7 +28,7 @@ use crate::tombstone::vocab::{has, v};
 
 /// A word's class (module doc).
 #[derive(Clone, Copy)]
-enum Class {
+pub enum Class {
     Item(usize),
     Stop,
     Join,
@@ -37,7 +37,7 @@ enum Class {
     Plain,
 }
 
-fn class(s: &Sentence, k: usize) -> Class {
+pub fn class(s: &Sentence, k: usize) -> Class {
     let t = v();
     if let Some(j) = s.owner[k] {
         return Class::Item(j);
@@ -53,7 +53,7 @@ fn class(s: &Sentence, k: usize) -> Class {
 
 /// Whether a clause break stands in the gap between word `k - 1` and
 /// word `k` (never inside one item).
-fn breaks(s: &Sentence, k: usize) -> bool {
+pub fn breaks(s: &Sentence, k: usize) -> bool {
     let same = s.owner[k].is_some() && s.owner[k] == s.owner[k - 1];
     !same
         && s.text[s.w[k - 1].1.end..s.w[k].1.start]
@@ -63,11 +63,11 @@ fn breaks(s: &Sentence, k: usize) -> bool {
 
 /// A walk's state: the items bound (in walk order) and the flags.
 #[derive(Default)]
-struct Walk {
-    bound: Vec<usize>,
-    listing: bool,
-    broke: bool,
-    lead: usize,
+pub struct Walk {
+    pub bound: Vec<usize>,
+    pub listing: bool,
+    pub broke: bool,
+    pub lead: usize,
 }
 
 impl Walk {
@@ -94,7 +94,7 @@ impl Walk {
 
 /// The forward walk from word `from` to before word `limit`; its state
 /// and the first word it did not take.
-fn forward(s: &Sentence, from: usize, limit: usize, listing: bool) -> (Walk, usize) {
+pub fn forward(s: &Sentence, from: usize, limit: usize, listing: bool) -> (Walk, usize) {
     let mut walk = Walk {
         listing,
         ..Walk::default()
@@ -112,7 +112,7 @@ fn forward(s: &Sentence, from: usize, limit: usize, listing: bool) -> (Walk, usi
 
 /// The backward walk from the word before `to` down to word `low`; its
 /// state and the last word it took.
-fn backward(s: &Sentence, to: usize, low: usize) -> (Walk, usize) {
+pub fn backward(s: &Sentence, to: usize, low: usize) -> (Walk, usize) {
     let mut walk = Walk::default();
     let mut k = to;
     while k > low {
@@ -152,7 +152,7 @@ fn windows(s: &Sentence, order: impl Iterator<Item = usize>) -> Vec<String> {
 
 /// Every candidate frame `f`'s slot binds; `frames` are the sentence's
 /// frames, which bound every walk.
-pub(super) fn candidates(s: &Sentence, frames: &[Frame], f: &Frame) -> Vec<Candidate> {
+pub fn candidates(s: &Sentence, frames: &[Frame], f: &Frame) -> Vec<Candidate> {
     let make = |text: &str, shape| Candidate {
         text: canon(text),
         shape,

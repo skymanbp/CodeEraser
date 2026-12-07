@@ -6,7 +6,9 @@
 //! the prompt's length. While the session holds a live key it writes
 //! one line for every prompt, a TICK (empty tables, zero counters)
 //! when the prompt itself records nothing: the lines are the clock an
-//! instruction's lifetime is counted in (instruct::Live::fold).
+//! instruction's lifetime is counted in (instruct::Live::fold). A
+//! prompt past `instruct_prompt_sentences` sentences reads nothing
+//! (instruct::read); the tick it may leave carries `"long": true`.
 //!
 //! UserPromptSubmit adds stdout to the model's context and exit 2
 //! blocks the prompt, so this leg prints nothing and exits 0 on every
@@ -62,9 +64,10 @@ pub fn run_hook() -> ExitCode {
         let revoked = instruct::revoked(&env.prompt, &live, &reading);
         (reading, revoked, index.built())
     }));
-    // a line when the prompt records something, or a tick while a key
-    // is live (instruct::Live::ticks)
-    let recorded = |r: &Reading, gone: &[u64]| r.frames + r.kept + gone.len() > 0;
+    // a line when the prompt records something (an avoid frame not
+    // opening its clause records its refusals), or a tick while a key is
+    // live (instruct::Live::ticks)
+    let recorded = |r: &Reading, gone: &[u64]| r.frames + r.not_initial + r.kept + gone.len() > 0;
     if let Ok((reading, revoked, symbols)) = read
         && (recorded(&reading, &revoked) || live.ticks())
     {
@@ -84,6 +87,9 @@ fn record(root: &Path, session: &str, r: &Reading, revoked: &[u64], symbols: boo
     line["index"] = json!(if symbols { "symbols" } else { "none" });
     if r.clipped {
         line["clipped"] = json!(true);
+    }
+    if r.long {
+        line["long"] = json!(true);
     }
     observe_append(root, Some(session), line);
 }

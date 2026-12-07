@@ -146,7 +146,7 @@ the feed names ([frames.rs:222-229](../../../cli/src/tombstone/frames.rs#L222),
 [mod.rs:64-71](../../../cli/src/tombstone/mod.rs#L64)). The label row's `names` is how many
 DISTINCT names the bound candidates spell — a name written twice is one name — among those
 known: erased by this changeset, or by an earlier edit of the session
-([candidates.rs:63-83](../../../cli/src/tombstone/candidates.rs#L63)).
+([candidates.rs:64-84](../../../cli/src/tombstone/candidates.rs#L64)).
 
 The frame reading is **symmetric**: the name side and the survival side read a text through
 the same door, so a window an absence frame binds is neither erased nor alive —
@@ -174,7 +174,7 @@ word), once per key across both scripts
 [Prose.hs:62-72](../../../core/app/CE/Lang/Common/Prose.hs#L62),
 [names.rs:70-81](../../../cli/src/tombstone/names.rs#L70),
 [names.rs:175-183](../../../cli/src/tombstone/names.rs#L175),
-[candidates.rs:84-102](../../../cli/src/tombstone/candidates.rs#L84)). Which of those rows is a site is
+[candidates.rs:85-103](../../../cli/src/tombstone/candidates.rs#L85)). Which of those rows is a site is
 not decided here: a mark alone is a sentence about something else, a name alone is a mention
 or a migration guide, and the conjunction that makes a tombstone is the core's (§6).
 
@@ -185,15 +185,15 @@ decision record — is exempt as a whole, and every exemption is counted where t
 see it (the docdup ledger discipline: never silent). Only Markdown can hold the role: a code
 file narrates nothing by job ([role.rs:1-16](../../../cli/src/tombstone/role.rs#L1)). Four
 witnesses, the first that answers deciding
-([mod.rs:155-212](../../../cli/src/tombstone/mod.rs#L155)); none of them reads a commit
-message, which is a surface and no file ([candidates.rs:164-197](../../../cli/src/tombstone/candidates.rs#L164)):
+([mod.rs:156-213](../../../cli/src/tombstone/mod.rs#L156)); none of them reads a commit
+message, which is a surface and no file ([candidates.rs:165-198](../../../cli/src/tombstone/candidates.rs#L165)):
 
 | witness | reads | exempts | feed `why` |
 |---|---|---|---|
 | **declared** | `[tombstone] ledger`, the exclude list's dialect, compiled once per run | the file, whatever its language | `declared` ([policy.rs:1-6](../../../cli/src/tombstone/policy.rs#L1), [policy.rs:37-42](../../../cli/src/tombstone/policy.rs#L37)) |
 | **path** | the stem (`changelog`, `news`, `history`, `migration`, `upgrading`, …, `adr-*`) or a directory on the path (`adr`, `decisions`, `releases`, …) | the file | `path` ([role.rs:47-102](../../../cli/src/tombstone/role.rs#L47)) |
 | **ledger** | the SHAPE: at least three headings, at least half of the level-2/3 ones version-indexed — a word the segment witness's reader takes for a version (exactly three numeric parts, or two behind `v`), an ISO date, `Unreleased` / `未发布`; since `TOMBSTONE_REV` 2 a section number (`### 4.1`) is none, where "digits . digits anywhere" had read a numbered design booklet as a ledger | the file | `ledger` ([role.rs:104-148](../../../cli/src/tombstone/role.rs#L104)) |
-| **segment** | the segment around a candidate row — the `>` quote run when the line is quoted (a banner is one run), else the section body from the nearest heading at or above down to the next heading of any level, its own quoted rows left out (a quote run is a segment by itself and lends the prose around it no tokens) — and its distinct ledger tokens | that segment only, counted once per segment | `segment` ([role.rs:177-202](../../../cli/src/tombstone/role.rs#L177), [candidates.rs:164-197](../../../cli/src/tombstone/candidates.rs#L164)) |
+| **segment** | the segment around a candidate row — the `>` quote run when the line is quoted (a banner is one run), else the section body from the nearest heading at or above down to the next heading of any level, its own quoted rows left out (a quote run is a segment by itself and lends the prose around it no tokens) — and its distinct ledger tokens | that segment only, counted once per segment | `segment` ([role.rs:177-202](../../../cli/src/tombstone/role.rs#L177), [candidates.rs:165-198](../../../cli/src/tombstone/candidates.rs#L165)) |
 
 The third witness exists because a file-level answer had to get one of two things wrong: the
 plan book's banner is a ledger and its §4 is a norm. Its threshold is `SEGMENT_TOKENS` = 3
@@ -213,7 +213,7 @@ that never spell a name, whole or as a word of a compound
 [ce-toml.md:93-100](../ce-toml.md#L93)). An exemption enters the feed only when the changeset
 erased something (a file by role or declaration) or when it suppressed a row (a segment): an
 exemption that suppressed nothing is nothing to see
-([mod.rs:121-146](../../../cli/src/tombstone/mod.rs#L121)).
+([mod.rs:122-147](../../../cli/src/tombstone/mod.rs#L122)).
 
 ### 6. The wire — `tombstone/1`, and what Haskell judges
 

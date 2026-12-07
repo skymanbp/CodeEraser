@@ -108,7 +108,8 @@ leaked! {
     /// The tombstone reading's vocabularies and numbers, and the site
     /// kinds' names by wire code; since 10.1.0 (plan v2.36 step 2) also
     /// the instruction reading's frames, particles, quote pairs, generic
-    /// floors and caps.
+    /// floors and caps; since step 4 (plan v2.36) the avoid frame's
+    /// lead words, the negation reach and the prompt's sentence cap.
     Tombstone { negations: Names, keywords: Names, en_prefix: Names, en_suffix: Names,
                 zh_prefix: Names, zh_suffix: Names, marks_en: Names, marks_zh: Names,
                 stop_en: Names, min_ascii_name: usize, min_wide_name: usize,
@@ -119,7 +120,9 @@ leaked! {
                 quote_close: Chars, min_generic_words: usize, min_generic_wide: usize,
                 instruct_char_cap: usize, instruct_name_cap: usize, zh_object: Names,
                 zh_join: Names, clause: Chars, instruct_live_prompts: usize,
-                instruct_bind_shapes: usize }
+                instruct_bind_shapes: usize, avoid_lead_en: Names, avoid_lead_zh: Names,
+                avoid_coord_en: Names, avoid_coord_zh: Names, neg_reach: usize,
+                instruct_prompt_sentences: usize }
     /// The compilation database's flag tables.
     Compdb { gnu: Names, skip: Names }
     /// The protocol names a loader, a framework or a platform calls.

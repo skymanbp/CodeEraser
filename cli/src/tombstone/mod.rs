@@ -90,7 +90,8 @@ pub struct Row {
     pub kind: Kind,
     /// Retrospective marks in the sentence (0 for a label).
     pub marks: usize,
-    /// Negations in the sentence (instruct::negs; 0 for a label).
+    /// Its bound names with a negation within `neg_reach` words, no
+    /// clause break between (instruct::negs_near; 0 for a label).
     pub negs: usize,
     /// The or of the sources of the names it binds: 1 erased here | 2
     /// erased earlier in the session | 4 instructed remove | 8

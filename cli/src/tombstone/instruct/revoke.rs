@@ -12,9 +12,12 @@ use std::collections::BTreeSet;
 /// The live keys this prompt revokes, ascending. ASCII and mixed keys
 /// through the windows names::spelled_all reads, wide keys through
 /// wide_hits; a key `reading` (this prompt's own reading) instructs is
-/// never revoked.
+/// never revoked. A long prompt (`reading.long`) revokes nothing.
 pub fn revoked(prompt: &str, live: &Live, reading: &Reading) -> Vec<u64> {
     let mut out = BTreeSet::new();
+    if reading.long {
+        return Vec::new();
+    }
     for sentence in sentences(prompt).0.into_iter().filter(|s| plain(s)) {
         let spelled = spelled_all(sentence, |k| live.keys.contains_key(&k));
         out.extend(spelled.iter().map(|s| key(s)));

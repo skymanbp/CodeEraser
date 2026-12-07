@@ -2,15 +2,19 @@
 //! §4.1–§4.2). English frames match on the word cut (`don't` is `don`,
 //! `t`); a frame word must stand free (outside every item, spans.rs).
 //! Chinese frames match as substrings of one wide run, as frames.rs
-//! reads the absence frames.
+//! reads the absence frames. A frame notes whether it opens its clause
+//! (plan v2.36 step 4): scanning back from its first word past filler words
+//! only, the scan reaches the sentence start, a clause break or a
+//! coordinating word — instruct.rs reads an avoid frame only then.
 
 use super::spans::{Sentence, Spanned, objected, stripped};
+use super::walk::breaks;
 use super::{AVOID, REMOVE};
 use crate::tombstone::frames::{Word, words};
 use crate::tombstone::vocab::{entries, has, v};
 
 /// Where one frame's slot lies (walk.rs reads it).
-pub(super) enum Slot {
+pub enum Slot {
     /// A walk forward from this word.
     After(usize),
     /// A walk backward from the word before this one.
@@ -22,19 +26,35 @@ pub(super) enum Slot {
 
 /// One frame: its kind (REMOVE or AVOID), its words `start..end`, its
 /// slot, the vocabulary entry that opened it (an avoid frame's negation,
-/// a remove frame's form) and whether a char of its own wide run stands
-/// before that entry (`glued`: `特别` holds `别`).
-pub(super) struct Frame {
+/// a remove frame's form), whether a char of its own wide run stands
+/// before that entry (`glued`: `特别` holds `别`), and whether it opens
+/// its clause (`initial`, opens_clause).
+pub struct Frame {
     pub kind: u8,
     pub start: usize,
     pub end: usize,
     pub slot: Slot,
     pub entry: &'static str,
     pub glued: bool,
+    pub initial: bool,
+}
+
+/// What opened a frame: the entry, `glued`, and what its own wide run
+/// holds before the entry (Lead::Filler for an English frame).
+type Opened = (&'static str, bool, Lead);
+
+/// A word (or a wide run's text) as the backward scan reads it: filler
+/// only (skipped), ending in a coordinating word (the clause opens
+/// there), or anything else (the frame is inside a clause).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Lead {
+    Filler,
+    Coord,
+    Other,
 }
 
 /// The sentence's frames, or None for a keep sentence.
-pub(super) fn frames_of(s: &Sentence) -> Option<Vec<Frame>> {
+pub fn frames_of(s: &Sentence) -> Option<Vec<Frame>> {
     let w = &s.w;
     let free: Vec<bool> = s.owner.iter().map(Option::is_none).collect();
     if keeps(w, &free) {
@@ -42,7 +62,7 @@ pub(super) fn frames_of(s: &Sentence) -> Option<Vec<Frame>> {
     }
     let mut out = Vec::new();
     for i in 0..w.len() {
-        let mut push = |kind, end, slot, (entry, glued)| {
+        let mut push = |kind, end, slot, (entry, glued, own): Opened| {
             out.push(Frame {
                 kind,
                 start: i,
@@ -50,15 +70,29 @@ pub(super) fn frames_of(s: &Sentence) -> Option<Vec<Frame>> {
                 slot,
                 entry,
                 glued,
+                initial: match own {
+                    Lead::Filler => opens_clause(s, i),
+                    lead => lead == Lead::Coord,
+                },
             })
         };
         if let Some((len, neg)) = phrase_at(w, &free, i, v().avoid_neg_en)
             && is_word(w, &free, i + len, v().avoid_verb_en)
         {
-            push(AVOID, i + len + 1, Slot::After(i + len + 1), (neg, false));
+            push(
+                AVOID,
+                i + len + 1,
+                Slot::After(i + len + 1),
+                (neg, false, Lead::Filler),
+            );
         }
         if let Some((len, form)) = phrase_at(w, &free, i, v().remove_en) {
-            push(REMOVE, i + len, Slot::After(i + len), (form, false));
+            push(
+                REMOVE,
+                i + len,
+                Slot::After(i + len),
+                (form, false, Lead::Filler),
+            );
         }
         if let (Word::Wide(run), true) = (&w[i].0, free[i]) {
             wide_frames(w, i, run)
@@ -67,6 +101,58 @@ pub(super) fn frames_of(s: &Sentence) -> Option<Vec<Frame>> {
         }
     }
     Some(out)
+}
+
+/// Whether word `i` opens its clause: scanning back from it (a frame's
+/// first word: `do` of `do not`, `don` of `don't`), past filler words
+/// only, the scan reaches the sentence's start, a clause break or a
+/// coordinating word; a word inside an item, or any other word, first.
+fn opens_clause(s: &Sentence, i: usize) -> bool {
+    for k in (1..=i).rev() {
+        if breaks(s, k) {
+            return true;
+        }
+        let lead = match (&s.w[k - 1].0, s.owner[k - 1]) {
+            (_, Some(_)) => Lead::Other,
+            (Word::Ascii(a), None) => ascii_lead(a),
+            (Word::Wide(r), None) => wide_lead(r),
+            _ => Lead::Filler,
+        };
+        if lead != Lead::Filler {
+            return lead == Lead::Coord;
+        }
+    }
+    true
+}
+
+/// An English word: `avoid_coord_en`, `avoid_lead_en`, or other.
+fn ascii_lead(a: &str) -> Lead {
+    if has(v().avoid_coord_en, a) {
+        Lead::Coord
+    } else if has(v().avoid_lead_en, a) {
+        Lead::Filler
+    } else {
+        Lead::Other
+    }
+}
+
+/// A wide text read backward from its end: an `avoid_coord_zh` entry
+/// ends the scan (Coord); `avoid_lead_zh` and `zh_lead` entries are
+/// stripped (the empty text is Filler); anything else is Other.
+fn wide_lead(text: &str) -> Lead {
+    let t = v();
+    let mut rest = text;
+    while !rest.is_empty() {
+        if entries(t.avoid_coord_zh).any(|c| rest.ends_with(c)) {
+            return Lead::Coord;
+        }
+        let filler = entries(t.avoid_lead_zh).chain(entries(t.zh_lead));
+        match filler.into_iter().find_map(|f| rest.strip_suffix(f)) {
+            Some(x) => rest = x,
+            None => return Lead::Other,
+        }
+    }
+    Lead::Filler
 }
 
 /// The longest phrase of `table` whose words, all free, stand at `i`:
@@ -134,7 +220,7 @@ fn pairs(first: Table, second: &[Table]) -> impl Iterator<Item = (&'static str, 
 /// on; at the run's end it binds the part before it (particles
 /// stripped); a form standing alone takes its object (stand_alone). A
 /// rest that is only particles (`删掉了`) counts as no rest.
-fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, (&'static str, bool))> {
+fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, Opened)> {
     let t = v();
     let follow = |rest: &str| Slot::Wide {
         text: rest.to_string(),
@@ -149,7 +235,7 @@ fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, (&'static str
             } else {
                 follow(rest)
             };
-            out.push((AVOID, slot, (neg, p > 0)));
+            out.push((AVOID, slot, (neg, p > 0, wide_lead(&run[..p]))));
         }
     }
     for form in entries(t.remove_zh) {
@@ -165,7 +251,7 @@ fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, (&'static str
         } else {
             stand_alone(w, i)
         };
-        out.push((REMOVE, slot, (form, p > 0)));
+        out.push((REMOVE, slot, (form, p > 0, wide_lead(before))));
     }
     out
 }
@@ -184,3 +270,7 @@ fn stand_alone(w: &Spanned, i: usize) -> Slot {
         Slot::Before(i)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/tombstone/instruct/slots.rs"]
+mod tests;
