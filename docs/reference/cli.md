@@ -40,6 +40,7 @@ Commands:
   ping       Round-trip a ping through the project daemon (lazy-starts it)
   probe      PreToolUse cheap gate: read the hook envelope on stdin, probe the daemon, emit a permission decision per ce.toml [guard] — and record the tombstone and flow classes at their own [tombstone] and [flow] tiers
   settle     PostToolUse leg: read the hook envelope on stdin; ask a daemon already running to re-measure the written file in the shared index (never starts one), and when this session's PreToolUse answered `ask` for the same tool call, record that the tool ran. Never speaks
+  prompt     UserPromptSubmit leg: read the hook envelope on stdin; record the names the prompt asks to remove or avoid as fingerprints only (keys and counts, never text). Never speaks
   audit      Stop audit: net LOC + duplicate blocks touching changed files + tombstone tier/budget + same-role advisory (blocks the stop only in deny mode)
   health     SessionStart health line + daemon warm-up
   precommit  pre-commit gate: staged net LOC, touched duplicates and the tombstone class over the staged set (exit 1 in deny mode when duplicates are touched, or at `[tombstone] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it cannot read, it reports the skip and exits 0 — a CI-facing gate that passes on a missing core
@@ -502,6 +503,20 @@ Options:
 PostToolUse leg: read the hook envelope on stdin; ask a daemon already running to re-measure the written file in the shared index (never starts one), and when this session's PreToolUse answered `ask` for the same tool call, record that the tool ran. Never speaks
 
 Usage: ce settle [OPTIONS]
+
+Options:
+      --hook         Hook mode: read the JSON envelope on stdin (required)
+      --lang <LANG>  Console language (wins over CE_LANG and the project's ce.toml `[ui] lang`) [possible values: en, zh]
+      --core <CORE>  Path to the ce-core executable (default: CE_CORE_BIN, a ce-core beside this binary, then PATH) [default: ce-core]
+  -h, --help         Print help
+```
+
+## ce prompt
+
+```text
+UserPromptSubmit leg: read the hook envelope on stdin; record the names the prompt asks to remove or avoid as fingerprints only (keys and counts, never text). Never speaks
+
+Usage: ce prompt [OPTIONS]
 
 Options:
       --hook         Hook mode: read the JSON envelope on stdin (required)

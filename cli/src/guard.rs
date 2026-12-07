@@ -13,6 +13,7 @@ mod applied;
 mod budget;
 mod flow;
 mod probe;
+mod prompt;
 mod relocate;
 mod settle;
 mod speech;
@@ -63,6 +64,13 @@ fn write_event(event: &str) -> Option<(Envelope, PathBuf)> {
 /// (settle.rs). Never fails outward, never speaks.
 pub fn run_settle_hook() -> ExitCode {
     settle::run_hook()
+}
+
+/// Entry point for `ce prompt --hook`, the UserPromptSubmit leg: the
+/// prompt's instruction names recorded as fingerprints (prompt.rs).
+/// Never fails outward, never speaks.
+pub fn run_prompt_hook() -> ExitCode {
+    prompt::run_hook()
 }
 
 /// Both PreToolUse rule classes, one decision: T1/T2 duplicate write

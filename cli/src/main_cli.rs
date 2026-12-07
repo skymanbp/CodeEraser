@@ -202,33 +202,21 @@ pub(crate) enum Cmd {
     /// the daemon, emit a permission decision per ce.toml [guard] — and
     /// record the tombstone and flow classes at their own [tombstone]
     /// and [flow] tiers
-    Probe {
-        /// Hook mode: read the JSON envelope on stdin (required)
-        #[arg(long)]
-        hook: bool,
-    },
+    Probe(HookArgs),
     /// PostToolUse leg: read the hook envelope on stdin; ask a daemon
     /// already running to re-measure the written file in the shared index
     /// (never starts one), and when this session's PreToolUse answered
     /// `ask` for the same tool call, record that the tool ran. Never speaks
-    Settle {
-        /// Hook mode: read the JSON envelope on stdin (required)
-        #[arg(long)]
-        hook: bool,
-    },
+    Settle(HookArgs),
+    /// UserPromptSubmit leg: read the hook envelope on stdin; record the
+    /// names the prompt asks to remove or avoid as fingerprints only
+    /// (keys and counts, never text). Never speaks
+    Prompt(HookArgs),
     /// Stop audit: net LOC + duplicate blocks touching changed files +
     /// tombstone tier/budget + same-role advisory (blocks the stop only in deny mode)
-    Audit {
-        /// Hook mode: read the JSON envelope on stdin (required)
-        #[arg(long)]
-        hook: bool,
-    },
+    Audit(HookArgs),
     /// SessionStart health line + daemon warm-up
-    Health {
-        /// Hook mode: read the JSON envelope on stdin (required)
-        #[arg(long)]
-        hook: bool,
-    },
+    Health(HookArgs),
     /// pre-commit gate: staged net LOC, touched duplicates and the
     /// tombstone class over the staged set (exit 1 in deny mode when
     /// duplicates are touched, or at `[tombstone] tier` deny past its
@@ -292,4 +280,12 @@ pub(crate) enum Cmd {
     /// failed, or with --unwire a removal failed · 13 the elevated
     /// account is not the logged-in user (nothing done)
     Setup(SetupArgs),
+}
+
+/// The one flag every hook command takes.
+#[derive(clap::Args)]
+pub(crate) struct HookArgs {
+    /// Hook mode: read the JSON envelope on stdin (required)
+    #[arg(long)]
+    pub(crate) hook: bool,
 }

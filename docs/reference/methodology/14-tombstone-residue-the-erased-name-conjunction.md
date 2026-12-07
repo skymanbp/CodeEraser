@@ -25,7 +25,7 @@ judgment it received ([mod.rs:16-28](../../../cli/src/tombstone/mod.rs#L16)).
 ### 1. The changeset — what one leg hands the measurement
 
 A changeset is a list of pairs `(rel, before, after, lang)`; an absent side is the empty
-text ([mod.rs:51-58](../../../cli/src/tombstone/mod.rs#L51)). Three legs build one:
+text ([mod.rs:52-59](../../../cli/src/tombstone/mod.rs#L52)). Three legs build one:
 
 - **PreToolUse** — this Write/Edit's on-disk pair, the applied text the budget rule already
   computes, for a judged language inside the config's walk
@@ -97,8 +97,8 @@ Each marked text offers every **window** of 1..=`join_max` adjacent words — th
 lower-cases ASCII, splits at `_`, `-`, any non-alphanumeric and a camel rise, and keeps a
 non-ASCII run whole — plus each run wider than a window, so `braise_dongpo_pork` names
 `dongpo_pork` too, which is what `(no Dongpo Pork)` binds
-([frames.rs:9-12](../../../cli/src/tombstone/frames.rs#L9),
-[frames.rs:125-131](../../../cli/src/tombstone/frames.rs#L125),
+([frames.rs:10-13](../../../cli/src/tombstone/frames.rs#L10),
+[frames.rs:144-150](../../../cli/src/tombstone/frames.rs#L144),
 [names.rs:54-68](../../../cli/src/tombstone/names.rs#L54)). A spelling is keyed by its
 canonical form — words `_`-joined — through the dedup family's fnv1a, so `DongpoPork`,
 `dongpo_pork` and `Dongpo Pork` are one name, and keys are all the hub compares and all the
@@ -111,11 +111,11 @@ word, a word of a retrospective mark) nor of the repository's own `[tombstone] t
 not made of reserved words alone — `user_data` is a name, `data` is not; the reserved words
 are every judged code language's, C / C++, Java, Lua and R included since `TOMBSTONE_REV` 2
 (v2.35), so `final`, `local` or `typedef` alone is syntax
-([names.rs:83-98](../../../cli/src/tombstone/names.rs#L83),
+([names.rs:83-99](../../../cli/src/tombstone/names.rs#L83),
 [Prose.hs:88-93](../../../core/app/CE/Lang/Common/Prose.hs#L88),
-[vocab.rs:37-49](../../../cli/src/tombstone/vocab.rs#L37)). A text that is an absence word
+[vocab.rs:41-53](../../../cli/src/tombstone/vocab.rs#L41)). A text that is an absence word
 WHOLE (`NotFound`, `no_std`) spells no name at all: its `found` half must not enter R just
-because the word is compound ([names.rs:126-130](../../../cli/src/tombstone/names.rs#L126),
+because the word is compound ([names.rs:127-131](../../../cli/src/tombstone/names.rs#L127),
 [Prose.hs:9-16](../../../core/app/CE/Lang/Common/Prose.hs#L9)).
 
 ERASED means: a name of some before side that SURVIVES on no after side. A name survives in
@@ -123,9 +123,9 @@ every marked text this change did not add — a code span included — and in a 
 it did add, outside the slots an absence frame binds there; a mention this change wrote into
 prose or a code span is not survival, because that is where residue is written
 ([names.rs:11-16](../../../cli/src/tombstone/names.rs#L11),
-[names.rs:149-160](../../../cli/src/tombstone/names.rs#L149)). So a name moved to another
+[names.rs:150-161](../../../cli/src/tombstone/names.rs#L150)). So a name moved to another
 changed file is alive, and a name that only recurs inside `(no X)` is erased
-([names.rs:185-207](../../../cli/src/tombstone/names.rs#L185)):
+([names.rs:186-208](../../../cli/src/tombstone/names.rs#L186)):
 
     R = ⋃ᵢ names(beforeᵢ)  \  ⋃ᵢ alive(afterᵢ, addedᵢ)          (compared as keys)
 
@@ -139,11 +139,11 @@ English prefixes (`no`, `not`, `non`, `without`, `sans`, `minus`), English suffi
 1..=`join_max` words after it (`no more` counts as one prefix), a suffix the words before it,
 a Chinese form the rest of its own run; the candidates are spellings, the hub keys them and
 asks the erased set — a candidate that names nothing erased is nothing
-([frames.rs:169-200](../../../cli/src/tombstone/frames.rs#L169),
-[frames.rs:212-222](../../../cli/src/tombstone/frames.rs#L212)). A frame inside a bracket
+([frames.rs:188-219](../../../cli/src/tombstone/frames.rs#L188),
+[frames.rs:231-241](../../../cli/src/tombstone/frames.rs#L231)). A frame inside a bracket
 pair is kind 0, `bracketed`; a bare one is kind 1 — the two label kinds the wire carries and
-the feed names ([frames.rs:203-210](../../../cli/src/tombstone/frames.rs#L203),
-[mod.rs:60-67](../../../cli/src/tombstone/mod.rs#L60)). The label row's `names` is how many
+the feed names ([frames.rs:222-229](../../../cli/src/tombstone/frames.rs#L222),
+[mod.rs:61-68](../../../cli/src/tombstone/mod.rs#L61)). The label row's `names` is how many
 DISTINCT names the bound candidates spell — a name written twice is one name — among those
 known: erased by this changeset, or by an earlier edit of the session
 ([candidates.rs:31-71](../../../cli/src/tombstone/candidates.rs#L31)).
@@ -153,7 +153,7 @@ the same door, so a window an absence frame binds is neither erased nor alive �
 `fn no_return_chars` declares nothing named `return_chars` on either side of a change. The
 second self-replay round found the asymmetric form: a moved `def test_header_no_return_chars`
 read as "removed `return_chars` and wrote it back", the whole source of the requests corpus's
-two false sites ([names.rs:104-124](../../../cli/src/tombstone/names.rs#L104),
+two false sites ([names.rs:105-125](../../../cli/src/tombstone/names.rs#L105),
 [FPR-TOMBSTONE.md:27](../../FPR-TOMBSTONE.md#L27)).
 
 ### 4. The prose conjunction — per sentence
@@ -162,7 +162,7 @@ A prose segment is cut into sentences — after `.`, `!`, `?`, `;` when whitespa
 follows (so `ce.toml` and `a.rs` stay whole) and after any full-width `。！？；` — in its
 WHOLE text, and the conjunction is read per sentence this change touched: the fourth
 self-replay round had bound a name mentioned 3,000 characters away from its mark on one
-5,000-character line ([frames.rs:224-248](../../../cli/src/tombstone/frames.rs#L224),
+5,000-character line ([frames.rs:243-267](../../../cli/src/tombstone/frames.rs#L243),
 [surfaces.rs:159-192](../../../cli/src/tombstone/surfaces.rs#L159)). Each sentence yields
 one row when it carries a retrospective mark or an erased name at all: `marks` counts every
 English phrase of the mark table at word boundaries (`previously` must not match inside
@@ -170,10 +170,10 @@ English phrase of the mark table at word boundaries (`previously` must not match
 number is the floor's input, not a tally; `names` counts the known names it spells — every
 window and every wide erased name it contains as a substring (a Chinese sentence is one
 word), once per key across both scripts
-([frames.rs:250-277](../../../cli/src/tombstone/frames.rs#L250),
+([frames.rs:269-296](../../../cli/src/tombstone/frames.rs#L269),
 [Prose.hs:62-72](../../../core/app/CE/Lang/Common/Prose.hs#L62),
 [names.rs:70-81](../../../cli/src/tombstone/names.rs#L70),
-[names.rs:174-182](../../../cli/src/tombstone/names.rs#L174),
+[names.rs:175-183](../../../cli/src/tombstone/names.rs#L175),
 [candidates.rs:72-101](../../../cli/src/tombstone/candidates.rs#L72)). Which of those rows is a site is
 not decided here: a mark alone is a sentence about something else, a name alone is a mention
 or a migration guide, and the conjunction that makes a tombstone is the core's (§6).
@@ -185,7 +185,7 @@ decision record — is exempt as a whole, and every exemption is counted where t
 see it (the docdup ledger discipline: never silent). Only Markdown can hold the role: a code
 file narrates nothing by job ([role.rs:1-16](../../../cli/src/tombstone/role.rs#L1)). Four
 witnesses, the first that answers deciding
-([mod.rs:145-193](../../../cli/src/tombstone/mod.rs#L145)); none of them reads a commit
+([mod.rs:146-194](../../../cli/src/tombstone/mod.rs#L146)); none of them reads a commit
 message, which is a surface and no file ([candidates.rs:113-144](../../../cli/src/tombstone/candidates.rs#L113)):
 
 | witness | reads | exempts | feed `why` |
@@ -213,7 +213,7 @@ that never spell a name, whole or as a word of a compound
 [ce-toml.md:93-100](../ce-toml.md#L93)). An exemption enters the feed only when the changeset
 erased something (a file by role or declaration) or when it suppressed a row (a segment): an
 exemption that suppressed nothing is nothing to see
-([mod.rs:111-136](../../../cli/src/tombstone/mod.rs#L111)).
+([mod.rs:112-137](../../../cli/src/tombstone/mod.rs#L112)).
 
 ### 6. The wire — `tombstone/1`, and what Haskell judges
 
@@ -258,8 +258,8 @@ class with a key of its own decides at that key, the graded zone's precedent —
 at `observe` until the FPR ledger argues a promotion, §4.2's route discipline spelled as the
 default. A tier outside the four is refused by name at load; every key of the table is a knob
 of the canonical form, so spelled at its default it is silence and spelled elsewhere it moves
-`knobs_digest` ([config/tombstone.rs:1-29](../../../cli/src/config/tombstone.rs#L1),
-[config/tombstone.rs:40-58](../../../cli/src/config/tombstone.rs#L40)).
+`knobs_digest` ([config/tombstone.rs:1-33](../../../cli/src/config/tombstone.rs#L1),
+[config/tombstone.rs:45-73](../../../cli/src/config/tombstone.rs#L45)).
 
 - **PreToolUse** measures the pair against R ∪ the session union: the keys every earlier
   `tombstone` line of the same session recorded, folded in feed order — a line's erased keys
@@ -312,8 +312,8 @@ the git-hook faces write theirs with `session_id` null; the PostToolUse leg's `s
 carries `file` and `tool_use_id` alone (0.11.0).
 No name text is ever written ([feed.rs:1-4](../../../cli/src/tombstone/feed.rs#L1),
 [feed.rs:8-59](../../../cli/src/tombstone/feed.rs#L8),
-[hookio.rs:88-107](../../../cli/src/hookio.rs#L88),
-[hookio.rs:137](../../../cli/src/hookio.rs#L137)). The feed is the FPR ledger's raw material
+[hookio.rs:93-112](../../../cli/src/hookio.rs#L93),
+[hookio.rs:142](../../../cli/src/hookio.rs#L142)). The feed is the FPR ledger's raw material
 and the evaluation set's; its shape is pinned by the observe golden (§9).
 
 ### 8. Residual risks, stated
@@ -327,7 +327,7 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
   the segmentation limit the spec states rather than solves — so a wide name is spelled only
   where a run is a heading, a list lead or an identifier by itself, survives only as a whole
   word, and is bound in prose by substring; a Chinese frame is read inside one run or before
-  an ASCII name ([frames.rs:9-12](../../../cli/src/tombstone/frames.rs#L9),
+  an ASCII name ([frames.rs:10-13](../../../cli/src/tombstone/frames.rs#L10),
   [names.rs:38-40](../../../cli/src/tombstone/names.rs#L38),
   [DEVELOPMENT_PLAN.md:125](../../DEVELOPMENT_PLAN.md#L125)).
 - **The session union forgets what the tree shows restored.** A name written back by a

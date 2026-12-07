@@ -10,18 +10,13 @@ module CE.Protocol.Version (majorMatches, majorOf, maxLineBytes, proto) where
 
 -- | Protocol version spoken by this server (single source together
 -- with cli/src/corelink.rs::PROTO — contracts/VERSIONING.md §1).
--- 10.0.0 = lane v235_score (breaking): verdict/1 judges the score by the
--- extent law (plan v2.35) — the request's four tables contSpans /
--- dupSpans / refLines / proseLines are required, thresholds code 0
--- (deadIndegCeil) and ceilings code 3 (sizePMax) are refused by name,
--- the 9.1.0 docOwners table is no longer read, the reply's `axes` are
--- each axis's own share and `extent` carries E and L. Same version,
--- lane v235_licence part 4C: resolve/1's `also` also names, for a
--- Markdown or HTML site whose answer is a confirmed section of another
--- file, that file (CE.Resolve.Answer `holderOf`). Same version, lane
--- v235_imports: the family cover/1 is new (CE.Dedup.Cover). Same version,
--- lane v235_cleanup2: verdict/1 reads one column fewer. Every other
--- family answers as before.
+-- 10.1.0 = plan v2.36 step 2 (additive): the definition package's
+-- `tombstone` table gains the instruction reading's vocabulary
+-- (CE.Lang.Common.Prose `tombstone3`: the remove, avoid and keep
+-- frames, the particles, the quote pairs, the generic floors, the
+-- caps, the object marker, the list joiners and the clause breaks);
+-- the package's digest moves with it. Every family answers as
+-- before.
 -- The per-version
 -- ledger lives in contracts/VERSIONING.md and nowhere else; only
 -- THIS version's entry stays beside the constant. The reason the
@@ -29,7 +24,7 @@ module CE.Protocol.Version (majorMatches, majorOf, maxLineBytes, proto) where
 -- (cli/src/corelink.rs::PROTO) -- it is not repeated here.
 
 proto :: String
-proto = "10.0.0"
+proto = "10.1.0"
 
 -- | The request line's byte ceiling, checked by "CE.Protocol" before any
 -- JSON parse, so a hostile oversized line is never decoded. It is a

@@ -85,8 +85,9 @@ pub fn spelled_all(text: &str, known: impl Fn(u64) -> bool) -> Vec<String> {
 /// word, a function word, a mark's word) nor of the repository's own
 /// (`[tombstone] terms`, as a word or as the whole spelling:
 /// `terms = ["dongpo_pork"]` names the compound), and not made of
-/// reserved words alone (`user_data` is a name; `data` is not).
-fn admitted(s: &str, policy: &Policy) -> bool {
+/// reserved words alone (`user_data` is a name; `data` is not). The
+/// instruction reading admits a candidate through this same floor.
+pub(super) fn admitted(s: &str, policy: &Policy) -> bool {
     let wide = !s.is_ascii();
     let floor = if wide {
         v().min_wide_name

@@ -19,6 +19,10 @@ use crate::tables::Tombstone;
 /// the way the segment witness does (role.rs `versioned`).
 pub const TOMBSTONE_REV: i64 = 2;
 
+/// The revision of the `instruct` feed line's reading (plan v2.36 step
+/// 2): bump when the instruction reading changes what a prompt yields.
+pub const INSTRUCT_REV: i64 = 1;
+
 /// The vocabulary (`tombstone` in the package).
 pub fn v() -> &'static Tombstone {
     &crate::tables::get().tombstone

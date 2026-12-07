@@ -7,6 +7,8 @@
 > Cost.anchorFloor 的站点锚地板——请求形状破坏性变更，按 §2 升 major。
 
 > **以下按版本倒序（最新在前），至 7.2.0 止；7.1.0–6.0.0 已于 2026-11-11 逐字节迁入 [VERSIONING-ARCHIVE-6.0-7.1.md](VERSIONING-ARCHIVE-6.0-7.1.md)（守卫车道的 9.1.0 同版加性段落下后正册读 747 行，判决车道的三条同版注记再进来就过 750 行硬线），5.1.0–3.0.0 已于 2026-10-06 逐字节迁入 [VERSIONING-ARCHIVE-3.0-5.1.md](VERSIONING-ARCHIVE-3.0-5.1.md)（算法轨 W6 的 9.0.0 同版加性段落下后正册读 751 行），2.15.0–2.33.0 已于 2026-10-01 逐字节迁入 [VERSIONING-ARCHIVE-2.15-2.33.md](VERSIONING-ARCHIVE-2.15-2.33.md)（正册离 `ce scan` 的 750 行硬线只剩 5 行），2.1.0–2.14.0 的最初顺序段已于 2026-09-29 迁入 [VERSIONING-ARCHIVE-2.1-2.14.md](VERSIONING-ARCHIVE-2.1-2.14.md)，2.0.0 仍在上方导语段。**
+> **10.1.0**（加性 minor，计划书 v2.36 步 2 指令读取，2026-12-06；设计册 `docs/reference/residue-track.md` §4.1–§4.3；未发布）：定义包 `tables/1` 的 `tombstone` 表多十九键（`CE.Lang.Common.Prose` `tombstone3`）——删除框 `remove_en` / `remove_zh`；回避框 `avoid_neg_en` / `avoid_verb_en` / `avoid_neg_zh` / `avoid_verb_zh`（否定词紧跟动词）；保留框 `keep_verb_en` / `keep_verb_zh`（否定词后跟这些词的句子保留其后的名字、不出名字）；绑定的中文短语去掉的首尾虚词 `zh_lead` / `zh_tail`；按位置配对的引号 `quote_open` / `quote_close`；仓库没有已声明单元时普通短语的两个下限 `min_generic_words` = 2、`min_generic_wide` = 4；读取上限 `instruct_char_cap` = 16384（提示读到的字符数）与 `instruct_name_cap` = 64（每行名字数）；中文宾语标记 `zh_object`（`把` / `将`：删除动词的对象站在它与动词之间）；列表连接词 `zh_join`；分句符 `clause`（字符，读法同 `quote_open`：读取在越过它之前停下）。其余各族的形状与读法不变，包摘要随之变。golden：全部应答行的 `proto` 改为 10.1.0（`handshake/wire-errors` 两条错误句里回显的 server 版本同改），`handshake/hello-ok` 的握手请求随 server 走 10.1.0、应答的 `tablesDigest` 也变，`tables/golden` 的应答另变 `digest` 与 `tombstone`；其余请求行仍锚在 10.0.0。
+
 > **10.0.0**（破坏性 major，评分改为范围律，车道 v235_score，2026-11-12；方法学册 05、计划书 v2.35 评分修正案）：`verdict/1` 的分数改读
 > 「被某条发现点名的行占全部行的比例」：score = ⌊scale·(1 − k·E/L)⌋，每文件 E_f = min(行数, max(点名行 T, 行数 − S, 变动超额))。请求必带四张表，缺任何一张按名拒绝
 > （「extent: contSpans, dupSpans, refLines and proseLines ride on every request」）：`contSpans` `[[文件, 起行, 止行]]` 与 `continuous` 逐行对齐（宇宙外的行文件为 −1，非函数行起止为 0）、
@@ -483,7 +485,7 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
 {"proto": "<SemVer>", "type": "<message-type>", ...}
 ```
 
-- `proto`：协议版本，当前 **<!--ce:ver:proto#v-->10.0.0<!--/ce-->**（单一来源：`cli/src/corelink.rs::PROTO`
+- `proto`：协议版本，当前 **<!--ce:ver:proto#v-->10.1.0<!--/ce-->**（单一来源：`cli/src/corelink.rs::PROTO`
   与 `core/app/CE/Protocol/Version.hs::proto`，两处必须一致——core 侧由共享
   fixture 钉住，两侧相等由 `cli/tests/it/core_wire.rs::corelink_open_and_desync`
   的 PROTO 断言焊住）。
@@ -640,11 +642,11 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
 - **request 行的 proto 有意滞留（2.2.0 立场声明，M5-3a；每次 major 重锚）**：2.2.0 翻批只重写
   reply 行、request 行留在 2.1.0；此后每次 major 都把全部 request 行随之机器重写
   （3.0.0 / 4.0.0 / 5.0.0 / 6.0.0 / 7.0.0 / 8.0.0 / 9.0.0 / 10.0.0 各一次），minor 之间有意滞留——今日锚在 **<!--ce:ver:anchor#v-->10.0.0<!--/ce-->**
-  （<!--ce:count:golden_requests#digits-->412<!--/ce--> 行，server 恒答 <!--ce:ver:proto#v-->10.0.0<!--/ce-->）——它们是"minor 偏斜
+  （<!--ce:count:golden_requests#digits-->412<!--/ce--> 行，server 恒答 <!--ce:ver:proto#v-->10.1.0<!--/ce-->）——它们是"minor 偏斜
   必须被接受"（§2：minor/patch 不同 = 接受）的**常设回归 fixture**。后人把
   request 行"修"成与 server 同版 = 删除该回归覆盖，禁止；新增 fixture 的
   request 沿用当前 major 锚（今日 <!--ce:ver:anchor#v-->10.0.0<!--/ce-->；唯 `handshake/hello-ok` 的握手 request 随
-  server 走 <!--ce:ver:proto#v-->10.0.0<!--/ce-->）。这组「行数/锚/答版」三元组里，行数与答版是派生值——行数由 `contracts/fixtures/*/golden.ndjson` 数出、答版即 `PROTO`，两者都以 chip 落在本页；锚是手写常量（`cli/tests/it/facts/ver.rs::ANCHOR`），每逢 major 随请求行一起重锚并复核。
+  server 走 <!--ce:ver:proto#v-->10.1.0<!--/ce-->）。这组「行数/锚/答版」三元组里，行数与答版是派生值——行数由 `contracts/fixtures/*/golden.ndjson` 数出、答版即 `PROTO`，两者都以 chip 落在本页；锚是手写常量（`cli/tests/it/facts/ver.rs::ANCHOR`），每逢 major 随请求行一起重锚并复核。
 - `fixtures/hook-payloads/`：Claude Code `PreToolUse(Edit|Write)` 的**实测** stdin
   dump（官方文档无逐字示例，ADR-007 ⚠️ 项）。采集方式见该目录 README。
 - fixture 变更 = 契约变更，走 §2 规则。
@@ -656,5 +658,5 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
 | Rust | <!--ce:tool:rust#v-->1.94.1<!--/ce--> | `rust-toolchain.toml`（仓库根） |
 | GHC | <!--ce:tool:ghc#v-->9.14.1<!--/ce-->（LTS） | CI `ghc-version` + 本文件 |
 | 依赖快照 | cabal freeze | `core/cabal.project.freeze`（378fe40 入库，2026-08-07；升级依赖时 `cabal freeze` 重生成） |
-| 协议 | <!--ce:ver:proto#v-->10.0.0<!--/ce--> | §1 所列两处常量 |
+| 协议 | <!--ce:ver:proto#v-->10.1.0<!--/ce--> | §1 所列两处常量 |
 | daemon 协议 | <!--ce:ver:daemon#v-->2.4.0<!--/ce--> | [DAEMON.md](DAEMON.md) + `cli/src/daemon/proto.rs::DAEMON_PROTO`（形状 golden：`fixtures/daemon/`；反引号拼写无入边——dogfood deadcode 门在 CI 首点火即抓获，链接语法即活化） |

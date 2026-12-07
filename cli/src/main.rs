@@ -160,10 +160,9 @@ fn infra(cmd: Cmd, core: &str) -> ExitCode {
             codeeraser::tables::transient(); // a diagnostic creates no state
             cmds::doctor(core, &cmds::or_cwd(root), json(format))
         }
-        Cmd::Probe { hook } => cmds::hook_cmd(hook, "probe", codeeraser::guard::run_hook),
-        Cmd::Settle { hook } => cmds::hook_cmd(hook, "settle", codeeraser::guard::run_settle_hook),
-        Cmd::Audit { hook } => cmds::hook_cmd(hook, "audit", codeeraser::audit::run_hook),
-        Cmd::Health { hook } => cmds::hook_cmd(hook, "health", codeeraser::health::run_hook),
+        h @ (Cmd::Probe(_) | Cmd::Settle(_) | Cmd::Prompt(_) | Cmd::Audit(_) | Cmd::Health(_)) => {
+            hook(h)
+        }
         Cmd::Precommit { root } => codeeraser::audit::run_precommit(&cmds::or_cwd(root)),
         Cmd::Commitmsg { file, root } => {
             codeeraser::audit::run_commitmsg(&cmds::or_cwd(root), &file)
@@ -183,4 +182,19 @@ fn infra(cmd: Cmd, core: &str) -> ExitCode {
         Cmd::Setup(a) => main_setup::setup_cmd(a),
         _ => unreachable!("analysis() owns every other command"),
     }
+}
+
+/// The five hook commands: each one's name (for the `--hook` refusal)
+/// and the leg it runs.
+fn hook(cmd: Cmd) -> ExitCode {
+    use codeeraser::{audit, guard, health};
+    let (a, name, run): (main_cli::HookArgs, _, fn() -> ExitCode) = match cmd {
+        Cmd::Probe(a) => (a, "probe", guard::run_hook),
+        Cmd::Settle(a) => (a, "settle", guard::run_settle_hook),
+        Cmd::Prompt(a) => (a, "prompt", guard::run_prompt_hook),
+        Cmd::Audit(a) => (a, "audit", audit::run_hook),
+        Cmd::Health(a) => (a, "health", health::run_hook),
+        _ => unreachable!("infra() routes only the hook commands here"),
+    };
+    cmds::hook_cmd(a.hook, name, run)
 }

@@ -30,6 +30,7 @@
 mod candidates;
 pub mod feed;
 pub mod frames;
+pub mod instruct;
 mod marked;
 pub mod names;
 pub mod policy;
@@ -41,7 +42,7 @@ pub mod wire;
 
 pub use feed::{HASH_CAP, SITE_CAP, feed_json};
 pub use policy::Policy;
-pub use vocab::TOMBSTONE_REV;
+pub use vocab::{INSTRUCT_REV, TOMBSTONE_REV};
 pub use wire::{Judged, Judgment};
 
 use crate::scan::lang::Lang;

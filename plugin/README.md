@@ -2,11 +2,12 @@
 
 English | **[中文](README.zh.md)**
 
-A passive guard of <!--ce:count:hooks#word-->four<!--/ce--> hooks (all fail-open: an internal failure always lets the write through) + <!--ce:count:skills#word-->one<!--/ce--> active skill + <!--ce:count:commands#word-->one<!--/ce--> command:
+A passive guard of <!--ce:count:hooks#word-->five<!--/ce--> hooks (all fail-open: an internal failure always lets the write through) + <!--ce:count:skills#word-->one<!--/ce--> active skill + <!--ce:count:commands#word-->one<!--/ce--> command:
 
 | hook | command | behaviour |
 |---|---|---|
 | SessionStart | `ce health --hook` | the health line (version / guard tier / index / daemon) + daemon warm-up; when a newer release exists, a second line says so (the check is cached for a day, `CE_UPDATE_CHECK=0` turns it off, no network means no line) |
+| UserPromptSubmit | `ce prompt --hook` | records, never speaks: the names the prompt asks to remove or avoid, kept as fingerprints only (keys, char counts, counters — never text), one `instruct` line in the observe ledger; nothing reads that line yet. `[tombstone] instructions = false` turns it off |
 | PreToolUse (Write\|Edit) | `ce probe --hook` | two classes on the content about to be written: the T1/T2 duplicate probe and the hard budget (the write leaves the file past its hard line and longer than before; a write that does not lengthen it is recorded, not refused), decided by `ce.toml [guard] mode`; a write that stays under the hard line but lands between the soft line and the hard line is recorded by the graded-zone observer, and speaks by where it lands only once `[guard] zone_tiers` is on; the tombstone class is judged in the core by its own `[tombstone] tier` and budget and speaks only when the core answers over; the intra-function dead-code class speaks by its own `[flow] tier` (observe as shipped) only when this write brings a new judged finding |
 | PostToolUse (Write\|Edit) | `ce settle --hook` | records, never speaks: when this session's PreToolUse answered `ask` for the same tool call (the same `tool_use_id`) and the tool did run, it appends one `settled` line to the observe ledger — the person let the write through; a refusal fires no hook, so the absence of that line is the record of a refusal. When a daemon is running it also asks it to re-measure the one file just written in the shared index, so the next write's duplicate probe sees the code this session just wrote; only fingerprinted languages, in scope, this project's own files, only when the index exists and is of the current generation, never building an index, never starting a daemon; a failure only marks `reindex.degraded` on the `settled` line |
 | Stop | `ce audit --hook` | net LOC + duplicate blocks touching the change, stopping the turn only at the deny tier; the tombstone leg is judged in the core by `[tombstone] tier` and budget the same way and also stops only at deny. The four-class summary (cross-file moves / stacking suspicions) is recorded, never judged, its ledger in [docs/FPR-L2.md](../docs/FPR-L2.md); same-role advisor rows (when a unit this session added has a top-1 carrying the role bit) go only into the observe ledger and never stop the turn |
@@ -80,7 +81,7 @@ A command run through the Bash tool (such as `/codeeraser:update`) may carry ano
 of this plugin's beside it (saying so in one stderr line), and treats the variable as unset when there is none or more than one; the `ce` it runs is handed that decision (the variable set to that folder, or unset). `ce` applies the same rule wherever it reads the variable (the update-check cache, the install kind `ce update` reports, the files `ce eject` lists): another plugin's folder counts as no folder (the cache goes to the OS temp directory), and `ce` does not look beside it. Another plugin's folder is never read or written.
 A source install (`cargo install codeeraser` or `--path cli`) still works.
 
-**Windows prerequisite: `sh` must be on the Windows PATH.** The four hooks and `.mcp.json` all start with a bare `sh`
+**Windows prerequisite: `sh` must be on the Windows PATH.** The five hooks and `.mcp.json` all start with a bare `sh`
 to run `bin/ce.sh`, and Claude Code is a native Windows process that looks up the first word of the command
 on the Windows PATH. Git for Windows puts only `Git\cmd` on PATH by default, which holds `git.exe` but no `sh.exe`;
 `sh.exe` is in `Git\bin` and `Git\usr\bin`. With no `sh` on PATH neither the hooks nor the MCP surface start,

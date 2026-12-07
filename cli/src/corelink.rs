@@ -24,21 +24,14 @@ use std::process::{Child, Stdio};
 
 /// Protocol version offered by this client (single source together
 /// with core/app/CE/Protocol/Version.hs::proto — contracts/VERSIONING.md
-/// §1). 10.0.0 = lane v235_score (breaking): verdict/1 judges the score
-/// by the extent law (plan v2.35) — every verdict request carries the
-/// four tables contSpans / dupSpans / refLines / proseLines
-/// (score::located), the retired knob codes (thresholds 0, ceilings 3)
-/// are refused, the reply's axes are own shares and `extent` carries E
-/// and L. Same version, lane v235_licence part 4C: resolve/1's `also`
-/// also names, for a Markdown or HTML site whose answer is a confirmed
-/// section of another file, that file (CE.Resolve.Answer `holderOf`).
-/// Same version, lane v235_imports: cover/1 (additive), the T1/T2
-/// coverage rule C_t (dedup/pairs/cover.rs sends the verified runs, the
-/// core classes them; at most `limits.caps.cover_rows` rows a request).
-/// Same version, lane v235_cleanup2: verdict/1's `pos` row is
-/// [u, indeg, sccId, sccSize, reachIn] (score::pos_rows); graph/1's
-/// outdegree was never read by the verdict family and is not sent.
-/// Every other family's bytes stand.
+/// §1). 10.1.0 = plan v2.36 step 2 (additive): the definition package's
+/// `tombstone` table gains the instruction reading's vocabulary — the
+/// remove, avoid and keep frames, the particles a bound Chinese phrase
+/// sheds, the quote pairs, the two generic floors, the two caps, the
+/// object marker, the list joiners and the clause breaks
+/// (crate::tables `Tombstone`). The package's digest moves with it, so
+/// hello's `tablesDigest` and the tables reply change; every family
+/// answers as before.
 /// The per-version change ledger lives in contracts/VERSIONING.md and
 /// nowhere else; Version.hs points here for the reason. The ledger
 /// used to be mirrored beside both constants, and the copies drifted
@@ -50,7 +43,7 @@ use std::process::{Child, Stdio};
 /// meant is a ledger question, and the ledger has an address. Four
 /// entries had stacked up here by 6.1.0 and pushed the file past its
 /// own ratchet: the ledger that documents a size gate is not exempt.
-pub const PROTO: &str = "10.0.0";
+pub const PROTO: &str = "10.1.0";
 
 #[derive(Serialize)]
 struct Hello<'a> {

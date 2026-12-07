@@ -95,6 +95,49 @@ tombstone2 =
   \open = ['(', '（', '[', '【']\n\
   \close = [')', '）', ']', '】']\n"
 
+-- | The instruction reading's vocabulary (plan v2.36 step 2, booklet
+-- residue-track.md §4.1–§4.3): the remove, avoid and keep frames, the
+-- particles a bound Chinese phrase sheds, the quote pairs, the generic
+-- floors, the two caps, the object marker, the list joiners and the
+-- clause breaks. Every English phrase is read through the
+-- word cut (`don't` is `don`, `t`); the Chinese forms match inside a
+-- wide run.
+tombstone3 :: String
+tombstone3 =
+  "# Instruction frames: a remove verb binds what follows it.\n\
+  \remove_en = ['remove', 'delete', 'drop', 'strip', 'get rid of']\n\
+  \remove_zh = ['去掉', '删掉', '删除', '移除', '拿掉']\n\
+  \# An avoid frame is a negation immediately followed by a verb.\n\
+  \avoid_neg_en = [\"don't\", 'do not', 'never', 'no more']\n\
+  \avoid_verb_en = ['write', 'add', 'mention', 'include', 'use', 'say']\n\
+  \avoid_neg_zh = ['不要', '别', '不许', '禁止']\n\
+  \avoid_verb_zh = ['写', '加', '提', '用', '说', '出现']\n\
+  \# A negation followed by one of these keeps what follows (`don't\n\
+  \# delete X` preserves X): such a sentence yields no name.\n\
+  \keep_verb_en = ['delete', 'remove', 'change', 'touch', 'break']\n\
+  \keep_verb_zh = ['删', '改', '动', '碰']\n\
+  \# Stripped from the head and the tail of a bound wide phrase.\n\
+  \zh_lead = ['把', '将', '了', '掉']\n\
+  \zh_tail = ['了', '的', '吧']\n\
+  \# Quote pairs, by position: a quoted span binds whole.\n\
+  \quote_open = ['\"', \"'\", '`', '“', '‘', '「', '『', '《']\n\
+  \quote_close = ['\"', \"'\", '`', '”', '’', '」', '』', '》']\n\
+  \# A plain phrase in a repository with no declared unit binds only\n\
+  \# when it is this many words, or one wide run of this many chars.\n\
+  \min_generic_words = 2\n\
+  \min_generic_wide = 4\n\
+  \# Chars of a prompt read (the rest is not read) and names per line.\n\
+  \instruct_char_cap = 16384\n\
+  \instruct_name_cap = 64\n\
+  \# The object marker: what a remove verb takes stands between it and\n\
+  \# the verb (`把 X 删掉`).\n\
+  \zh_object = ['把', '将']\n\
+  \# Joiners between the bound items of a list.\n\
+  \zh_join = ['和', '及', '与', '或', '跟', '以及', '还有']\n\
+  \# Clause breaks (chars, read like `quote_open`): a walk does not\n\
+  \# cross one once it has bound or skipped a plain word.\n\
+  \clause = [',', ';', ':', '，', '；', '：']\n"
+
 docdup :: String
 docdup =
   "[docdup]\n\

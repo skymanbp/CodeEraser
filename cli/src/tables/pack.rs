@@ -106,11 +106,19 @@ leaked! {
             cargo_dirs: Names, cargo_files: Names, doc_names: Names, doc_dirs: Rows,
             ambient_suffixes: Names }
     /// The tombstone reading's vocabularies and numbers, and the site
-    /// kinds' names by wire code.
+    /// kinds' names by wire code; since 10.1.0 (plan v2.36 step 2) also
+    /// the instruction reading's frames, particles, quote pairs, generic
+    /// floors and caps.
     Tombstone { negations: Names, keywords: Names, en_prefix: Names, en_suffix: Names,
                 zh_prefix: Names, zh_suffix: Names, marks_en: Names, marks_zh: Names,
                 stop_en: Names, min_ascii_name: usize, min_wide_name: usize,
-                join_max: usize, open: Chars, close: Chars, kind_names: Names }
+                join_max: usize, open: Chars, close: Chars, kind_names: Names,
+                remove_en: Names, remove_zh: Names, avoid_neg_en: Names, avoid_verb_en: Names,
+                avoid_neg_zh: Names, avoid_verb_zh: Names, keep_verb_en: Names,
+                keep_verb_zh: Names, zh_lead: Names, zh_tail: Names, quote_open: Chars,
+                quote_close: Chars, min_generic_words: usize, min_generic_wide: usize,
+                instruct_char_cap: usize, instruct_name_cap: usize, zh_object: Names,
+                zh_join: Names, clause: Chars }
     /// The compilation database's flag tables.
     Compdb { gnu: Names, skip: Names }
     /// The protocol names a loader, a framework or a platform calls.

@@ -1,5 +1,5 @@
 {
-  "description": "DEVELOPMENT_PLAN.md §4.2 requires each hook to set its own timeout and fail open (R3). Values are ceilings, not budgets: the probe's measured p95 is well under 1s (PERF-BUDGET.md), the PostToolUse settle leg asks a daemon already running to re-measure the written file, reads one feed window and appends at most one line, the Stop audit runs the dedup pipeline (~3s cold on a 500-file tree), and SessionStart pays the daemon warm-up. A hook that hangs must end the session's wait, not own it.",
+  "description": "DEVELOPMENT_PLAN.md §4.2 requires each hook to set its own timeout and fail open (R3). Values are ceilings, not budgets: the probe's measured p95 is well under 1s (PERF-BUDGET.md), the PostToolUse settle leg asks a daemon already running to re-measure the written file, reads one feed window and appends at most one line, the UserPromptSubmit prompt leg reads one envelope and one feed window, appends at most one line and prints nothing, the Stop audit runs the dedup pipeline (~3s cold on a 500-file tree), and SessionStart pays the daemon warm-up. A hook that hangs must end the session's wait, not own it.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,17 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/ce.sh\" health --hook",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/bin/ce.sh\" prompt --hook",
+            "timeout": 15
           }
         ]
       }

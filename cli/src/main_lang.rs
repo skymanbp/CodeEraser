@@ -112,6 +112,8 @@ probe	PreToolUse 廉价门：从 stdin 读钩子信封，探守护进程，按 c
 probe.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 settle	PostToolUse 腿：从 stdin 读钩子信封；请已在运行的 daemon 在共享索引里重测刚写下的文件（从不启动 daemon）；本会话的 PreToolUse 对同一次工具调用答过 ask 时，记下工具已跑。从不出声
 settle.hook	钩子模式：从 stdin 读 JSON 信封（必带）
+prompt	UserPromptSubmit 腿：从 stdin 读钩子信封；把提示里要求删除或避免的名字只记成指纹（键与计数，从不记文字）。从不出声
+prompt.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 audit	Stop 审计：净行数 + 触及改动文件的重复块 + 墓碑残留（按其档位 / 预算）+ 同角色顾问行（仅 deny 档拦停）
 audit.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 health	SessionStart 健康行 + 守护进程预热

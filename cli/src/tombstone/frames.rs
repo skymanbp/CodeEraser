@@ -5,6 +5,7 @@
 //! these readings with names.rs.
 
 use super::vocab::{entries, has, v};
+use std::ops::Range;
 
 /// One token of a surface: a bracket, an ASCII word (lower-cased; cut
 /// at `_` `-` `$`, at any non-alphanumeric, and at a camel rise), or
@@ -35,71 +36,89 @@ impl Word {
     }
 }
 
-/// The cut in progress: the ASCII word and the wide run being built,
-/// and the raw last ASCII char (the camel test needs its case).
+/// The cut in progress: the ASCII word and the wide run being built and
+/// where each began, and the raw last ASCII char (for the camel test).
 #[derive(Default)]
 struct Cut {
-    ascii: String,
-    wide: String,
+    ascii: (String, usize),
+    wide: (String, usize),
     last: Option<char>,
 }
 
-/// Push the word a buffer holds, if any, and empty it.
-fn take(buf: &mut String, out: &mut Vec<Word>, make: fn(String) -> Word) {
-    if !buf.is_empty() {
-        out.push(make(std::mem::take(buf)));
+/// Each word with the byte range of the surface it was cut from.
+type Spanned = Vec<(Word, Range<usize>)>;
+
+/// Push the word a buffer holds, ending at byte `end`, and empty it.
+fn take(buf: &mut (String, usize), end: usize, out: &mut Spanned, make: fn(String) -> Word) {
+    if !buf.0.is_empty() {
+        out.push((make(std::mem::take(&mut buf.0)), buf.1..end));
     }
 }
 
+/// Append `c` at byte `i` to a buffer, noting where a fresh one began.
+fn grow(buf: &mut (String, usize), c: char, i: usize) {
+    if buf.0.is_empty() {
+        buf.1 = i;
+    }
+    buf.0.push(c);
+}
+
 impl Cut {
-    fn ascii(&mut self, raw: char, out: &mut Vec<Word>) {
-        take(&mut self.wide, out, Word::Wide);
+    fn ascii(&mut self, raw: char, i: usize, out: &mut Spanned) {
+        take(&mut self.wide, i, out, Word::Wide);
         let rises = raw.is_ascii_uppercase()
             && self
                 .last
                 .is_some_and(|p| p.is_ascii_lowercase() || p.is_ascii_digit());
         if rises {
-            self.flush_ascii(out);
+            self.flush_ascii(i, out);
         }
-        self.ascii.push(raw.to_ascii_lowercase());
+        grow(&mut self.ascii, raw.to_ascii_lowercase(), i);
         self.last = Some(raw);
     }
 
-    fn wide(&mut self, c: char, out: &mut Vec<Word>) {
-        self.flush_ascii(out);
-        self.wide.push(c);
+    fn wide(&mut self, c: char, i: usize, out: &mut Spanned) {
+        self.flush_ascii(i, out);
+        grow(&mut self.wide, c, i);
     }
 
-    fn flush_ascii(&mut self, out: &mut Vec<Word>) {
-        take(&mut self.ascii, out, Word::Ascii);
+    fn flush_ascii(&mut self, i: usize, out: &mut Spanned) {
+        take(&mut self.ascii, i, out, Word::Ascii);
         self.last = None;
     }
 
-    fn flush(&mut self, out: &mut Vec<Word>) {
-        self.flush_ascii(out);
-        take(&mut self.wide, out, Word::Wide);
+    fn flush(&mut self, i: usize, out: &mut Spanned) {
+        self.flush_ascii(i, out);
+        take(&mut self.wide, i, out, Word::Wide);
     }
 }
 
 /// The word cut of a surface, left to right.
 pub fn words(s: &str) -> Vec<Word> {
+    spanned(s).into_iter().map(|(w, _)| w).collect()
+}
+
+/// The word cut with each word's byte range in `s`: the one cut, for a
+/// reader that must find a word in the raw text (instruct.rs).
+pub fn spanned(s: &str) -> Spanned {
     let mut out = Vec::new();
     let mut cut = Cut::default();
-    for c in s.chars() {
+    for (i, c) in s.char_indices() {
         if c.is_ascii_alphanumeric() {
-            cut.ascii(c, &mut out);
+            cut.ascii(c, i, &mut out);
         } else if c.is_alphanumeric() {
-            cut.wide(c, &mut out);
+            cut.wide(c, i, &mut out);
         } else {
-            cut.flush(&mut out);
-            if v().open.contains(&c) {
-                out.push(Word::Open);
-            } else if v().close.contains(&c) {
-                out.push(Word::Close);
-            }
+            cut.flush(i, &mut out);
+            let bracket = if v().open.contains(&c) {
+                Some(Word::Open)
+            } else {
+                v().close.contains(&c).then_some(Word::Close)
+            };
+            out.extend(bracket.map(|b| (b, i..i + c.len_utf8())));
         }
     }
-    cut.flush(&mut out);
+    cut.flush(s.len(), &mut out);
     out
 }
 

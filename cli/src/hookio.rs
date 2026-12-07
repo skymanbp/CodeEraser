@@ -25,6 +25,11 @@ use std::path::Path;
 /// evaluation-set raw material, so its shape is a contract, pinned
 /// by contracts/fixtures/observe-feed/feed.golden.json).
 ///
+/// 0.15.0 (plan v2.36 step 2) adds the `instruct` event, the
+/// UserPromptSubmit leg (guard/prompt.rs): integers only — `names`
+/// `[[key,kind,shapes]]`, `wide` `[[key,chars,kind,shapes]]`, `revoked`
+/// keys, the counters and `index`; `clipped` only when true.
+///
 /// 0.14.0 (v2.35 guard lane): the PreToolUse classes judge what a
 /// write ADDS. A `budget` line (written for every write past the
 /// line) carries `before_lines` and exactly one of `kind` (`crossing`
@@ -134,7 +139,7 @@ use std::path::Path;
 /// 0.2.0 adds `session_id`: without it the D2-2 session count and
 /// the D2-1 sample purity could not be measured (49 entries, one hour,
 /// no way to tell one session from ten).
-pub const OBSERVE_SCHEMA: &str = "ce.observe/0.14.0";
+pub const OBSERVE_SCHEMA: &str = "ce.observe/0.15.0";
 
 /// How much envelope the hooks take from stdin. A bare `read_to_string`
 /// bounds nothing: an oversized payload is materialized whole, and a

@@ -90,7 +90,7 @@
       "id": "count:hooks#word",
       "source": "plugin/hooks/hooks.json::hooks (events)",
       "tier": "linked",
-      "value": "4"
+      "value": "5"
     },
     {
       "id": "count:installers#word",
@@ -312,7 +312,7 @@
       "id": "report:observe#schemaver",
       "source": "cli/src/hookio.rs (typed)",
       "tier": "linked",
-      "value": "ce.observe/0.14.0"
+      "value": "ce.observe/0.15.0"
     },
     {
       "id": "report:query#schemaver",
@@ -476,7 +476,7 @@
       "id": "ver:proto#v",
       "source": "cli/src/corelink.rs::PROTO",
       "tier": "linked",
-      "value": "10.0.0"
+      "value": "10.1.0"
     },
     {
       "debt": "crate-private const; promote = a pub reader, or the index's own `pragma user_version` face",

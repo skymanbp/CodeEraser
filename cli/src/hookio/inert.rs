@@ -68,12 +68,13 @@ pub fn gate<T: serde::de::DeserializeOwned>(
     }
 }
 
-/// The feed event each hook's lines carry: the probe and the Stop
-/// audit keep their own; the PostToolUse leg and the SessionStart line
-/// write none of their own when they measure, so the trace is named
-/// after their command.
-const EVENTS: [(&str, &str); 4] = [
+/// The feed event each hook's lines carry: the probe, the prompt leg
+/// and the Stop audit keep their own; the PostToolUse leg and the
+/// SessionStart line write none of their own when they measure, so the
+/// trace is named after their command.
+const EVENTS: [(&str, &str); 5] = [
     ("PreToolUse", "probe"),
+    ("UserPromptSubmit", "instruct"),
     ("PostToolUse", "settle"),
     ("Stop", "stop_audit"),
     ("SessionStart", "health"),

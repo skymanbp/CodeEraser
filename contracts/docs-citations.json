@@ -1,7 +1,7 @@
 {
   "docs/reference/methodology.md|../../README.md|0ea3e1e752cca722|0": {
     "target": "../../README.md",
-    "line": 163,
+    "line": 164,
     "text": "- **Philosophy.** Measure in Rust, decide and write in Haskell, print everywhere else. Nothing asks a model anything; hooks fail open and say so; documentation is generated or gated, including the <!--ce:count:booklets#word-->nineteen<!--/ce-->-booklet [methodology](docs/reference/methodology.md), and every push runs the <!--ce:count:gates#word-->seven<!--/ce--> product gates on this tree."
   },
   "docs/reference/methodology.md|../DEVELOPMENT_PLAN.md|10cd12d5adb8dad7|0": {
@@ -2480,20 +2480,20 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|29b54ac156107d11|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 107,
-    "end": 121,
+    "line": 150,
+    "end": 164,
     "text": "\\# Structured-docstring skeleton line prefixes (plan\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|58b50a2cf06c5b02|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 122,
-    "end": 124,
+    "line": 165,
+    "end": 167,
     "text": "\\# The inline exemption marker (plan :79-80). Without a ` -- <why>`\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|ebc155351a85d80c|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 103,
-    "end": 106,
+    "line": 146,
+    "end": 149,
     "text": "\\license_markers = [\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Wire.hs|6c6e6a1e762976b9|0": {
@@ -6468,10 +6468,10 @@
     "end": 74,
     "text": "/// (12 lines, two units ending at lines 5 and 12) on the zone (5, 40]"
   },
-  "docs/reference/methodology/08-split-roi-seam-pricing-four-legs.md|../../../contracts/fixtures/structure/golden.ndjson|eae3c96956615d0e|0": {
+  "docs/reference/methodology/08-split-roi-seam-pricing-four-legs.md|../../../contracts/fixtures/structure/golden.ndjson|9f7c2d0c02d0bd67|0": {
     "target": "../../../contracts/fixtures/structure/golden.ndjson",
     "line": 22,
-    "text": "{\"axes\":[[0,0],[1,0],[2,0],[3,0],[4,500]],\"degraded\":false,\"entropy\":[[0,0],[1,0]],\"fail\":false,\"findings\":[[0,4]],\"id\":10,\"knobs\":[[0,8],[1,30],[2,5],[3,600],[4,5],[5,3],[6,8],[7,10],[8,1000],[9,1],[10,1],[11,1],[12,300],[13,750],[14,10],[15,250],[16,500],[17,500],[18,150],[19,1],[20,4]],\"proto\":\"10.0.0\",\"score\":900,\"sizeExempt\":[[1,0,0]],\"splitCandidates\":[[0,0,3086,750]],\"type\":\"structure.result\"}"
+    "text": "{\"axes\":[[0,0],[1,0],[2,0],[3,0],[4,500]],\"degraded\":false,\"entropy\":[[0,0],[1,0]],\"fail\":false,\"findings\":[[0,4]],\"id\":10,\"knobs\":[[0,8],[1,30],[2,5],[3,600],[4,5],[5,3],[6,8],[7,10],[8,1000],[9,1],[10,1],[11,1],[12,300],[13,750],[14,10],[15,250],[16,500],[17,500],[18,150],[19,1],[20,4]],\"proto\":\"10.1.0\",\"score\":900,\"sizeExempt\":[[1,0,0]],\"splitCandidates\":[[0,0,3086,750]],\"type\":\"structure.result\"}"
   },
   "docs/reference/methodology/08-split-roi-seam-pricing-four-legs.md|../../../core/app/CE/Document/Spell.hs|98578b01610d2675|0": {
     "target": "../../../core/app/CE/Document/Spell.hs",
@@ -7115,8 +7115,8 @@
   },
   "docs/reference/methodology/09-edit-four-classification-update-supervision.md|../../../contracts/VERSIONING.md|9a855165af77b4c9|0": {
     "target": "../../../contracts/VERSIONING.md",
-    "line": 511,
-    "end": 512,
+    "line": 513,
+    "end": 514,
     "text": "\"candidates/1\",\"rank/1\",\"docpairs/1\",\"moves/1\",\"bags/1\",\"relocate/1\",\"cover/1\"]`；fourclass/2 ="
   },
   "docs/reference/methodology/09-edit-four-classification-update-supervision.md|../../../core/app/CE/Docdup/Cost.hs|7c9458d1e60503bc|0": {
@@ -7973,25 +7973,25 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|2084e17234f7f3e2|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 51,
-    "end": 59,
+    "line": 52,
+    "end": 60,
     "text": "fn write_event(event: &str) -> Option<(Envelope, PathBuf)> {"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|36288e5d5436f6eb|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 225,
-    "end": 242,
+    "line": 233,
+    "end": 250,
     "text": "/// Decision JSON on stdout — the exact shape proven by cc-enforcer's"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|42113203b8445fa4|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 102,
-    "end": 121,
+    "line": 110,
+    "end": 129,
     "text": "let mut reasons = Vec::new();"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|4644d41f5beb9e75|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 84,
+    "line": 92,
     "text": "let mode = crate::config::tier_of(&loaded, crate::config::PROMOTED_DEFAULT);"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|526b9bbfd38078b6|0": {
@@ -8002,43 +8002,43 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|5c21d22558ace789|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 173,
-    "end": 211,
+    "line": 181,
+    "end": 219,
     "text": "fn emit_reasons<'a>("
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|75ba8e43bbd2ba6d|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 233,
+    "line": 241,
     "text": "_ => return, // observe: log only, no output"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|87ded68f86fe8c06|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 124,
-    "end": 147,
+    "line": 132,
+    "end": 155,
     "text": "/// The classes that speak at their OWN tiers (`[tombstone] tier`,"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|936605a46cb5f869|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 214,
-    "end": 218,
+    "line": 222,
+    "end": 226,
     "text": "/// §4.4 B4: every injected reason rides the warn token budget (the"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|a858072dafe20007|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 36,
-    "end": 41,
+    "line": 37,
+    "end": 42,
     "text": "pub fn run_hook() -> ExitCode {"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|ab386b0206e74c7e|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 97,
-    "end": 99,
+    "line": 105,
+    "end": 107,
     "text": "// not context bloat, and repeat every time they hold"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|c1a8185a714ee541|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 95,
-    "end": 102,
+    "line": 103,
+    "end": 110,
     "text": "// B4 suppression consults the feed BEFORE this event lands in it;"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|db6bfd272e069abc|0": {
@@ -8049,8 +8049,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|e3cae5ea62eb7092|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 205,
-    "end": 209,
+    "line": 213,
+    "end": 217,
     "text": "if let Some(e) = broken {"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard/applied.rs|6298d87129a8d01b|0": {
@@ -8239,48 +8239,48 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|0b512b5851758714|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 134,
-    "end": 136,
+    "line": 139,
+    "end": 141,
     "text": "/// 0.2.0 adds `session_id`: without it the D2-2 session count and"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|3a8b54ca5c2a102a|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 259,
-    "end": 261,
+    "line": 264,
+    "end": 266,
     "text": "pub const WARN_BUDGET_TOKENS: usize = 200;"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|6b228056b04890ac|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 275,
-    "end": 287,
+    "line": 280,
+    "end": 292,
     "text": "/// Clip an injected reason to its token budget, on a char boundary,"
-  },
-  "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|a1d52c64cf762e74|0": {
-    "target": "../../../cli/src/hookio.rs",
-    "line": 137,
-    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.14.0\";"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|b3476063b36213f7|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 127,
-    "end": 130,
+    "line": 132,
+    "end": 135,
     "text": "/// 0.5.0 adds the `zone` event (plan v2.6 §A observe leg): a write"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|cfd91ad7337d1de8|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 132,
+    "line": 137,
     "text": "/// 0.4.0 adds the `budget` event (§4.2 step-2 per-rule firing records)."
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|d75b50f93e41b875|0": {
     "target": "../../../cli/src/hookio.rs",
     "line": 23,
-    "end": 106,
+    "end": 111,
     "text": "/// Observe-feed line schema id, stamped on every entry; bump on any"
+  },
+  "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|d83c0375c0f0741c|0": {
+    "target": "../../../cli/src/hookio.rs",
+    "line": 142,
+    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.15.0\";"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio.rs|e5b511dd8f8b1e7f|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 122,
-    "end": 125,
+    "line": 127,
+    "end": 130,
     "text": "/// 0.6.0 adds the OPTIONAL `zone_tier` key on `zone` events (plan"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/feed.rs|60695ac79bc4b813|0": {
@@ -9581,13 +9581,13 @@
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/config/tombstone.rs|2b0f2fac9f0b9d88|1": {
     "target": "../../../cli/src/config/tombstone.rs",
     "line": 1,
-    "end": 29,
+    "end": 33,
     "text": "//! The tombstone class's own table, `[tombstone]` (plan v2.27 step 3;"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/config/tombstone.rs|b3b12163b3504ccc|0": {
     "target": "../../../cli/src/config/tombstone.rs",
-    "line": 40,
-    "end": 58,
+    "line": 45,
+    "end": 73,
     "text": "/// The load-throat refusal: a tier outside the four is a typo,"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/corelink/judged.rs|6ed7334b49f98080|0": {
@@ -9646,14 +9646,14 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio.rs|1b5f156f192673ed|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 88,
-    "end": 107,
+    "line": 93,
+    "end": 112,
     "text": "/// 0.9.0 (plan v2.27): the `tombstone` object is judged over the wire"
   },
-  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio.rs|a1d52c64cf762e74|0": {
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio.rs|d83c0375c0f0741c|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 137,
-    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.14.0\";"
+    "line": 142,
+    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.15.0\";"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio/feed.rs|6f2c810537010e09|0": {
     "target": "../../../cli/src/hookio/feed.rs",
@@ -9705,50 +9705,50 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|1d180596b257ee65|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 169,
-    "end": 200,
+    "line": 188,
+    "end": 219,
     "text": "/// Every name a label's absence frames bind: `(no Dongpo Pork)`"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|4833c20b4012fa06|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 9,
-    "end": 12,
+    "line": 10,
+    "end": 13,
     "text": "/// One token of a surface: a bracket, an ASCII word (lower-cased; cut"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|4833c20b4012fa06|1": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 9,
-    "end": 12,
+    "line": 10,
+    "end": 13,
     "text": "/// One token of a surface: a bracket, an ASCII word (lower-cased; cut"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|98de27a23768b77b|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 212,
-    "end": 222,
+    "line": 231,
+    "end": 241,
     "text": "/// A wide run as a frame: a Chinese prefix form opens it or a suffix"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|c3d9919d5c34288a|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 203,
-    "end": 210,
+    "line": 222,
+    "end": 229,
     "text": "/// Inside a bracket pair: the nearest bracket before `i` opens and"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|d055e4d7de1c6a9a|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 224,
-    "end": 248,
+    "line": 243,
+    "end": 267,
     "text": "/// The sentences of a prose text: cut after `.`, `!`, `?`, `;` when"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|ed62bc0747a08fdd|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 125,
-    "end": 131,
+    "line": 144,
+    "end": 150,
     "text": "/// Every window of 1..=`join_max` adjacent words; a bracket or the end"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/frames.rs|f6df483390c6e092|0": {
     "target": "../../../cli/src/tombstone/frames.rs",
-    "line": 250,
-    "end": 277,
+    "line": 269,
+    "end": 296,
     "text": "/// The retrospective marks a prose sentence carries: every English"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/marked.rs|51a26ff19e0c3f88|0": {
@@ -9789,44 +9789,44 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|4595a243c228c9f8|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 60,
-    "end": 67,
+    "line": 61,
+    "end": 68,
     "text": "/// How a site fired: a parenthesized label frame (spec kind 0a), a"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|4f343e180e924f7a|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 145,
-    "end": 193,
+    "line": 146,
+    "end": 194,
     "text": "/// Measure a changeset. `session` = erased keys carried over from"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|cc090a27c2d16298|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 51,
-    "end": 58,
+    "line": 52,
+    "end": 59,
     "text": "/// One changed file: its ce-relative path and both texts (empty ="
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/mod.rs|f8f384f793b988a4|0": {
     "target": "../../../cli/src/tombstone/mod.rs",
-    "line": 111,
-    "end": 136,
+    "line": 112,
+    "end": 137,
     "text": "pub struct Exempt {"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|49ce2b0323816e50|0": {
     "target": "../../../cli/src/tombstone/names.rs",
-    "line": 126,
-    "end": 130,
+    "line": 127,
+    "end": 131,
     "text": "/// The names one text declares (its structural positions), keyed and"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|4d1d0f8dc05a790e|0": {
     "target": "../../../cli/src/tombstone/names.rs",
-    "line": 104,
-    "end": 124,
+    "line": 105,
+    "end": 125,
     "text": "/// The spellings of one marked text outside the slots an absence"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|68087a7fa494b688|0": {
     "target": "../../../cli/src/tombstone/names.rs",
-    "line": 185,
-    "end": 207,
+    "line": 186,
+    "end": 208,
     "text": "/// R over a changeset (`added[i]` = the after-side lines pair `i`"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|6971f85f9e6fd7b9|0": {
@@ -9837,14 +9837,14 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|6e75859752c57566|0": {
     "target": "../../../cli/src/tombstone/names.rs",
-    "line": 174,
-    "end": 182,
+    "line": 175,
+    "end": 183,
     "text": "/// Every wide erased name occurring in `text` as a substring —"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|969d792a6b92b9f7|0": {
     "target": "../../../cli/src/tombstone/names.rs",
-    "line": 149,
-    "end": 160,
+    "line": 150,
+    "end": 161,
     "text": "/// The keys under which a name survives on one after side (module"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|a3b8948a5d328016|0": {
@@ -9874,7 +9874,7 @@
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/names.rs|ef9cb71e6ea66ae3|0": {
     "target": "../../../cli/src/tombstone/names.rs",
     "line": 83,
-    "end": 98,
+    "end": 99,
     "text": "/// The name floor: a letter, long enough for its script, no word of"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/policy.rs|831b1e5c9e77855b|0": {
@@ -9993,8 +9993,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/vocab.rs|b8bd1d1f0bc539d7|0": {
     "target": "../../../cli/src/tombstone/vocab.rs",
-    "line": 37,
-    "end": 49,
+    "line": 41,
+    "end": 53,
     "text": "/// Whether `w` is a word of the instrument's own vocabulary — a frame,"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/wire.rs|132d1988f574ae82|0": {
@@ -10183,10 +10183,10 @@
     "end": 10,
     "text": "//! The Stop audit's similar leg (plan v2.29 step 6, spec §六): every"
   },
-  "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/hookio.rs|a1d52c64cf762e74|0": {
+  "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/hookio.rs|d83c0375c0f0741c|0": {
     "target": "../../../cli/src/hookio.rs",
-    "line": 137,
-    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.14.0\";"
+    "line": 142,
+    "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.15.0\";"
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/main_similar.rs|42203d6f2fb5a593|0": {
     "target": "../../../cli/src/main_similar.rs",
@@ -10389,11 +10389,11 @@
     "line": 37,
     "text": "same-role advisor (similar units, associative view) | 同角色顾问（相似单元、联想视图） | similar | similar | tab:similar, similar_report | mcp:similar_units | |"
   },
-  "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/tests/it/observe_feed.rs|46b2ca87ad3336a6|0": {
+  "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/tests/it/observe_feed.rs|c58c809ba224ac0b|0": {
     "target": "../../../cli/tests/it/observe_feed.rs",
     "line": 1,
     "end": 10,
-    "text": "//! Observe-feed contract (ce.observe/0.14.0): the NDJSON feed is the"
+    "text": "//! Observe-feed contract (ce.observe/0.15.0): the NDJSON feed is the"
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/tests/it/similar_face.rs|55926dc0727ec714|0": {
     "target": "../../../cli/tests/it/similar_face.rs",

@@ -2,11 +2,12 @@
 
 **[English](README.md)** | 中文
 
-被动 guard <!--ce:count:hooks#word-->四<!--/ce-->钩（全部 fail-open，内部失败一律放行）+ <!--ce:count:skills#word-->一<!--/ce-->个主动 skill + <!--ce:count:commands#word-->一<!--/ce-->条命令：
+被动 guard <!--ce:count:hooks#word-->五<!--/ce-->钩（全部 fail-open，内部失败一律放行）+ <!--ce:count:skills#word-->一<!--/ce-->个主动 skill + <!--ce:count:commands#word-->一<!--/ce-->条命令：
 
 | hook | 命令 | 行为 |
 |---|---|---|
 | SessionStart | `ce health --hook` | 健康行（版本/guard 档/索引/daemon）+ daemon 预热；有新版本时另起一行更新通知（检查结果缓存一天，`CE_UPDATE_CHECK=0` 关闭，无网络即无此行） |
+| UserPromptSubmit | `ce prompt --hook` | 只记不说：提示里要求删除或回避的名字只记指纹（键、字数、计数，从不记文字），往观察账本写一行 `instruct`；目前还没有判决读这一行。`[tombstone] instructions = false` 关掉它 |
 | PreToolUse (Write\|Edit) | `ce probe --hook` | 对将写入的内容做 T1/T2 重复探针 + 硬预算（写后超过本文件那条硬线且比写前更长；不变长的写入只记账不拒）两类，按 `ce.toml [guard] mode` 决策；未超硬线而落在软线与硬线之间的写入由分级区观察器记账，`[guard] zone_tiers` 开启后才按落点出声；墓碑类按自己的 `[tombstone] tier` 与 budget 在核里判，只在核答 over 时出声；函数内死代码类按自己的 `[flow] tier`（出厂 observe）只在这次写入带来新的被判决发现时出声 |
 | PostToolUse (Write\|Edit) | `ce settle --hook` | 只记不说：本会话的 PreToolUse 对同一次工具调用（同一 `tool_use_id`）答过 `ask`、而工具真跑完了，就往观察账本追加一行 `settled`——人放行了这次写入；拒绝不触发任何钩子，所以没有这一行就是拒绝的记录。daemon 在跑时另请它把刚落盘的这一个文件在共享索引里重量一次，下一次写入的重复探针就能看见本会话自己刚写的代码；只量指纹语言、作用域内、本项目自己的文件，只在索引存在且是当前这一代时，从不建索引、从不起 daemon，失败只在 `settled` 行上记 `reindex.degraded` |
 | Stop | `ce audit --hook` | 净 LOC + 涉改重复块，仅 deny 档拦停；墓碑腿同样在核里按 `[tombstone] tier` 与 budget 判、也只有 deny 档拦停。四分类汇总（跨文件搬迁 / 堆叠嫌疑）只记不判，账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)；同角色顾问行（本会话新增的单元其 top-1 带角色位时）只落进 observe 账本，永不拦停 |
@@ -75,7 +76,7 @@ v1.7.0 起 **`ce setup` 就是这两步**，任何平台同一具身体（`cli/s
 属于本插件的目录（在 stderr 说一行），一个都没有或不止一个就当这个变量没设；它执行的 `ce` 拿到的是这个判定（变量改成那个目录，或撤掉）。`ce` 自己读这个变量的地方（更新检查的缓存、`ce update` 报的安装方式、`ce eject` 列的文件）走同一条规则：别的插件的目录当作没有目录（缓存落到系统临时目录），也不在它旁边另找。别的插件的目录从不读写。
 源码安装（`cargo install codeeraser` 或 `--path cli`）依然可用。
 
-**Windows 前置：`sh` 要在 Windows PATH 上。** 四个钩子与 `.mcp.json` 都以裸 `sh`
+**Windows 前置：`sh` 要在 Windows PATH 上。** 五个钩子与 `.mcp.json` 都以裸 `sh`
 起头去跑 `bin/ce.sh`，而 Claude Code 是原生 Windows 进程，按 Windows PATH 找命令行的
 第一个词。Git for Windows 默认只把 `Git\cmd` 放进 PATH，那里有 `git.exe` 没有 `sh.exe`；
 `sh.exe` 在 `Git\bin` 与 `Git\usr\bin`。PATH 上没有 `sh` 时钩子与 MCP 面都起不来，
