@@ -19,6 +19,10 @@ catalogue =
     \over_budget_growth\tce: {} is already past the hard budget of {} at {} lines; this write grows it to {} (plan §4.1). A write that keeps or shrinks it passes: split it step by step.{}\tce：{} 已越过 {} 行的硬预算，现有 {} 行；这次写入会让它长到 {} 行（计划 §4.1）。不增加行数的写入可以通过：请一步步拆分它。{}\n\
     \graded_zone\tce: this write leaves {} at {} lines, {}‰ into the graded zone ({}..{}); `ce structure --split-candidates` prices its best seam.\tce：这次写入会让 {} 达到 {} 行，进入分级区 {}‰（{}..{}）；`ce structure --split-candidates` 会为它最好的那条切缝定价。\n\
     \tombstone_over\tce: this write leaves {} tombstone site(s), past the `[tombstone] budget` of {}: {}. A removed name must not survive as an absence label or an argument from absence — drop the label, or say what replaced it.\tce：这次写入留下 {} 处墓碑残留，越过 `[tombstone] budget` 的 {}：{}。被删的名字不该以「无 X」标签或缺席论证的形式留下——去掉标签，或写清替代物。\n\
+    \tombstone_instructed\tce: this write leaves {} place(s) that write back a name you were asked in this session to {}: {}. Delete the sentence; do not write that the name is gone. If the name should stay, ask the user to mention it plainly in their next message (that revokes the instruction), or set `[tombstone] instructions = false`.\tce：这次写入留下 {} 处写回了本会话里要求{}的名字：{}。请删去这句话，不要写「这个名字已经没有了」。若这个名字应当保留，请让用户在下一条消息里直接提到它（这会撤销那条指令），或设置 `[tombstone] instructions = false`。\n\
+    \instructed_remove\tremove\t删除\n\
+    \instructed_avoid\tavoid\t回避\n\
+    \instructed_both\tremove or avoid\t删除或回避\n\
     \place\t{}:{} {}\n\
     \flow_novel\tce: this write brings {} new dead-code finding(s) into {} (first: {} {} at line {}); `ce flow` lists them. Delete the dead code, or use what it computes.\tce：这次写入带来 {} 条新的函数内死代码发现，落在 {}（第一条：{} {}，第 {} 行）；`ce flow` 会列出全部。请删去死代码，或用上它算出的值。\n\
     \config_unreadable\t(ce.toml unreadable, guard degraded to observe: {})\t（ce.toml 不可读，守卫已降级为 observe：{}）\n\

@@ -118,7 +118,8 @@ leaked! {
                 keep_verb_zh: Names, zh_lead: Names, zh_tail: Names, quote_open: Chars,
                 quote_close: Chars, min_generic_words: usize, min_generic_wide: usize,
                 instruct_char_cap: usize, instruct_name_cap: usize, zh_object: Names,
-                zh_join: Names, clause: Chars }
+                zh_join: Names, clause: Chars, instruct_live_prompts: usize,
+                instruct_bind_shapes: usize }
     /// The compilation database's flag tables.
     Compdb { gnu: Names, skip: Names }
     /// The protocol names a loader, a framework or a platform calls.

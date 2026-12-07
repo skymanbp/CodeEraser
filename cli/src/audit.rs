@@ -12,6 +12,7 @@
 mod changes;
 mod commitmsg;
 mod flow;
+mod instruct;
 mod observe;
 mod precommit;
 mod similar;
@@ -120,21 +121,14 @@ fn gather(
     // never pays; the enforcement leg pays only when there is
     // something to enforce) — one core link for both verdicts
     let mut link = (!changed.is_empty()).then(verdict::open).flatten();
-    let dups = if changed.is_empty() {
-        Some(verdict::Verdict {
-            fail: false,
-            dups: 0,
-            shown: Vec::new(),
-        })
-    } else {
-        verdict::judge(root, &changed, link.as_mut())
-    };
+    let dups = verdict::judge(root, &changed, link.as_mut());
     let fourclass = (event == "stop_audit").then(|| fourclass_report(root));
     let set = tombstone::Changeset {
         event,
         changed: &changed,
         untracked: &untracked,
         message,
+        session,
     };
     let (tombstone, similar, flow) = text_legs(root, &set, cfg, link.as_mut());
     observe_log(

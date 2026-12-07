@@ -7,7 +7,7 @@
 > Cost.anchorFloor 的站点锚地板——请求形状破坏性变更，按 §2 升 major。
 
 > **以下按版本倒序（最新在前），至 7.2.0 止；7.1.0–6.0.0 已于 2026-11-11 逐字节迁入 [VERSIONING-ARCHIVE-6.0-7.1.md](VERSIONING-ARCHIVE-6.0-7.1.md)（守卫车道的 9.1.0 同版加性段落下后正册读 747 行，判决车道的三条同版注记再进来就过 750 行硬线），5.1.0–3.0.0 已于 2026-10-06 逐字节迁入 [VERSIONING-ARCHIVE-3.0-5.1.md](VERSIONING-ARCHIVE-3.0-5.1.md)（算法轨 W6 的 9.0.0 同版加性段落下后正册读 751 行），2.15.0–2.33.0 已于 2026-10-01 逐字节迁入 [VERSIONING-ARCHIVE-2.15-2.33.md](VERSIONING-ARCHIVE-2.15-2.33.md)（正册离 `ce scan` 的 750 行硬线只剩 5 行），2.1.0–2.14.0 的最初顺序段已于 2026-09-29 迁入 [VERSIONING-ARCHIVE-2.1-2.14.md](VERSIONING-ARCHIVE-2.1-2.14.md)，2.0.0 仍在上方导语段。**
-> **10.1.0**（加性 minor，计划书 v2.36 步 2 指令读取，2026-12-06；设计册 `docs/reference/residue-track.md` §4.1–§4.3；未发布）：定义包 `tables/1` 的 `tombstone` 表多十九键（`CE.Lang.Common.Prose` `tombstone3`）——删除框 `remove_en` / `remove_zh`；回避框 `avoid_neg_en` / `avoid_verb_en` / `avoid_neg_zh` / `avoid_verb_zh`（否定词紧跟动词）；保留框 `keep_verb_en` / `keep_verb_zh`（否定词后跟这些词的句子保留其后的名字、不出名字）；绑定的中文短语去掉的首尾虚词 `zh_lead` / `zh_tail`；按位置配对的引号 `quote_open` / `quote_close`；仓库没有已声明单元时普通短语的两个下限 `min_generic_words` = 2、`min_generic_wide` = 4；读取上限 `instruct_char_cap` = 16384（提示读到的字符数）与 `instruct_name_cap` = 64（每行名字数）；中文宾语标记 `zh_object`（`把` / `将`：删除动词的对象站在它与动词之间）；列表连接词 `zh_join`；分句符 `clause`（字符，读法同 `quote_open`：读取在越过它之前停下）。其余各族的形状与读法不变，包摘要随之变。golden：全部应答行的 `proto` 改为 10.1.0（`handshake/wire-errors` 两条错误句里回显的 server 版本同改），`handshake/hello-ok` 的握手请求随 server 走 10.1.0、应答的 `tablesDigest` 也变，`tables/golden` 的应答另变 `digest` 与 `tombstone`；其余请求行仍锚在 10.0.0。
+> **10.1.0**（加性 minor，计划书 v2.36 步 2 指令读取，2026-12-06；设计册 `docs/reference/residue-track.md` §4.1–§4.3；未发布）：定义包 `tables/1` 的 `tombstone` 表多十九键（`CE.Lang.Common.Prose` `tombstone3`）——删除框 `remove_en` / `remove_zh`；回避框 `avoid_neg_en` / `avoid_verb_en` / `avoid_neg_zh` / `avoid_verb_zh`（否定词紧跟动词）；保留框 `keep_verb_en` / `keep_verb_zh`（否定词后跟这些词的句子保留其后的名字、不出名字）；绑定的中文短语去掉的首尾虚词 `zh_lead` / `zh_tail`；按位置配对的引号 `quote_open` / `quote_close`；仓库没有已声明单元时普通短语的两个下限 `min_generic_words` = 2、`min_generic_wide` = 4；读取上限 `instruct_char_cap` = 16384（提示读到的字符数）与 `instruct_name_cap` = 64（每行名字数）；中文宾语标记 `zh_object`（`把` / `将`：删除动词的对象站在它与动词之间）；列表连接词 `zh_join`；分句符 `clause`（字符，读法同 `quote_open`：读取在越过它之前停下）。同版墓碑族升 `tombstone/2`（计划书 v2.36 步 3，设计册 §4.3–§4.4）：一份请求的行只有一种宽度——三列 `[kind,marks,names]` 照旧读、照旧答，五列 `[kind,marks,names,negs,source]` 多两列（`negs` ≥ 0；`source` 位掩码 1 擦除 / 2 会话 / 4 删除指令 / 8 回避指令，0..15；`names` 为 0 当且仅当 `source` 为 0），混宽、掩码越界、两者不一致都按名拒；五列请求的应答多 `instructed`（只由指令成立的站点，`sites` 的升序子列）、`overInstructed` 与计数 `instructed` / `avoidBare`，`over` 仍只数擦除站点；`tombstone` 表多两键 `instruct_live_prompts` = 2、`instruct_bind_shapes` = 7。其余各族的形状与读法不变，包摘要随之变。golden：全部应答行的 `proto` 改为 10.1.0（`handshake/wire-errors` 两条错误句里回显的 server 版本同改），`handshake/hello-ok` 的握手请求随 server 走 10.1.0、应答的 `tablesDigest` 也变，`tables/golden` 的应答另变 `digest` 与 `tombstone`，`handshake/hello-ok` 的能力表 `tombstone/1` 改 `tombstone/2`，`tombstone/golden` 原有六对逐字节不变、另加七对五列行；其余请求行仍锚在 10.0.0。
 
 > **10.0.0**（破坏性 major，评分改为范围律，车道 v235_score，2026-11-12；方法学册 05、计划书 v2.35 评分修正案）：`verdict/1` 的分数改读
 > 「被某条发现点名的行占全部行的比例」：score = ⌊scale·(1 − k·E/L)⌋，每文件 E_f = min(行数, max(点名行 T, 行数 − S, 变动超额))。请求必带四张表，缺任何一张按名拒绝
@@ -508,14 +508,14 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
   0.x 实现只在 hello 协商，裸发/错 major 的请求曾被静默应答）：缺失或 major
   不符 → `error/bad_request`。hello 自身仍走 §2 协商应答（`accept:false` 更富）。
 - `hello` 应答自 0.2.0 起带 `capabilities`（当前 `["hello","fourclass/2","graph/1",
-  "clone/1","docdup/1","verdict/1","scan/1","structure/1","trend/2","erase/1","audit/1","tombstone/1",
+  "clone/1","docdup/1","verdict/1","scan/1","structure/1","trend/2","erase/1","audit/1","tombstone/2",
   "similar/1","query/1","flow/1","merge/1","arch/1","tables/1","document/1","resolve/1",
   "candidates/1","rank/1","docpairs/1","moves/1","bags/1","relocate/1","cover/1"]`；fourclass/2 =
   2.0.0 的锚宽请求形状，7.1.0 加性 `declRem` / `declAdd` → `unitEdges`（能力名不变）——旧客户端探 /1 得缺席，响亮降级 L1 而非发不可解析的二元形状；
   graph/1 = M5-2 图族；clone/docdup/verdict = M5-3 三族，2.2.0 同批声明；scan/1 =
   ADR-008 P3 分级判决族，2.7.0 声明；structure/1 = M6 结构族，2.9.0 声明；
   trend/2 = M7.5b 趋势族，2.13.0 以 trend/1 声明、2.31.0 随 Theil-Sen 行为变化升 /2；erase/1 = M9 批 3 擦除谓词族，2.16.0
-  声明；audit/1 = M9 批 7 会话审计族，2.24.0 声明；tombstone/1 = 墓碑残留族，6.6.0 声明；similar/1 = 同角色顾问族，6.7.0 声明；query/1 = 代码查询与架构规则族，7.3.0 声明；flow/1 = 函数内死代码族，7.4.0 声明；merge/1 = 克隆合并建议族，7.5.0 声明；arch/1 = 架构分析族，7.6.0 声明；tables/1 = 定义包族〔不是判决族〕，7.7.0 声明，同版 hello 应答加性 `tablesDigest`；document/1 = 文档族〔不是判决族〕，7.8.0 声明；resolve/1 = 引用阶梯查找族，8.1.0 声明；candidates/1 / rank/1 / docpairs/1 / moves/1 = W3 四族〔判决的前段〕，8.2.0–8.5.0 各一个声明；bags/1 = 同角色顾问的词袋〔similar 索引的前段〕，9.0.0 同版加性声明；relocate/1 = 重复写入类的搬移工序〔不是家族〕，9.1.0 同版加性声明；cover/1 = T1/T2 报告的选择〔克隆族的前段，不是家族〕，10.0.0 同版加性声明）——**纯信息发现**，接受/拒绝的唯一权威仍是
+  声明；audit/1 = M9 批 7 会话审计族，2.24.0 声明；tombstone/2 = 墓碑残留族，6.6.0 以 tombstone/1 声明、10.1.0 随五列行升 /2；similar/1 = 同角色顾问族，6.7.0 声明；query/1 = 代码查询与架构规则族，7.3.0 声明；flow/1 = 函数内死代码族，7.4.0 声明；merge/1 = 克隆合并建议族，7.5.0 声明；arch/1 = 架构分析族，7.6.0 声明；tables/1 = 定义包族〔不是判决族〕，7.7.0 声明，同版 hello 应答加性 `tablesDigest`；document/1 = 文档族〔不是判决族〕，7.8.0 声明；resolve/1 = 引用阶梯查找族，8.1.0 声明；candidates/1 / rank/1 / docpairs/1 / moves/1 = W3 四族〔判决的前段〕，8.2.0–8.5.0 各一个声明；bags/1 = 同角色顾问的词袋〔similar 索引的前段〕，9.0.0 同版加性声明；relocate/1 = 重复写入类的搬移工序〔不是家族〕，9.1.0 同版加性声明；cover/1 = T1/T2 报告的选择〔克隆族的前段，不是家族〕，10.0.0 同版加性声明）——**纯信息发现**，接受/拒绝的唯一权威仍是
   §2 的 SemVer；能力缺席 = 客户端走 L1 并显式降级（A9f）。
 - 客户端规则：应答 `type` 非预期或 `id` 不回显 = 失步 → 视为 L2 不可用，
   回退 L1 且降级可见——绝不给错答案，只给响亮的答案。例外只有一种：`error` 应答
@@ -642,7 +642,7 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
 - **request 行的 proto 有意滞留（2.2.0 立场声明，M5-3a；每次 major 重锚）**：2.2.0 翻批只重写
   reply 行、request 行留在 2.1.0；此后每次 major 都把全部 request 行随之机器重写
   （3.0.0 / 4.0.0 / 5.0.0 / 6.0.0 / 7.0.0 / 8.0.0 / 9.0.0 / 10.0.0 各一次），minor 之间有意滞留——今日锚在 **<!--ce:ver:anchor#v-->10.0.0<!--/ce-->**
-  （<!--ce:count:golden_requests#digits-->412<!--/ce--> 行，server 恒答 <!--ce:ver:proto#v-->10.1.0<!--/ce-->）——它们是"minor 偏斜
+  （<!--ce:count:golden_requests#digits-->419<!--/ce--> 行，server 恒答 <!--ce:ver:proto#v-->10.1.0<!--/ce-->）——它们是"minor 偏斜
   必须被接受"（§2：minor/patch 不同 = 接受）的**常设回归 fixture**。后人把
   request 行"修"成与 server 同版 = 删除该回归覆盖，禁止；新增 fixture 的
   request 沿用当前 major 锚（今日 <!--ce:ver:anchor#v-->10.0.0<!--/ce-->；唯 `handshake/hello-ok` 的握手 request 随
@@ -659,4 +659,4 @@ ce ↔ ce-core 的每条消息 = 一行 NDJSON（UTF-8，无 BOM，`\n` 结尾�
 | GHC | <!--ce:tool:ghc#v-->9.14.1<!--/ce-->（LTS） | CI `ghc-version` + 本文件 |
 | 依赖快照 | cabal freeze | `core/cabal.project.freeze`（378fe40 入库，2026-08-07；升级依赖时 `cabal freeze` 重生成） |
 | 协议 | <!--ce:ver:proto#v-->10.1.0<!--/ce--> | §1 所列两处常量 |
-| daemon 协议 | <!--ce:ver:daemon#v-->2.4.0<!--/ce--> | [DAEMON.md](DAEMON.md) + `cli/src/daemon/proto.rs::DAEMON_PROTO`（形状 golden：`fixtures/daemon/`；反引号拼写无入边——dogfood deadcode 门在 CI 首点火即抓获，链接语法即活化） |
+| daemon 协议 | <!--ce:ver:daemon#v-->2.5.0<!--/ce--> | [DAEMON.md](DAEMON.md) + `cli/src/daemon/proto.rs::DAEMON_PROTO`（形状 golden：`fixtures/daemon/`；反引号拼写无入边——dogfood deadcode 门在 CI 首点火即抓获，链接语法即活化） |

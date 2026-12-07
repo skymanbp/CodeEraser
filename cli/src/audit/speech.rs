@@ -186,7 +186,7 @@ fn request(said: &Said) -> document::Request {
         .and_then(|t| t.judged.as_ref().err())
         .into_iter()
         .collect();
-    let mut req = document::Request::new("audit")
+    let req = document::Request::new("audit")
         .range("blocks", blocks.len())
         .range("places", places.len())
         .range("errors", error.len())
@@ -207,6 +207,15 @@ fn request(said: &Said) -> document::Request {
         )
         .texts("place_file", sites.iter().map(|p| &p.file))
         .text("error", error);
+    optional(req, said)
+}
+
+/// The request's parts a face carries only sometimes: the instructed
+/// sites' row (plan v2.36 step 3), the mount, the unreadable message.
+fn optional(mut req: document::Request, said: &Said) -> document::Request {
+    if let Some(row) = said.tomb.and_then(|t| t.instructed) {
+        req = req.rows("instructed", [row]);
+    }
     if let Some(mount) = said.mount {
         req = req.text("mount", mount);
     }

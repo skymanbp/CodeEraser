@@ -10,3 +10,17 @@
 {"code":"contract","id":5,"message":"knob 0: unknown knob code","proto":"10.1.0","type":"error"}
 {"id":6,"proto":"10.0.0","rows":[],"type":"tombstone.request"}
 {"counts":{"label":0,"prose":0,"rows":0},"degraded":false,"id":6,"knobs":[],"over":false,"proto":"10.1.0","sites":[],"type":"tombstone.result"}
+{"id":7,"proto":"10.0.0","rows":[[0,0,1,0,1],[2,1,1,0,2],[2,0,1,1,4],[2,0,1,0,8],[1,0,1,0,4],[2,1,1,0,5],[2,0,1,0,1]],"knobs":[[0,0]],"type":"tombstone.request"}
+{"counts":{"avoidBare":1,"instructed":2,"label":2,"prose":3,"rows":7},"degraded":false,"id":7,"instructed":[2,4],"knobs":[[0,0]],"over":true,"overInstructed":true,"proto":"10.1.0","sites":[0,1,2,4,5],"type":"tombstone.result"}
+{"id":8,"proto":"10.0.0","rows":[[2,0,1,0,4],[2,1,1,0,8],[2,0,1,2,8]],"type":"tombstone.request"}
+{"counts":{"avoidBare":0,"instructed":2,"label":0,"prose":2,"rows":3},"degraded":false,"id":8,"instructed":[1,2],"knobs":[],"over":false,"overInstructed":false,"proto":"10.1.0","sites":[1,2],"type":"tombstone.result"}
+{"id":9,"proto":"10.0.0","rows":[[0,0,1,0,1],[0,0,1]],"type":"tombstone.request"}
+{"code":"contract","id":9,"message":"row 1: mixed row widths (one width per request)","proto":"10.1.0","type":"error"}
+{"id":10,"proto":"10.0.0","rows":[[0,0,1,0,16]],"type":"tombstone.request"}
+{"code":"contract","id":10,"message":"row 0: source outside 0..15","proto":"10.1.0","type":"error"}
+{"id":11,"proto":"10.0.0","rows":[[0,0,1,0,0]],"type":"tombstone.request"}
+{"code":"contract","id":11,"message":"row 0: names and source disagree (names == 0 iff source == 0)","proto":"10.1.0","type":"error"}
+{"id":12,"proto":"10.0.0","rows":[[2,0,1,-1,4]],"type":"tombstone.request"}
+{"code":"contract","id":12,"message":"row 0: negative count","proto":"10.1.0","type":"error"}
+{"id":13,"proto":"10.0.0","rows":[[0,0,1],[0,0,1,0,1]],"type":"tombstone.request"}
+{"code":"contract","id":13,"message":"row 1: mixed row widths (one width per request)","proto":"10.1.0","type":"error"}

@@ -9,7 +9,7 @@
 //!   discipline, spelled as the default here.
 //! - `budget` — sites one changeset may carry before the class's
 //!   condition holds (`sites > budget`, judged in the core over
-//!   tombstone/1). Absent = the condition is never evaluated and the
+//!   tombstone/2). Absent = the condition is never evaluated and the
 //!   class is feed-only — `[dedup] budget`'s precedent.
 //! - `ledger` — files declared to hold the changelog role (the exclude
 //!   list's dialect): exempt whole, counted `declared` — the backstop

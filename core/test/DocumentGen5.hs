@@ -3,7 +3,9 @@
 -- each rule's integers drawn, the probe matches and tombstone places
 -- they slice from fixed pools — and two hundred audit requests over
 -- the three faces, every leg present or absent, judged or degraded,
--- whole or partial; drawn by the flow reference's generator, as
+-- whole or partial, with or without instructed sites (plan v2.36
+-- step 3: guard rule 6, the audit's `instructed` row); drawn by the
+-- flow reference's generator, as
 -- DocumentGen and DocumentGen4 draw the document families'.
 module DocumentGen5 (requests5) where
 
@@ -13,12 +15,33 @@ import DocumentGen (docRequest, num, seededBy)
 import ReferenceFlowGen (G, rand)
 
 requests5 :: String -> [Value]
-requests5 fam = seededBy 6151 29 (if fam == "guard" then guard else audit)
+requests5 fam
+  | fam == "guard" = seededBy 6151 29 guard
+  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1]
+
+-- | A commitmsg request whose instructed sites warn, one per kind (1
+-- remove, 2 avoid, 3 both): a judged leg under the deny tier, whole,
+-- with `overInstructed` — the warning every kind word must reach; with
+-- `over` 1 the commit is refused too, and both lines print.
+warned :: Integer -> Integer -> Value
+warned over k =
+  docRequest
+    "audit"
+    [("blocks", 0), ("places", 1), ("errors", 0)]
+    [ ("net", [[1]])
+    , ("dups", [[0, 0]])
+    , ("blocks", [])
+    , ("tomb", [[1, 1, 0, 1, 0, 0, 3, over, 0, 0]])
+    , ("places", [[0, 3, 2]])
+    , ("instructed", [[1, k, 1]])
+    ]
+    (zip (words "face git unreadable mounted mode changed") [2, 1, 0, 0, 0, 1])
+    Nothing
 
 guard :: G Value
 guard = do
   n <- (+ 1) <$> rand 4
-  say <- replicateM n (rand 6 >>= rule)
+  say <- replicateM n (rand 7 >>= rule)
   matches <- forM [0 .. 5] (\k -> (\s l t -> [k, s + 1, s + 1 + l, t + 50]) <$> num 400 <*> num 30 <*> num 300)
   places <- pool 6
   pure $
@@ -41,6 +64,7 @@ guard = do
     2 -> (\f l p -> [2, f, 300 + l, p, 300, 750, 0]) <$> num 3 <*> num 450 <*> num 1000
     3 -> (\s b fence (a, c) -> [3, s + 1, b, fence, a, c + 1, 0]) <$> num 9 <*> num 4 <*> num 3 <*> slice
     4 -> (\f v u k l -> [4, f, v + 1, u, k, l + 1, 0]) <$> num 3 <*> num 4 <*> num 2 <*> num 4 <*> num 300
+    6 -> (\s k (a, c) -> [6, s + 1, k + 1, a, c + 1, 0, 0]) <$> num 9 <*> num 3 <*> slice
     _ -> pure [5, 0, 0, 0, 0, 0, 0]
 
 -- | Tombstone places [i, line, kind], one per slot.
@@ -60,11 +84,12 @@ audit = do
   blocks <- forM [0 .. 2] (\k -> (\s l t -> [k, s + 1, s + 1 + l, s + 9, s + 9 + l, t + 50]) <$> num 300 <*> num 20 <*> num 200)
   tomb <- rand 4 >>= \x -> if x /= 0 then (: []) <$> leg else pure []
   places <- pool 3
+  instructed <- rand 3 >>= \x -> if x /= 0 then (\c k o -> [[c, k, o]]) <$> num 3 <*> num 4 <*> num 2 else pure []
   pure $
     docRequest
       "audit"
       [("blocks", 3), ("places", 3), ("errors", 1)]
-      [("net", net), ("dups", dups), ("blocks", blocks), ("tomb", tomb), ("places", places)]
+      ([("net", net), ("dups", dups), ("blocks", blocks), ("tomb", tomb), ("places", places)] <> [("instructed", instructed) | not (null instructed)])
       (zip (words "face git unreadable mounted mode changed") [face, git, unreadable, mounted, mode, changed])
       Nothing
  where

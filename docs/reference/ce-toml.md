@@ -98,7 +98,7 @@ Declarative-only by design (plan §5.9): no executable fields, ever. An unknown 
 | `budget` | *(absent)* | Sites one changeset may carry before the class's condition holds (`sites > budget`, judged by the core over tombstone/1); absent = no condition is evaluated (`over` never holds) while the core still seats the sites; the judgment reaches the observe feed either way |
 | `ledger` | *(absent)* | Files declared to hold the changelog role, in the exclude list's dialect (`dir/` the directory's files): exempt whole and counted `declared` in the feed — the backstop for a ledger neither the path, the shape nor the segment witness reads |
 | `terms` | *(absent)* | The repository's own vocabulary: words that never spell a name, whole or as a word of a compound (`pork` declared keeps `braise_pork` out and leaves `braise` in); matched case-insensitively |
-| `instructions` | *(absent)* | Whether the UserPromptSubmit leg reads the prompt at all; unset = true. The leg records only fingerprints of the names a prompt asks to remove or avoid (keys and counts, never text); `false` = nothing is read and no line is written |
+| `instructions` | *(absent)* | Whether the UserPromptSubmit leg reads the prompt at all; unset = true. The leg records only fingerprints of the names a prompt asks to remove or avoid (keys and counts, never text), and the PreToolUse, Stop and `ce commitmsg` legs bind the live ones as one more tombstone source, a site only an instruction made capped at warn; `false` = nothing is read, no line is written and no leg binds an instructed name |
 
 ## [flow]
 

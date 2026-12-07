@@ -6,25 +6,57 @@
 //! The hub decides which pairs get here (a file in the changelog role
 //! never does); this module reads one side.
 
+use super::instruct::{Binding, negs, wide_spelled};
 use super::names::{self, Erased};
 use super::role::{self, Witness};
 use super::{Exempt, Findings, Kind, PairText, Row, frames, surfaces};
 use crate::scan::lang::Lang;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Characters of surface text a row keeps for the replay.
 const EXCERPT_CHARS: usize = 160;
 
-/// What a candidate may bind: this changeset's erased names and the
-/// keys the session carried in.
+/// The wire's source bits of an erased name: this changeset's, and one
+/// an earlier edit of the session erased (CE.Tombstone.Cost).
+const SOURCE_ERASED: u8 = 1;
+const SOURCE_SESSION: u8 = 2;
+
+/// The erased keys earlier edits of the session carried in (the
+/// PreToolUse leg's union, guard::tombstone): every key, and the ones
+/// that are one wide run again by char count, the shape wide_hits
+/// slides — a wide name inside a longer run is no window of words.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Session {
+    pub keys: BTreeSet<u64>,
+    pub wide: BTreeMap<usize, BTreeSet<u64>>,
+}
+
+impl Session {
+    pub fn is_empty(&self) -> bool {
+        self.keys.is_empty()
+    }
+}
+
+/// What a candidate may bind: this changeset's erased names, the keys
+/// the session carried in, and the instruction binding set.
 pub(super) struct Known<'a> {
     pub erased: &'a Erased,
-    pub session: &'a BTreeSet<u64>,
+    pub session: &'a Session,
+    pub binding: &'a Binding,
 }
 
 impl Known<'_> {
+    /// The source bits of a key: 1 erased here | 2 erased earlier in the
+    /// session | 4 instructed remove | 8 instructed avoid; 0 = unknown.
+    fn source(&self, k: u64) -> u8 {
+        let bit = |on: bool, b: u8| if on { b } else { 0 };
+        bit(self.erased.has(k), SOURCE_ERASED)
+            | bit(self.session.keys.contains(&k), SOURCE_SESSION)
+            | self.binding.source(k)
+    }
+
     fn has(&self, k: u64) -> bool {
-        self.erased.has(k) || self.session.contains(&k)
+        self.source(k) != 0
     }
 }
 
@@ -47,27 +79,7 @@ pub(super) fn of(
         surfaces::labels(p, added)
     };
     for l in labels {
-        let bound: Vec<frames::Candidate> = frames::label_candidates(&frames::words(&l.text))
-            .into_iter()
-            .filter(|c| known.has(names::key(&c.span.text)))
-            .collect();
-        if let Some(first) = bound.first() {
-            let kind = if first.bracketed {
-                Kind::Bracketed
-            } else {
-                Kind::Bare
-            };
-            let keys: BTreeSet<u64> = bound.iter().map(|c| names::key(&c.span.text)).collect();
-            let surface = Surface {
-                line: l.line,
-                kind,
-                marks: 0,
-                names: keys.len(),
-                name: &first.span.text,
-                text: &l.text,
-            };
-            admit(p, out, surface, message);
-        }
+        label(p, &l, known, out, message);
     }
     for s in surfaces::prose(p, added) {
         let marks = frames::marks(&s.text);
@@ -79,24 +91,61 @@ pub(super) fn of(
             line: s.start,
             kind: Kind::Prose,
             marks,
+            negs: negs(&s.text),
+            source: bound.iter().fold(0, |src, (k, _)| src | known.source(*k)),
             names: bound.len(),
-            name: bound.first().map_or("", String::as_str),
+            name: bound.first().map_or("", |(_, n)| n.as_str()),
             text: &s.text,
         };
         admit(p, out, surface, message);
     }
 }
 
-/// The distinct known names one sentence spells — ASCII spellings and
-/// wide names alike, one per key.
-fn bound_names(text: &str, known: &Known) -> Vec<String> {
-    let mut seen = BTreeSet::new();
-    let spelled = names::spelled_all(text, |k| known.has(k));
-    let wide = known.erased.wide_all(text).map(str::to_string);
-    spelled
+/// One label's row, when its absence frame binds a known name: the
+/// frame's kind, the DISTINCT names it binds and their sources.
+fn label(p: &PairText, l: &surfaces::Label, known: &Known, out: &mut Findings, message: bool) {
+    let bound: Vec<frames::Candidate> = frames::label_candidates(&frames::words(&l.text))
         .into_iter()
-        .chain(wide)
-        .filter(|n| seen.insert(names::key(n)))
+        .filter(|c| known.has(names::key(&c.span.text)))
+        .collect();
+    let Some(first) = bound.first() else {
+        return;
+    };
+    let kind = if first.bracketed {
+        Kind::Bracketed
+    } else {
+        Kind::Bare
+    };
+    let keys: BTreeSet<u64> = bound.iter().map(|c| names::key(&c.span.text)).collect();
+    let surface = Surface {
+        line: l.line,
+        kind,
+        marks: 0,
+        negs: 0,
+        source: keys.iter().fold(0, |s, &k| s | known.source(k)),
+        names: keys.len(),
+        name: &first.span.text,
+        text: &l.text,
+    };
+    admit(p, out, surface, message);
+}
+
+/// The distinct known names one sentence spells, one per key with its
+/// first spelling: ASCII and mixed spellings through the word windows,
+/// this changeset's wide names by substring, the session's and the
+/// instructions' wide names through the wide_hits windows.
+fn bound_names(text: &str, known: &Known) -> Vec<(u64, String)> {
+    let mut seen = BTreeSet::new();
+    let spelled = names::spelled_all(text, |k| known.has(k))
+        .into_iter()
+        .chain(known.erased.wide_all(text).map(str::to_string))
+        .map(|n| (names::key(&n), n));
+    let windows = [&known.session.wide, &known.binding.wide]
+        .into_iter()
+        .flat_map(|live| wide_spelled(text, live));
+    spelled
+        .chain(windows)
+        .filter(|(k, _)| seen.insert(*k))
         .collect()
 }
 
@@ -105,6 +154,8 @@ struct Surface<'a> {
     line: usize,
     kind: Kind,
     marks: usize,
+    negs: usize,
+    source: u8,
     names: usize,
     name: &'a str,
     text: &'a str,
@@ -136,6 +187,8 @@ fn admit(p: &PairText, out: &mut Findings, s: Surface, message: bool) {
         line: s.line,
         kind: s.kind,
         marks: s.marks,
+        negs: s.negs,
+        source: s.source,
         names: s.names,
         name: s.name.to_string(),
         excerpt: s.text.chars().take(EXCERPT_CHARS).collect(),

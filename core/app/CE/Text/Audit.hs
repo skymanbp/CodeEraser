@@ -25,6 +25,10 @@ catalogue =
     \place\t{}:{} {}\n\
     \tomb_degraded\tce {}: tombstone verdict unavailable (DEGRADED: {})\tce {}：墓碑残留判决不可用（已降级：{}）\n\
     \sites\tce {}: {} tombstone site(s) — {} label / {} prose over {} erased name(s): {} (tier {}; see .ce/observe.ndjson)\tce {}：{} 处墓碑残留 — 标签 {} / 散文 {}，涉及 {} 个被删名字：{}（档位 {}；详见 .ce/observe.ndjson）\n\
+    \instructed\tce {}: {} tombstone site(s) write back a name the instruction asks to {}: {} — a warning, not enforced: delete the sentence, and do not write that the name is gone.\tce {}：{} 处墓碑残留写回了指令要求{}的名字：{} — 仅为警告，不作强制：请删去这句话，不要写「这个名字已经没有了」。\n\
+    \instructed_remove\tremove\t删除\n\
+    \instructed_avoid\tavoid\t回避\n\
+    \instructed_both\tremove or avoid\t删除或回避\n\
     \incomplete\t (measurement incomplete: {}; not enforced)\t（度量不完整：{}；不作强制）\n\
     \unread\t{} pair(s) unread, {} with a bounded diff\t{} 对未读、{} 对 diff 有界\n\
     \not_git\tce {}: not a git repo (skipped)\tce {}：不是 git 仓库（跳过）\n\

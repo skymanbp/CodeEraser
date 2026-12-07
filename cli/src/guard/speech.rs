@@ -21,6 +21,9 @@ use std::path::Path;
 
 pub(super) use super::zone::Fence;
 
+mod rows;
+use rows::{budget_code, n, push, shown_rows};
+
 /// One duplicated region the probe matched.
 pub(super) struct Match {
     pub file: String,
@@ -68,6 +71,14 @@ pub(super) enum Said {
         fence: Fence,
         shown: Vec<Row>,
     },
+    /// The tombstone class's sites only an instruction made (plan v2.36
+    /// step 3): `sites` of them, the first three shown, what the
+    /// instructions asked (1 remove, 2 avoid, 3 both).
+    TombstoneInstructed {
+        sites: usize,
+        kinds: u8,
+        shown: Vec<Row>,
+    },
     /// The flow class: `novel` new findings, the first one named.
     FlowNovel {
         file: String,
@@ -88,6 +99,7 @@ impl Said {
             Said::OverBudget { .. } => "over_budget",
             Said::Zone { .. } => "graded_zone",
             Said::Tombstone { .. } => "tombstone_over",
+            Said::TombstoneInstructed { .. } => "tombstone_instructed",
             Said::FlowNovel { .. } => "flow_novel",
             Said::ConfigUnreadable(_) => "config_unreadable",
         }
@@ -137,47 +149,6 @@ struct Strings {
     places: Vec<[i64; 3]>,
 }
 
-/// A count or a line as a row integer.
-fn n(x: usize) -> i64 {
-    i64::try_from(x).unwrap_or(i64::MAX)
-}
-
-/// A shown list as rows, each row's first column its path's index in
-/// `paths` (the matches, the judged sites); the first row's index.
-fn shown_rows<'a, const N: usize>(
-    rows: &mut Vec<[i64; N]>,
-    paths: &mut Vec<String>,
-    items: impl Iterator<Item = (&'a String, [i64; N])>,
-) -> i64 {
-    let first = n(rows.len());
-    for (path, mut row) in items {
-        row[0] = push(paths, path);
-        rows.push(row);
-    }
-    first
-}
-
-/// The `say` row's kind column for a refused budget write
-/// (CE.Guard.Document): 0 a crossing of an existing file, 1 a growth of
-/// a file already past the line, 2 the size before could not be read
-/// (the one-number sentence), 3 a crossing by a file the write creates.
-fn budget_code(kind: super::zone::Budget, existed: bool) -> i64 {
-    use super::zone::Budget;
-    match (kind, existed) {
-        (Budget::Crossing, true) => 0,
-        (Budget::Growth, _) => 1,
-        (Budget::Unread, _) => 2,
-        (Budget::Crossing, false) => 3,
-        (Budget::Carried, _) => unreachable!("a carried write is never refused"),
-    }
-}
-
-/// A string's index in `list`, once pushed.
-fn push(list: &mut Vec<String>, s: &str) -> i64 {
-    list.push(s.to_string());
-    n(list.len() - 1)
-}
-
 impl Strings {
     fn of(said: &[Said]) -> Self {
         let mut s = Strings::default();
@@ -191,7 +162,9 @@ impl Strings {
     /// One `say` row: [rule, a, b, c, d, e, f] (CE.Guard.Document).
     fn row(&mut self, said: &Said) -> [i64; 7] {
         match said {
-            Said::Duplicate { .. } | Said::Tombstone { .. } => self.listed(said),
+            Said::Duplicate { .. } | Said::Tombstone { .. } | Said::TombstoneInstructed { .. } => {
+                self.listed(said)
+            }
             Said::OverBudget {
                 file,
                 lines,
@@ -245,15 +218,28 @@ impl Strings {
                 fence,
                 shown,
             } => {
-                let rows = shown
-                    .iter()
-                    .map(|p| (&p.file, [0, n(p.line), p.kind as i64]));
-                let first = shown_rows(&mut self.places, &mut self.place_files, rows);
+                let first = self.places_of(shown);
                 let (b, fence) = (i64::from(*budget), *fence as i64);
                 [3, n(*sites), b, fence, first, n(shown.len()), 0]
             }
-            _ => unreachable!("only the two rules that show a list reach here"),
+            Said::TombstoneInstructed {
+                sites,
+                kinds,
+                shown,
+            } => {
+                let first = self.places_of(shown);
+                [6, n(*sites), i64::from(*kinds), first, n(shown.len()), 0, 0]
+            }
+            _ => unreachable!("only the rules that show a list reach here"),
         }
+    }
+
+    /// The tombstone sites shown, as place rows; the first one's index.
+    fn places_of(&mut self, shown: &[Row]) -> i64 {
+        let rows = shown
+            .iter()
+            .map(|p| (&p.file, [0, n(p.line), p.kind as i64]));
+        shown_rows(&mut self.places, &mut self.place_files, rows)
     }
 
     /// The request: the tables, and the strings the references name,

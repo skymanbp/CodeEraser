@@ -39,7 +39,7 @@ pub(super) fn open() -> Option<Link> {
 /// over the audit's link), re-label. None = the pipeline, the core
 /// or the wire failed — DEGRADED, stamped in the observe entry,
 /// never conflated with "no duplicates" (A9f).
-pub fn judge(root: &Path, changed: &[String], link: Option<&mut Link>) -> Option<Verdict> {
+fn touched(root: &Path, changed: &[String], link: Option<&mut Link>) -> Option<Verdict> {
     let (found, _) = crate::dedup::analyze(root, None, None, None).ok()?;
     // a set, not a Vec scan: blocks × changed was O(B·C) string
     // compares on every Stop (~50 M on a large index)
@@ -76,6 +76,19 @@ fn consume(reply: &Value, blocks: &[crate::dedup::pairs::Block]) -> Option<Verdi
         dups: dups.len(),
         shown,
     })
+}
+
+/// The touched-duplicate verdict: nothing changed is judged clean
+/// without a request (None = it degraded, A9f).
+pub fn judge(root: &Path, changed: &[String], link: Option<&mut Link>) -> Option<Verdict> {
+    if changed.is_empty() {
+        return Some(Verdict {
+            fail: false,
+            dups: 0,
+            shown: Vec::new(),
+        });
+    }
+    touched(root, changed, link)
 }
 
 #[cfg(test)]

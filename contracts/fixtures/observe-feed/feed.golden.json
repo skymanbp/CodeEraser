@@ -512,5 +512,102 @@
     "session_id": "t",
     "ts_ms": 0,
     "wide": []
+  },
+  {
+    "event": "instruct",
+    "frames": 0,
+    "index": "none",
+    "kept": 0,
+    "names": [],
+    "refused": 0,
+    "rev": 1,
+    "revoked": [],
+    "schema": "ce.observe/0.15.0",
+    "session_id": "t",
+    "ts_ms": 0,
+    "wide": []
+  },
+  {
+    "decision": "observe",
+    "degraded": false,
+    "elapsed_ms": 0,
+    "event": "probe",
+    "file": "<file>",
+    "matches": 0,
+    "mode": "observe",
+    "schema": "ce.observe/0.15.0",
+    "session_id": "t",
+    "tool_use_id": "t",
+    "ts_ms": 0
+  },
+  {
+    "applied": true,
+    "erased": 0,
+    "erased_hashes": [],
+    "event": "tombstone",
+    "exempt": [],
+    "file": "<file>",
+    "instructed_live": 1,
+    "judged": {
+      "instructed": 1,
+      "label": 0,
+      "over": false,
+      "prose": 1,
+      "sites": [
+        "notes.md:3 prose"
+      ]
+    },
+    "mode": "observe",
+    "rev": 2,
+    "rows": 1,
+    "schema": "ce.observe/0.15.0",
+    "session_erased": 5,
+    "session_id": "t",
+    "tool_use_id": "t",
+    "ts_ms": 0
+  },
+  {
+    "decision": "observe",
+    "degraded": false,
+    "elapsed_ms": 0,
+    "event": "probe",
+    "file": "<file>",
+    "matches": 0,
+    "mode": "observe",
+    "schema": "ce.observe/0.15.0",
+    "session_id": "t",
+    "tool_use_id": "t",
+    "ts_ms": 0
+  },
+  {
+    "applied": true,
+    "erased": 1,
+    "erased_hashes": [
+      15093627655876041077
+    ],
+    "erased_wide": [
+      [
+        15093627655876041077,
+        3
+      ]
+    ],
+    "event": "tombstone",
+    "exempt": [],
+    "file": "<file>",
+    "instructed_live": 1,
+    "judged": {
+      "label": 0,
+      "over": false,
+      "prose": 0,
+      "sites": []
+    },
+    "mode": "observe",
+    "rev": 2,
+    "rows": 0,
+    "schema": "ce.observe/0.15.0",
+    "session_erased": 5,
+    "session_id": "t",
+    "tool_use_id": "t",
+    "ts_ms": 0
   }
 ]

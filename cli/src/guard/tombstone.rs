@@ -3,7 +3,7 @@
 //! measured against the names it erases AND the keys earlier edits of
 //! the same session erased — the observe feed is the accumulator, as
 //! it is for the warn suppression (hookio::session_lines) — then
-//! judged over the daemon's core link (tombstone/1) and recorded. A
+//! judged over the daemon's core link (tombstone/2) and recorded. A
 //! `tombstone` line lands only when there is something to record: this
 //! edit erased a name, one of its surfaces bound a name the session
 //! erased before, or it declared such a name again (a REVIVAL, which
@@ -17,15 +17,21 @@
 //! speaks at its OWN tier (`[tombstone] tier`, default observe), only
 //! when the core says the declared budget is exceeded, and only over a
 //! WHOLE measurement (a bounded diff reads untouched lines as written);
-//! no core = a degraded line, never a decision.
+//! no core = a degraded line, never a decision. Since plan v2.36 step
+//! 3 the session's live instructions bind too (instruct::Binding): a
+//! site only an instruction made speaks at `warn` at most, whatever
+//! the tier — warn at most until its own record clears the gate (step
+//! 7).
+
+mod session;
 
 use super::envelope::Envelope;
 use super::speech::{Fence, Said};
 use crate::config::{Config, TOMBSTONE_DEFAULT};
 use crate::daemon::client;
 use crate::daemon::proto::Request;
+use crate::tombstone::instruct::Binding;
 use crate::tombstone::{self, HASH_CAP, Judgment, PairText, Policy, wire};
-use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// What the leg leaves for the hook: the feed line to append once the
@@ -51,17 +57,24 @@ pub(super) fn observe(
     let (lang, before) = env.judged_pair(root, cfg)?;
     let rel = crate::scan::walk::rel_str(root, Path::new(&env.tool_input.file_path));
     let policy = cfg.map(|c| Policy::of(root, c)).unwrap_or_default();
-    let session = session_keys(root, &env.session_id, &policy);
+    let lines = crate::hookio::session_lines(root, &env.session_id);
+    let session = session::keys(&lines, &policy);
+    let instructions = cfg.is_none_or(|c| c.tombstone.instructions());
+    let binding = match instructions {
+        true => Binding::of_session(&lines),
+        false => Binding::default(),
+    };
     let pair = PairText {
         rel: &rel,
         before: &before,
         after: applied,
         lang,
     };
-    let f = tombstone::measure(&[pair], &session, &policy);
+    let f = tombstone::measure(&[pair], &session, &binding, &policy);
     // the session keys this edit declares again are alive after all
     let declared = tombstone::declared_keys(applied, lang, &policy);
     let revived: Vec<u64> = session
+        .keys
         .intersection(&declared)
         .copied()
         .take(HASH_CAP)
@@ -71,12 +84,15 @@ pub(super) fn observe(
     }
     let (tier, budget) = knobs(cfg);
     let judged = judge(root, &f, budget);
-    let mut line = tombstone::feed_json(&f, Some(session.len()), &judged);
+    let mut line = tombstone::feed_json(&f, Some(session.keys.len()), &judged);
     line["event"] = serde_json::json!("tombstone");
     line["file"] = serde_json::json!(env.tool_input.file_path);
     line["mode"] = serde_json::json!(tier);
     if !revived.is_empty() {
         line["revived_hashes"] = serde_json::json!(revived);
+    }
+    if !binding.is_empty() {
+        line["instructed_live"] = serde_json::json!(binding.len());
     }
     let speak = spoken(&f, &judged, tier, budget, fence);
     Some(Pending { line, speak })
@@ -84,7 +100,10 @@ pub(super) fn observe(
 
 /// The class's sentence, or nothing: its tier is not observe, a budget
 /// is declared (`over` is only ever true under one, knob 0), the core
-/// said `over`, and the measurement was whole.
+/// said `over`, and the measurement was whole — the sites it lists
+/// include the instructed ones. Else, under the same tier and
+/// wholeness, the core's `overInstructed`: the instructed sentence at
+/// `warn`, never above (plan v2.36 step 3, P2).
 fn spoken(
     f: &tombstone::Findings,
     judged: &Judgment,
@@ -93,8 +112,11 @@ fn spoken(
     fence: Fence,
 ) -> Option<(&'static str, Said)> {
     let j = judged.as_ref().ok()?;
-    let armed = j.over && tier != TOMBSTONE_DEFAULT && f.degraded_pairs == 0;
-    let budget = budget.filter(|_| armed)?;
+    let speaks = tier != TOMBSTONE_DEFAULT && f.degraded_pairs == 0;
+    if speaks && j.over_instructed && !j.over {
+        return Some(("warn", instructed(f, j)));
+    }
+    let budget = budget.filter(|_| speaks && j.over)?;
     let shown = f.judged_rows(j).take(3).cloned().collect();
     let said = Said::Tombstone {
         sites: j.sites.len(),
@@ -105,9 +127,21 @@ fn spoken(
     Some((tier, said))
 }
 
+/// The instructed sentence: the instructed sites, the first three
+/// shown, and what the instructions asked (1 remove, 2 avoid, 3 both,
+/// from the rows' source bits 4 / 8).
+fn instructed(f: &tombstone::Findings, j: &tombstone::Judged) -> Said {
+    let rows: Vec<&tombstone::Row> = j.instructed.iter().filter_map(|&i| f.rows.get(i)).collect();
+    Said::TombstoneInstructed {
+        sites: j.instructed.len(),
+        kinds: rows.iter().fold(0, |k, r| k | (r.source >> 2) & 3),
+        shown: rows.into_iter().take(3).cloned().collect(),
+    }
+}
+
 /// The feed line, once the hook has decided at `decided`: `applied` is
 /// true when the write goes through, false under deny (that erasure
-/// never happened, and session_keys skips the line), null under ask —
+/// never happened, and session::keys skips the line), null under ask —
 /// the person decides, and the PostToolUse leg records what: a
 /// `settled` line under the same `tool_use_id` once the tool has run
 /// (settle.rs), which `landed` reads.
@@ -134,97 +168,8 @@ fn knobs(cfg: Option<&Config>) -> (&'static str, Option<u32>) {
 /// The judgment over the daemon-owned core link: only the rows and the
 /// budget cross the socket, and every failure is named.
 fn judge(root: &Path, f: &tombstone::Findings, budget: Option<u32>) -> Judgment {
-    let rows = wire::rows(f);
+    let rows: Vec<Vec<u64>> = wire::rows(f).iter().map(|r| r.to_vec()).collect();
     let n = rows.len();
     let reply = client::relay(root, &Request::Tombstone { rows, budget })?;
     wire::consume(&reply, n)
-}
-
-/// The session's erased keys as its earlier `tombstone` lines left
-/// them, folded in feed order: a line's erased keys join the union,
-/// the keys it revived (declared again on its after side) leave it,
-/// a line whose write never reached the tree (`landed`) did neither —
-/// that erasure never happened — and a key some file it was erased
-/// from declares again ON DISK leaves it too (plan v2.30 step 5b): a
-/// `git checkout` or another tool restored the name outside the hook
-/// path, no feed line could see it, and a `(no X)` must not bind a
-/// name the tree carries. Each list is capped at tombstone::HASH_CAP;
-/// the union is as wide as the feed window.
-fn session_keys(root: &Path, session: &str, policy: &Policy) -> BTreeSet<u64> {
-    let mut keys = BTreeSet::new();
-    let mut erased_in: BTreeMap<u64, BTreeSet<String>> = BTreeMap::new();
-    let lines = crate::hookio::session_lines(root, session);
-    let settled: BTreeSet<&str> = lines
-        .iter()
-        .filter(|v| v["event"] == "settled")
-        .filter_map(|v| v["tool_use_id"].as_str())
-        .collect();
-    for v in &lines {
-        if v["event"] != "tombstone" || !landed(v, &settled) {
-            continue;
-        }
-        for k in hashes(&v["revived_hashes"]) {
-            keys.remove(&k);
-        }
-        let file = v["file"].as_str().unwrap_or_default();
-        for k in hashes(&v["erased_hashes"]) {
-            keys.insert(k);
-            erased_in.entry(k).or_default().insert(file.to_string());
-        }
-    }
-    let restored = restored_on_disk(&keys, &erased_in, policy);
-    keys.difference(&restored).copied().collect()
-}
-
-/// Whether a `tombstone` line's write reached the tree: the hook let
-/// it through (`applied` true), or left it to the person (`applied`
-/// null) and the PostToolUse leg then recorded the tool running under
-/// the same `tool_use_id` — a `settled` line, which lands after the
-/// tombstone line and so is gathered first. A denied write, and an
-/// asked one no `settled` line answers, erased nothing.
-fn landed(v: &serde_json::Value, settled: &BTreeSet<&str>) -> bool {
-    match v["applied"].as_bool() {
-        Some(applied) => applied,
-        None => v["tool_use_id"]
-            .as_str()
-            .is_some_and(|id| settled.contains(id)),
-    }
-}
-
-/// The union keys one of their erasing files declares again right now
-/// — restored outside the hook, which the feed cannot record. One
-/// bounded read per file (texts::read_capped, as every side is read);
-/// a file that cannot be read — deleted, binary, past the cap — or
-/// that no judged language claims restores nothing.
-fn restored_on_disk(
-    keys: &BTreeSet<u64>,
-    erased_in: &BTreeMap<u64, BTreeSet<String>>,
-    policy: &Policy,
-) -> BTreeSet<u64> {
-    let mut declared: BTreeMap<&str, BTreeSet<u64>> = BTreeMap::new();
-    let mut out = BTreeSet::new();
-    for k in keys {
-        for file in erased_in.get(k).into_iter().flatten() {
-            let now = declared.entry(file.as_str()).or_insert_with(|| {
-                let path = Path::new(file);
-                crate::scan::lang::Lang::judged_path(path)
-                    .zip(tombstone::texts::read_capped(path))
-                    .map(|(lang, text)| tombstone::declared_keys(&text, lang, policy))
-                    .unwrap_or_default()
-            });
-            if now.contains(k) {
-                out.insert(*k);
-                break;
-            }
-        }
-    }
-    out
-}
-
-/// The u64s of a JSON array (anything else = none).
-fn hashes(v: &serde_json::Value) -> impl Iterator<Item = u64> + '_ {
-    v.as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(serde_json::Value::as_u64)
 }

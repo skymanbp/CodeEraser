@@ -27,7 +27,7 @@ import qualified Data.ByteString.Char8 as B8
 -- | The shared knobbed-table cascade with this family's bindings
 -- (CE.Wire knobbedRows).
 respond :: Respond
-respond = knobbedRows F.trend trendRowCap rowShape knobsOffence degraded judged
+respond = knobbedRows F.trend trendRowCap (const rowShape) knobsOffence degraded judged
 
 -- | Boundary contract per row. Row ORDER is deliberately
 -- unconstrained: the judged view sorts by timestamp, and git's

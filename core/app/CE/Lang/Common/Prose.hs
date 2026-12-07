@@ -136,7 +136,13 @@ tombstone3 =
   \zh_join = ['和', '及', '与', '或', '跟', '以及', '还有']\n\
   \# Clause breaks (chars, read like `quote_open`): a walk does not\n\
   \# cross one once it has bound or skipped a plain word.\n\
-  \clause = [',', ';', ':', '，', '；', '：']\n"
+  \clause = [',', ';', ':', '，', '；', '：']\n\
+  \# An instruction binds the prompt that gave it and this many prompts\n\
+  \# after it (plan v2.36 step 3, the lifetime).\n\
+  \instruct_live_prompts = 2\n\
+  \# The shapes whose names bind (1 quoted | 2 ident | 4 declared): a\n\
+  \# name admitted only by the generic floors (8) binds nothing.\n\
+  \instruct_bind_shapes = 7\n"
 
 docdup :: String
 docdup =

@@ -151,7 +151,7 @@ impl Judge {
     /// object naming why there is none. The failure budget is
     /// classify's: a dead link counts, a core without the family does
     /// not (it is healthy, only from another build: corelink::skew).
-    pub fn tombstone(&mut self, rows: &[[u64; 3]], budget: Option<u32>) -> serde_json::Value {
+    pub fn tombstone(&mut self, rows: &[Vec<u64>], budget: Option<u32>) -> serde_json::Value {
         use crate::tombstone::wire;
         let body = wire::body(rows, budget);
         self.family(wire::CAP, wire::KIND, body)

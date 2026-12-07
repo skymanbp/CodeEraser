@@ -38,7 +38,9 @@ doc = spoken T.catalogue lines' (const blocked) (docFamily "audit" "" statement 
 -- [k, a start, a end, b start, b end, tokens]; `tomb` the tombstone leg
 -- [state (1 judged, 2 degraded: `error` 0), sites, label, prose,
 -- erased, budget, tier, over, unread pairs, bounded pairs] (no row: no
--- leg) with the shown `places` [i, line, kind].
+-- leg) with the shown `places` [i, line, kind]; `instructed` (plan
+-- v2.36 step 3, optional) the sites only an instruction made [count,
+-- kinds (1 remove, 2 avoid, 3 both; 0 with no site), overInstructed].
 statement :: String
 statement =
   "range blocks\nrange places\nrange errors\n\
@@ -46,12 +48,13 @@ statement =
   \fact mode judged\nfact changed judged\n\
   \rows net 1 judged -\nrows dups 2 judged - -\nrows blocks 6 judged blocks - - - - -\n\
   \rows tomb 10 judged - - - - - - - - - -\nrows places 3 judged places - -\n\
+  \rows instructed 3 judged - - -\noptional instructed\n\
   \ref block_a blocks\nref block_b blocks\nref place_file places\nref error errors\nref mount\nref message\n"
 
 checked :: DocReq -> Maybe String
 checked req =
   asum
-    [ asum [single req t | t <- ["net", "dups", "tomb"]]
+    [ asum [single req t | t <- ["net", "dups", "tomb", "instructed"]]
     , if fact req "face" > 2 then Just "facts: face is not 0..2" else Nothing
     , bits req ["git", "unreadable", "mounted"]
     , if fact req "mode" > 3 then Just "facts: mode is not 0..3" else Nothing
@@ -60,6 +63,8 @@ checked req =
     , codes req "tomb" 6 0 3
     , codes req "tomb" 7 0 1
     , codes req "places" 2 0 (toInteger (length kindNames) - 1)
+    , codes req "instructed" 1 0 3
+    , codes req "instructed" 2 0 1
     , case rows req "tomb" of
         [2 : _] | range req "errors" < 1 -> Just "tomb: degraded without an error"
         _ -> Nothing
@@ -80,6 +85,15 @@ tombBlocks req = case tomb req of
 dupBlocks :: DocReq -> Bool
 dupBlocks req = fact req "mode" == 3 && fmap (take 1 . drop 1) (dups req) == Just [1]
 
+-- | The git-hook faces' warning: sites only an instruction made, past
+-- the budget (`overInstructed`), under a tier that is not observe, over
+-- a whole measurement -- said, never refused: warn at most until the
+-- row's own record clears the gate (plan v2.36 step 7).
+instructedWarns :: DocReq -> Bool
+instructedWarns req = case (tomb req, rows req "instructed") of
+  (Just [1, _, _, _, _, _, tier, _, unread, bounded], [[c, _, 1]]) -> c > 0 && tier /= 0 && unread + bounded == 0
+  _ -> False
+
 -- | The Stop blocks / the commit is refused.
 blocked :: DocReq -> Bool
 blocked req = fact req "git" == 1 && fact req "unreadable" == 0 && (tombBlocks req || dupBlocks req)
@@ -91,7 +105,7 @@ lines' say _ req
   | face == 0 = case reasons of
       first : rest | flag req "mounted" -> map (line 0) (say "mount" [R (ref "mount" []), P first] : rest)
       rs -> map (line 0) rs
-  | otherwise = map (line 0) (summary <> [tombReason | tombBlocks req] <> [duplicate])
+  | otherwise = map (line 0) (summary <> [instructedWarn | instructedWarns req] <> [tombReason | tombBlocks req] <> [duplicate])
  where
   face = fact req "face"
   faceWord = W (if face == 2 then "commitmsg" else "precommit")
@@ -104,6 +118,13 @@ lines' say _ req
     _ -> plain ""
   shown = join "; " [say "place" [R (ref "place_file" [i]), N l, W (nameOf kindNames k)] | [i, l, k] <- rows req "places"]
   subject = say (case face of 1 -> "subject_precommit"; 2 -> "subject_commitmsg"; _ -> "subject_stop") []
+  instructedWarn = case rows req "instructed" of
+    [[c, k, _]] -> say "instructed" [faceWord, N c, P (say (instructedWord k) []), P shown]
+    _ -> plain ""
+  instructedWord k = case k of
+    1 -> "instructed_remove"
+    2 -> "instructed_avoid"
+    _ -> "instructed_both"
   tombReason = case tomb req of
     Just (_ : sites : _ : _ : _ : budget : _) -> say "tomb_reason" [P subject, N sites, N budget, P shown]
     _ -> plain ""

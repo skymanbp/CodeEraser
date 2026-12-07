@@ -23,14 +23,18 @@
 //! be a name on its own (`min_generic_words` words, or one wide run of
 //! `min_generic_wide` chars).
 
+mod live;
+mod negs;
 mod revoke;
 mod slots;
 mod spans;
 mod walk;
 mod wide;
 
-pub use revoke::{Live, revoked};
-pub use wide::wide_hits;
+pub use live::{Binding, Live, LiveKey, SOURCE_AVOID, SOURCE_REMOVE, line};
+pub use negs::negs;
+pub use revoke::revoked;
+pub use wide::{wide_hits, wide_spelled};
 
 use super::Policy;
 use super::names::{admitted, key};
@@ -171,8 +175,10 @@ fn generic(s: &str) -> bool {
         || one_wide_run(s).is_some_and(|n| n >= v().min_generic_wide)
 }
 
-/// The char count of a canonical spelling that is ONE wide run.
-fn one_wide_run(s: &str) -> Option<usize> {
+/// The char count of a canonical spelling that is ONE wide run (an
+/// instructed wide name's, and an erased one's in the feed's
+/// `erased_wide`).
+pub(crate) fn one_wide_run(s: &str) -> Option<usize> {
     (!s.is_empty() && s.chars().all(|c| !c.is_ascii())).then(|| s.chars().count())
 }
 

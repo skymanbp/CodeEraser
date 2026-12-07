@@ -148,7 +148,7 @@ would produce — judges each over the daemon's core link (the additive `flow` r
 now 2.3.0, carrying the four tables exactly as `flow::wire::body` assembles them), places the
 findings through each side's legend and subtracts
 ([flow.rs:1-12](../../../cli/src/guard/flow.rs#L1), [flow.rs:36](../../../cli/src/guard/flow.rs#L36),
-[proto.rs:36](../../../cli/src/daemon/proto.rs#L36)). The subtraction is the guard's usual
+[proto.rs:40](../../../cli/src/daemon/proto.rs#L40)). The subtraction is the guard's usual
 novelty, applied to findings: a multiset difference keyed on (unit name, kind, variable name),
 the line left out so a finding the edit merely moves is not this write's doing
 ([flow.rs:135-139](../../../cli/src/guard/flow.rs#L135)). The class's condition is a

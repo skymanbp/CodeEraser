@@ -33,7 +33,9 @@ doc = spoken T.catalogue lines' (\_ _ -> False) (docFamily "guard" "" statement 
 -- unread, 3 a crossing by a file the write creates), 2 the graded zone [file, lines, permille, soft,
 -- cap], 3 tombstone [sites, budget, fence, first place, places shown],
 -- 4 a new flow finding [file, novel, unit, kind, line], 5 an
--- unreadable ce.toml [error]; unused columns 0. A fence is 0 none, 1
+-- unreadable ce.toml [error], 6 tombstone sites only an instruction
+-- made (plan v2.36 step 3) [sites, kinds (1 remove, 2 avoid, 3 both),
+-- first place, places shown]; unused columns 0. A fence is 0 none, 1
 -- the config drifted from its baseline, 2 the baseline unreadable. A
 -- match row is [k, start, end, tokens], a place row [i, line, kind].
 statement :: String
@@ -46,7 +48,7 @@ statement =
 checked :: DocReq -> Maybe String
 checked req =
   asum
-    [ codes req "say" 0 0 5
+    [ codes req "say" 0 0 6
     , codes req "places" 2 0 (toInteger (length kindNames) - 1)
     , asum (zipWith row [0 :: Int ..] (rows req "say"))
     ]
@@ -58,12 +60,17 @@ checked req =
     [3, _, _, fence, a, n, _] -> asum [fenced fence, span' "places" a n]
     [4, f, _, u, k, _, _] -> asum [inside "files" f, inside "units" u, if k < 0 || k >= toInteger (length Flow.kindTable) then Just "kind" else Nothing]
     [5, e, _, _, _, _, _] -> inside "errors" e
+    [6, _, k, a, n, _, _] -> asum [named "not an instruction kind" (instructionKind k), span' "places" a n]
     _ -> Nothing
    where
     named what = fmap (\w -> label "say" i <> what <> " " <> w)
     inside u x = named "out of range" (if x < 0 || x >= range req u then Just u else Nothing)
     span' u a n = named "out of range" (if a < 0 || n < 0 || a + n > range req u || a + n > intTop then Just u else Nothing)
     fenced fence = named "not a fence" (if fence < 0 || fence > 2 then Just (show fence) else Nothing)
+
+-- | Rule 6's kinds column off 1..3 (1 remove, 2 avoid, 3 both), named.
+instructionKind :: Integer -> Maybe String
+instructionKind k = if k < 1 || k > 3 then Just (show k) else Nothing
 
 lines' :: Say -> Value -> DocReq -> [Line]
 lines' say _ req = map (line 0 . sentence) (rows req "say")
@@ -74,21 +81,25 @@ lines' say _ req = map (line 0 . sentence) (rows req "say")
     1 -> say "note" [P (say "drifted" [])]
     2 -> say "note" [P (say "baseline_unreadable" [])]
     _ -> plain ""
+  places a n = join "; " [say "place" [R (ref "place_file" [i]), N l, W (kindName k)] | [i, l, k] <- slice "places" a n]
   sentence r = case r of
     [0, f, regions, a, n, _, _] ->
       say "duplicate" [file f, N regions, P (join "; " [say "match" [R (ref "match_file" [k]), N s, N e, N t] | [k, s, e, t] <- slice "matches" a n])]
     [1, f, ls, cap, fence, b, k] -> overBudget k f ls cap b (P (note fence))
     [2, f, ls, permille, soft, cap, _] -> say "graded_zone" [file f, N ls, N permille, N soft, N cap]
-    [3, sites, budget, fence, a, n, _] ->
-      let shown = join "; " [say "place" [R (ref "place_file" [i]), N l, W (kindName k)] | [i, l, k] <- slice "places" a n]
-       in join "" [say "tombstone_over" [N sites, N budget, P shown], note fence]
+    [3, sites, budget, fence, a, n, _] -> join "" [say "tombstone_over" [N sites, N budget, P (places a n)], note fence]
     [4, f, novel, u, k, l, _] -> say "flow_novel" [N novel, file f, R (ref "unit" [u]), W (flowKind k), N l]
     [5, e, _, _, _, _, _] -> say "config_unreadable" [R (ref "error" [e])]
+    [6, sites, k, a, n, _, _] -> say "tombstone_instructed" [N sites, P (say (instructedWord k) []), P (places a n)]
     _ -> plain ""
   overBudget k f ls cap b n = case k of
     0 -> say "over_budget_cross" [file f, N b, N ls, N cap, n]
     1 -> say "over_budget_growth" [file f, N cap, N b, N ls, n]
     3 -> say "over_budget_new" [file f, N ls, N cap, n]
     _ -> say "over_budget" [file f, N ls, N cap, n]
+  instructedWord k = case k of
+    1 -> "instructed_remove"
+    2 -> "instructed_avoid"
+    _ -> "instructed_both"
   kindName = nameOf kindNames
   flowKind = nameOf Flow.kinds

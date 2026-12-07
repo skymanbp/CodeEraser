@@ -5,13 +5,16 @@
 //! is a changelog) or the index's (staged vs HEAD: what the commit
 //! will hold), their texts in one git batch, the measurement over the
 //! whole changeset — `ce commitmsg` adds the message as one more
-//! surface — its judgment over the audit's core link (tombstone/1),
+//! surface — its judgment over the audit's core link (tombstone/2),
 //! and the `tombstone` object the audit's feed line carries (feed
 //! schema 0.9.0). The decision reads two bits — the class's own tier
 //! (`[tombstone] tier`) and the core's `over` — and blocks only when
 //! both say so; no core = a degraded object, never a block and never
 //! a silent pass (A9f). What the faces say about it is the core's
-//! (speech.rs).
+//! (speech.rs). Since plan v2.36 step 3 live instructions bind too
+//! (instruct.rs): the sites only an instruction made are recorded and,
+//! on the git-hook faces, said as a warning — they never block (warn
+//! at most until their own record clears the gate, step 7).
 
 use crate::config::Config;
 use crate::corelink::Link;
@@ -19,8 +22,7 @@ use crate::fourclass::session;
 use crate::scan::lang::Lang;
 use crate::scan::walk::Scope;
 use crate::tombstone::texts::{self, Loaded, Side};
-use crate::tombstone::{self, Judged, Judgment, PairText, Policy, Row, wire};
-use std::collections::BTreeSet;
+use crate::tombstone::{self, Judged, Judgment, PairText, Policy, Row, Session, wire};
 use std::path::Path;
 
 /// The message surface's name in a site (`COMMIT_EDITMSG:line prose`):
@@ -37,6 +39,8 @@ pub(super) struct Changeset<'a> {
     pub changed: &'a [String],
     pub untracked: &'a [String],
     pub message: Option<&'a str>,
+    /// The session the Stop envelope names (its live instructions).
+    pub session: Option<&'a str>,
 }
 
 /// The leg's outcome for one audit event.
@@ -56,6 +60,9 @@ pub(super) struct Leg {
     /// what it did not read, or what a bounded diff read as written.
     pub unread: usize,
     pub bounded: usize,
+    /// The sites only an instruction made: [count, kinds (1 remove, 2
+    /// avoid, 3 both), overInstructed] — None when there are none.
+    pub instructed: Option<[usize; 3]>,
 }
 
 impl Leg {
@@ -85,11 +92,13 @@ pub(super) fn leg(
     link: Option<&mut Link>,
 ) -> Option<Leg> {
     let policy = cfg.map(|c| Policy::of(root, c)).unwrap_or_default();
-    let (f, unread) = match (set.changed.is_empty(), texts) {
-        (true, _) => (tombstone::measure(&[], &BTreeSet::new(), &policy), 0),
-        (false, Some((loaded, unread))) => (measured(loaded, set, &policy), *unread),
+    let none: &[Loaded] = &[];
+    let (loaded, unread) = match (set.changed.is_empty(), texts) {
+        (true, _) => (none, 0),
+        (false, Some((loaded, unread))) => (loaded.as_slice(), *unread),
         (false, None) => return None,
     };
+    let (f, live) = measured(root, loaded, set, cfg, &policy);
     let budget = cfg.and_then(|c| c.tombstone.budget);
     let judged = match (f.rows.is_empty(), link) {
         (true, _) => Ok(Judged::default()),
@@ -100,10 +109,14 @@ pub(super) fn leg(
     if unread > 0 {
         feed["unread_pairs"] = serde_json::json!(unread);
     }
+    if live > 0 {
+        feed["instructed_live"] = serde_json::json!(live);
+    }
     let shown = judged
         .as_ref()
         .map(|j| f.judged_rows(j).take(10).cloned().collect())
         .unwrap_or_default();
+    let instructed = judged.as_ref().ok().and_then(|j| instructed(&f, j));
     Some(Leg {
         feed,
         judged,
@@ -113,7 +126,21 @@ pub(super) fn leg(
         erased: f.erased.len(),
         unread,
         bounded: f.degraded_pairs,
+        instructed,
     })
+}
+
+/// The instructed sites' row, when there are any: their count, what
+/// the instructions asked (the rows' source bits 4 / 8 as 1 / 2) and
+/// the core's `overInstructed`.
+fn instructed(f: &tombstone::Findings, j: &Judged) -> Option<[usize; 3]> {
+    let rows = j.instructed.iter().filter_map(|&i| f.rows.get(i));
+    let kinds = rows.fold(0, |k, r| k | usize::from((r.source >> 2) & 3));
+    (!j.instructed.is_empty()).then_some([
+        j.instructed.len(),
+        kinds,
+        usize::from(j.over_instructed),
+    ])
 }
 
 /// The changeset's texts, read ONCE for every leg that measures text:
@@ -145,8 +172,15 @@ pub(super) fn loaded(
 
 /// The measurement over every loaded pair — plus the message as an
 /// after-only SURFACE (tombstone::measure_with: it offers rows, keeps
-/// no name alive) when there is one.
-fn measured(loaded: &[Loaded], set: &Changeset, policy: &Policy) -> tombstone::Findings {
+/// no name alive) when there is one — against the event's binding set
+/// (instruct.rs), and that set's size.
+fn measured(
+    root: &Path,
+    loaded: &[Loaded],
+    set: &Changeset,
+    cfg: Option<&Config>,
+    policy: &Policy,
+) -> (tombstone::Findings, usize) {
     let pairs: Vec<PairText> = loaded
         .iter()
         .map(|l| PairText {
@@ -168,5 +202,7 @@ fn measured(loaded: &[Loaded], set: &Changeset, policy: &Policy) -> tombstone::F
         })
         .into_iter()
         .collect();
-    tombstone::measure_with(&pairs, &message, &BTreeSet::new(), policy)
+    let binding = super::instruct::binding(root, set, &pairs, cfg, policy);
+    let f = tombstone::measure_with(&pairs, &message, &Session::default(), &binding, policy);
+    (f, binding.len())
 }

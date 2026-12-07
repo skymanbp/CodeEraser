@@ -78,7 +78,7 @@
       "id": "count:golden_requests#digits",
       "source": "contracts/fixtures/*/golden.ndjson (request lines; the pairing is cli/tests/it/fixture_contract.rs)",
       "tier": "linked",
-      "value": "412"
+      "value": "419"
     },
     {
       "id": "count:grammars#word",
@@ -446,7 +446,7 @@
       "id": "ver:daemon#v",
       "source": "cli/src/daemon/proto.rs::DAEMON_PROTO",
       "tier": "linked",
-      "value": "2.4.0"
+      "value": "2.5.0"
     },
     {
       "id": "ver:docdup_rev#digits",

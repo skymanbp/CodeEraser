@@ -25,8 +25,12 @@ use std::path::Path;
 /// (v2.35 guard lane) adds the `relocate` request (the duplicate
 /// class's relocation stage, relocate/1) and the probe reply's
 /// additive `at` per match, and the `reindex` request (the session's
-/// own writes become probe candidates at PostToolUse), the same way.
-pub const DAEMON_PROTO: &str = "2.4.0";
+/// own writes become probe candidates at PostToolUse), the same way;
+/// 2.5.0 (plan v2.36 step 3) widens the `tombstone` request's rows to
+/// either width — every 2.4.0 request still parses and means what it
+/// meant (additive: DAEMON.md §4), and a 2.5.0 client never sends its
+/// wider rows to an older daemon (§2's stale route replaces it first).
+pub const DAEMON_PROTO: &str = "2.5.0";
 
 /// The flow/1 request's four integer tables, exactly as
 /// `flow::wire::body` assembles them (a unit's rows led by its request
@@ -76,12 +80,15 @@ pub enum Request {
     FourClass {
         pairs: Vec<(Option<String>, Option<String>)>,
     },
-    /// The tombstone verdict (plan v2.27): the measuring hook's
-    /// [kind, marks, erasedNames] rows and the declared budget, judged
-    /// over the daemon-owned core link (tombstone/1). Only integers
-    /// cross this socket; the hook re-labels the reply's indices.
+    /// The tombstone verdict (plan v2.27): the measuring hook's rows
+    /// and the declared budget, judged over the daemon-owned core link
+    /// (tombstone/2). A row is [kind, marks, erasedNames] (a 2.4.0
+    /// client) or [kind, marks, names, negs, source] (2.5.0); the daemon
+    /// forwards them as sent and the core reads the width. Only
+    /// integers cross this socket; the hook re-labels the reply's
+    /// indices.
     Tombstone {
-        rows: Vec<[u64; 3]>,
+        rows: Vec<Vec<u64>>,
         budget: Option<u32>,
     },
     /// The flow verdict (plan v2.31 step 5): one side of a write's

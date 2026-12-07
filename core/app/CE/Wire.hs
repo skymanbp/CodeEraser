@@ -195,16 +195,17 @@ rowsFamily name = family name rowsId
 tableCap :: Integer -> RowsReq -> Bool
 tableCap cap req = toInteger (length (rowsOf req) + length (knobsOf req)) > cap
 
--- | A KNOBBED table family (trend/2, tombstone/1): rows and knob rows
+-- | A KNOBBED table family (trend/2, tombstone/2): rows and knob rows
 -- count against one cap together, the first malformed row in request
 -- order is the offence, else the knob table's (CE.Wire.Rows.knobTable,
 -- labelled "knob") — rows are facts in request order and none is
--- asked to ascend. trend/2 minted this cascade and tombstone/1 copied
--- it verbatim, so it lives here (this module's own promotion rule).
+-- asked to ascend. The row contract sees the request (tombstone/2
+-- reads its width off the first row). trend/2 minted this cascade and
+-- tombstone copied it, so it lives here (this module's promotion rule).
 knobbedRows ::
   FamilyName ->
   Integer ->
-  (Int -> [Integer] -> Maybe String) ->
+  (RowsReq -> Int -> [Integer] -> Maybe String) ->
   ([[Integer]] -> Maybe String) ->
   (String -> RowsReq -> B8.ByteString) ->
   (String -> RowsReq -> B8.ByteString) ->
@@ -214,7 +215,7 @@ knobbedRows name cap rowShape knobsOffence deg jud proto =
  where
   offence req =
     asum
-      [ asum (zipWith rowShape [0 :: Int ..] (rowsOf req))
+      [ asum (zipWith (rowShape req) [0 :: Int ..] (rowsOf req))
       , knobsOffence (knobsOf req)
       ]
 

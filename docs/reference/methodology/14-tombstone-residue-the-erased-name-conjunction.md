@@ -25,18 +25,18 @@ judgment it received ([mod.rs:16-28](../../../cli/src/tombstone/mod.rs#L16)).
 ### 1. The changeset — what one leg hands the measurement
 
 A changeset is a list of pairs `(rel, before, after, lang)`; an absent side is the empty
-text ([mod.rs:52-59](../../../cli/src/tombstone/mod.rs#L52)). Three legs build one:
+text ([mod.rs:55-62](../../../cli/src/tombstone/mod.rs#L55)). Three legs build one:
 
 - **PreToolUse** — this Write/Edit's on-disk pair, the applied text the budget rule already
   computes, for a judged language inside the config's walk
-  ([guard/tombstone.rs:39-57](../../../cli/src/guard/tombstone.rs#L39)). It is the only leg
+  ([guard/tombstone.rs:45-73](../../../cli/src/guard/tombstone.rs#L45)). It is the only leg
   that sees one file at a time, so it carries the session with it (§7).
 - **Stop** — the working tree against `HEAD`, plus the audit's untracked files: a name that
   moved into a brand-new file is alive, and a new CHANGELOG is a changelog. Pairs outside the
   config's walk scope are dropped before any text is read — an excluded path is nobody's, as
   the guard leg reads it
   ([audit/tombstone.rs:1-7](../../../cli/src/audit/tombstone.rs#L1),
-  [audit/tombstone.rs:119-142](../../../cli/src/audit/tombstone.rs#L119)); since plan v2.29 step 6
+  [audit/tombstone.rs:146-169](../../../cli/src/audit/tombstone.rs#L146)); since plan v2.29 step 6
   that one batch also feeds the Stop audit's `similar` leg, and since plan v2.31 step 5 its
   `flow` leg, so the three text legs read the changed pairs once.
 - **precommit / commitmsg** — the index against `HEAD`, what the commit will hold; `ce
@@ -44,8 +44,8 @@ text ([mod.rs:52-59](../../../cli/src/tombstone/mod.rs#L52)). Three legs build o
   line is a label, its sentences are prose, but it declares no name and keeps none alive, so R
   stays the staged pairs' own (a message item `- X is no longer needed` must not keep `X`
   alive) — its comment lines blanked in place so a site's line is the file's own
-  ([audit/tombstone.rs:26-28](../../../cli/src/audit/tombstone.rs#L26),
-  [audit/tombstone.rs:159-171](../../../cli/src/audit/tombstone.rs#L159),
+  ([audit/tombstone.rs:28-30](../../../cli/src/audit/tombstone.rs#L28),
+  [audit/tombstone.rs:193-206](../../../cli/src/audit/tombstone.rs#L193),
   [commitmsg.rs:107-132](../../../cli/src/audit/commitmsg.rs#L107)).
 
 Every git side comes through ONE `cat-file --batch` process — its reply read as a stream, so
@@ -143,10 +143,10 @@ asks the erased set — a candidate that names nothing erased is nothing
 [frames.rs:231-241](../../../cli/src/tombstone/frames.rs#L231)). A frame inside a bracket
 pair is kind 0, `bracketed`; a bare one is kind 1 — the two label kinds the wire carries and
 the feed names ([frames.rs:222-229](../../../cli/src/tombstone/frames.rs#L222),
-[mod.rs:61-68](../../../cli/src/tombstone/mod.rs#L61)). The label row's `names` is how many
+[mod.rs:64-71](../../../cli/src/tombstone/mod.rs#L64)). The label row's `names` is how many
 DISTINCT names the bound candidates spell — a name written twice is one name — among those
 known: erased by this changeset, or by an earlier edit of the session
-([candidates.rs:31-71](../../../cli/src/tombstone/candidates.rs#L31)).
+([candidates.rs:63-83](../../../cli/src/tombstone/candidates.rs#L63)).
 
 The frame reading is **symmetric**: the name side and the survival side read a text through
 the same door, so a window an absence frame binds is neither erased nor alive —
@@ -174,7 +174,7 @@ word), once per key across both scripts
 [Prose.hs:62-72](../../../core/app/CE/Lang/Common/Prose.hs#L62),
 [names.rs:70-81](../../../cli/src/tombstone/names.rs#L70),
 [names.rs:175-183](../../../cli/src/tombstone/names.rs#L175),
-[candidates.rs:72-101](../../../cli/src/tombstone/candidates.rs#L72)). Which of those rows is a site is
+[candidates.rs:84-102](../../../cli/src/tombstone/candidates.rs#L84)). Which of those rows is a site is
 not decided here: a mark alone is a sentence about something else, a name alone is a mention
 or a migration guide, and the conjunction that makes a tombstone is the core's (§6).
 
@@ -185,15 +185,15 @@ decision record — is exempt as a whole, and every exemption is counted where t
 see it (the docdup ledger discipline: never silent). Only Markdown can hold the role: a code
 file narrates nothing by job ([role.rs:1-16](../../../cli/src/tombstone/role.rs#L1)). Four
 witnesses, the first that answers deciding
-([mod.rs:146-194](../../../cli/src/tombstone/mod.rs#L146)); none of them reads a commit
-message, which is a surface and no file ([candidates.rs:113-144](../../../cli/src/tombstone/candidates.rs#L113)):
+([mod.rs:155-212](../../../cli/src/tombstone/mod.rs#L155)); none of them reads a commit
+message, which is a surface and no file ([candidates.rs:164-197](../../../cli/src/tombstone/candidates.rs#L164)):
 
 | witness | reads | exempts | feed `why` |
 |---|---|---|---|
 | **declared** | `[tombstone] ledger`, the exclude list's dialect, compiled once per run | the file, whatever its language | `declared` ([policy.rs:1-6](../../../cli/src/tombstone/policy.rs#L1), [policy.rs:37-42](../../../cli/src/tombstone/policy.rs#L37)) |
 | **path** | the stem (`changelog`, `news`, `history`, `migration`, `upgrading`, …, `adr-*`) or a directory on the path (`adr`, `decisions`, `releases`, …) | the file | `path` ([role.rs:47-102](../../../cli/src/tombstone/role.rs#L47)) |
 | **ledger** | the SHAPE: at least three headings, at least half of the level-2/3 ones version-indexed — a word the segment witness's reader takes for a version (exactly three numeric parts, or two behind `v`), an ISO date, `Unreleased` / `未发布`; since `TOMBSTONE_REV` 2 a section number (`### 4.1`) is none, where "digits . digits anywhere" had read a numbered design booklet as a ledger | the file | `ledger` ([role.rs:104-148](../../../cli/src/tombstone/role.rs#L104)) |
-| **segment** | the segment around a candidate row — the `>` quote run when the line is quoted (a banner is one run), else the section body from the nearest heading at or above down to the next heading of any level, its own quoted rows left out (a quote run is a segment by itself and lends the prose around it no tokens) — and its distinct ledger tokens | that segment only, counted once per segment | `segment` ([role.rs:177-202](../../../cli/src/tombstone/role.rs#L177), [candidates.rs:113-144](../../../cli/src/tombstone/candidates.rs#L113)) |
+| **segment** | the segment around a candidate row — the `>` quote run when the line is quoted (a banner is one run), else the section body from the nearest heading at or above down to the next heading of any level, its own quoted rows left out (a quote run is a segment by itself and lends the prose around it no tokens) — and its distinct ledger tokens | that segment only, counted once per segment | `segment` ([role.rs:177-202](../../../cli/src/tombstone/role.rs#L177), [candidates.rs:164-197](../../../cli/src/tombstone/candidates.rs#L164)) |
 
 The third witness exists because a file-level answer had to get one of two things wrong: the
 plan book's banner is a ledger and its §4 is a norm. Its threshold is `SEGMENT_TOKENS` = 3
@@ -213,28 +213,28 @@ that never spell a name, whole or as a word of a compound
 [ce-toml.md:93-100](../ce-toml.md#L93)). An exemption enters the feed only when the changeset
 erased something (a file by role or declaration) or when it suppressed a row (a segment): an
 exemption that suppressed nothing is nothing to see
-([mod.rs:112-137](../../../cli/src/tombstone/mod.rs#L112)).
+([mod.rs:121-146](../../../cli/src/tombstone/mod.rs#L121)).
 
 ### 6. The wire — `tombstone/1`, and what Haskell judges
 
 Rust sends one row per candidate surface, `[kind, marks, erasedNames]`, in measurement order,
 and the budget as knob `0` when one is declared; row index is identity on the wire, and this
 side re-labels the indices it gets back into `file:line kind` places
-([wire.rs:1-7](../../../cli/src/tombstone/wire.rs#L1),
-[wire.rs:31-47](../../../cli/src/tombstone/wire.rs#L31)). A core that does not offer the
+([wire.rs:1-8](../../../cli/src/tombstone/wire.rs#L1),
+[wire.rs:41-58](../../../cli/src/tombstone/wire.rs#L41)). A core that does not offer the
 capability — every core before 6.6.0 — is healthy and answers nothing here, a named
 non-judgment like a degraded reply, a site table that is not an ascending subsequence of the
 rows sent, counts that do not add up to it, or an `over` that is no boolean: no failure, and
 no malformed reply, is ever read as "no sites" or "not over"
-([wire.rs:53-88](../../../cli/src/tombstone/wire.rs#L53),
+([wire.rs:74-149](../../../cli/src/tombstone/wire.rs#L74),
 [judged.rs:45-58](../../../cli/src/corelink/judged.rs#L45)). The core registers the family as the
 eleventh ([Protocol.hs:119](../../../core/app/CE/Protocol.hs#L119)) and answers it through
 the knobbed-table cascade `trend/2` minted: rows and knob rows count against one cap
 together, the first malformed row in request order is the offence, else the first malformed
 knob ([Wire.hs:195-220](../../../core/app/CE/Wire.hs#L195),
-[Tombstone.hs:35-59](../../../core/app/CE/Tombstone.hs#L35)). The judgment is three lines
-([Cost.hs:47-58](../../../core/app/CE/Tombstone/Cost.hs#L47),
-[Tombstone.hs:59-65](../../../core/app/CE/Tombstone.hs#L59)):
+[Tombstone.hs:47-70](../../../core/app/CE/Tombstone.hs#L47)). The judgment is three lines
+([Cost.hs:66-99](../../../core/app/CE/Tombstone/Cost.hs#L66),
+[Tombstone.hs:91-97](../../../core/app/CE/Tombstone.hs#L91)):
 
     site(kind, marks, names)  ⇔  names ≥ minName  ∧  (kind ≠ kindProse  ∨  marks ≥ minMarks)
     label = |{sites : kind ≠ kindProse}|          prose = |{sites : kind = kindProse}|
@@ -244,12 +244,12 @@ with `minName` = 1, `minMarks` = 1, `kindProse` = 2 and `tombstoneRowCap` = 6553
 any honest changeset; over the cap the core answers a complete degraded reply with an empty
 site table, the condition unevaluated and the reason `tombstone_too_large`: a changeset the
 core refused to judge is neither convicted nor cleared
-([Cost.hs:18-45](../../../core/app/CE/Tombstone/Cost.hs#L18),
-[Tombstone.hs:67-84](../../../core/app/CE/Tombstone.hs#L67)). The reply carries the site
+([Cost.hs:25-52](../../../core/app/CE/Tombstone/Cost.hs#L25),
+[Tombstone.hs:111-127](../../../core/app/CE/Tombstone.hs#L111)). The reply carries the site
 indices in request order, the `rows` / `label` / `prose` counts, `over`, the effective knob
 table echoed (empty = no budget declared) and `degraded`. Loosening either floor re-opens the
 replay rounds that measured the conjunction's precision (§9): the floors are the contract,
-not tuning ([Cost.hs:29-35](../../../core/app/CE/Tombstone/Cost.hs#L29)).
+not tuning ([Cost.hs:36-42](../../../core/app/CE/Tombstone/Cost.hs#L36)).
 
 ### 7. Three legs, one tier, one feed
 
@@ -278,10 +278,10 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   the hook speaks only when its tier is not `observe`, a budget is declared, the core said
   `over` and the measurement was whole — no pair with a bounded diff
   ([guard/tombstone.rs:1-15](../../../cli/src/guard/tombstone.rs#L1),
-  [guard/tombstone.rs:72-82](../../../cli/src/guard/tombstone.rs#L72),
-  [guard/tombstone.rs:143-161](../../../cli/src/guard/tombstone.rs#L143),
+  [guard/tombstone.rs:85-98](../../../cli/src/guard/tombstone.rs#L85),
+  [guard/tombstone/session.rs:11-59](../../../cli/src/guard/tombstone/session.rs#L11),
   [feed.rs:38-54](../../../cli/src/hookio/feed.rs#L38),
-  [proto.rs:79-86](../../../cli/src/daemon/proto.rs#L79),
+  [proto.rs:83-93](../../../cli/src/daemon/proto.rs#L83),
   [Text/Guard.hs:21](../../../core/app/CE/Text/Guard.hs#L21)).
 - **Stop / precommit / commitmsg** measure the whole changeset with an empty session (the
   Stop sees the session's diff at once), judge over the audit's own core link, and block only
@@ -294,9 +294,9 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   any, the degradation when there is no verdict, nothing when the changeset is clean. Since
   v2.32 step 5 those sentences and the block bit are the core's `audit` family, asked over the
   audit's own link with the paths as references
-  ([audit/tombstone.rs:61-68](../../../cli/src/audit/tombstone.rs#L61),
-  [Audit/Document.hs:73-85](../../../core/app/CE/Audit/Document.hs#L73),
-  [Audit/Document.hs:106-122](../../../core/app/CE/Audit/Document.hs#L106),
+  ([audit/tombstone.rs:68-75](../../../cli/src/audit/tombstone.rs#L68),
+  [Audit/Document.hs:78-99](../../../core/app/CE/Audit/Document.hs#L78),
+  [Audit/Document.hs:120-143](../../../core/app/CE/Audit/Document.hs#L120),
   [precommit.rs:21-44](../../../cli/src/audit/precommit.rs#L21)). `ce commitmsg` exits 2
   when it cannot read the file it was handed — a gate that cannot see its input must say so —
   1 on a block, 0 otherwise ([commitmsg.rs:16-35](../../../cli/src/audit/commitmsg.rs#L16)).
@@ -311,9 +311,9 @@ size, `applied`, `tool_use_id` and, when any, `revived_hashes`; the audit lines 
 the git-hook faces write theirs with `session_id` null; the PostToolUse leg's `settled` line
 carries `file` and `tool_use_id` alone (0.11.0).
 No name text is ever written ([feed.rs:1-4](../../../cli/src/tombstone/feed.rs#L1),
-[feed.rs:8-59](../../../cli/src/tombstone/feed.rs#L8),
-[hookio.rs:93-112](../../../cli/src/hookio.rs#L93),
-[hookio.rs:142](../../../cli/src/hookio.rs#L142)). The feed is the FPR ledger's raw material
+[feed.rs:9-80](../../../cli/src/tombstone/feed.rs#L9),
+[hookio.rs:96-115](../../../cli/src/hookio.rs#L96),
+[hookio.rs:145](../../../cli/src/hookio.rs#L145)). The feed is the FPR ledger's raw material
 and the evaluation set's; its shape is pinned by the observe golden (§9).
 
 ### 8. Residual risks, stated
@@ -337,8 +337,8 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
   (`restored_on_disk`: one bounded read of each erasing file; a file that cannot be read
   restores nothing), so a still-later `(no X)` binds no name the tree carries; the Stop leg,
   which reads the whole session's diff at once with an empty union, sees the same survival
-  ([guard/tombstone.rs:143-201](../../../cli/src/guard/tombstone.rs#L143),
-  [audit/tombstone.rs:159-171](../../../cli/src/audit/tombstone.rs#L159)).
+  ([guard/tombstone/session.rs:11-112](../../../cli/src/guard/tombstone/session.rs#L11),
+  [audit/tombstone.rs:193-206](../../../cli/src/audit/tombstone.rs#L193)).
 - **A `///` doc comment is one paragraph to docdup since `DOCDUP_REV` 5.** Its tree-sitter
   node ends at column 0 of the next row, and until the v2.28 amendment (2026-09-04) the merge
   rule read that end row, so consecutive `///` lines never merged the way `//` runs do and a
@@ -420,7 +420,7 @@ rule; its command line is the ledger's last section.
 its sites, splitting them and judging the budget; no budget, no condition; the budget boundary
 strict; every refusal naming its offender (`row 0: kind outside 0..2`, `knob 0: unknown knob
 code`, …); an over-cap request degrading to an empty table with the condition unevaluated
-([TombstoneProps.hs:31-36](../../../core/test/TombstoneProps.hs#L31)).
+([TombstoneProps.hs:34-39](../../../core/test/TombstoneProps.hs#L34)).
 
 **The measurement's contract** is pinned per module in the tests submodule: the vocabulary
 (every table lower-cased, unique, disjoint from the reserved words, the floors nesting —

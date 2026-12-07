@@ -28,7 +28,10 @@ use std::path::Path;
 /// 0.15.0 (plan v2.36 step 2) adds the `instruct` event, the
 /// UserPromptSubmit leg (guard/prompt.rs): integers only — `names`
 /// `[[key,kind,shapes]]`, `wide` `[[key,chars,kind,shapes]]`, `revoked`
-/// keys, the counters and `index`; `clipped` only when true.
+/// keys, the counters and `index`; `clipped` only when true. v2.36 step 3
+/// (additive): a prompt while a key is live ticks (empty tables, zero
+/// counters); `tombstone` lines and objects add `instructed_live`, `erased_wide`
+/// `[[key,chars]]`, `judged.instructed` and `avoid_bare` when non-empty.
 ///
 /// 0.14.0 (v2.35 guard lane): the PreToolUse classes judge what a
 /// write ADDS. A `budget` line (written for every write past the

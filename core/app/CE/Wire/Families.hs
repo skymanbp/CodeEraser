@@ -38,7 +38,7 @@ module CE.Wire.Families
 -- | A family's word and its capability's version.
 data FamilyName = FamilyName {nameWord :: String, nameVersion :: Int}
 
--- | A family at version 1, where every family but two stands.
+-- | A family at version 1, where every family but three stands.
 first :: String -> FamilyName
 first w = FamilyName w 1
 
@@ -56,7 +56,7 @@ erase = first "erase"
 flow = first "flow"
 graph = first "graph"
 
-merge, moves, query, rank, relocate, resolve, scan, similar, structure, tables, tombstone, verdict :: FamilyName
+merge, moves, query, rank, relocate, resolve, scan, similar, structure, tables, verdict :: FamilyName
 merge = first "merge"
 moves = first "moves"
 query = first "query"
@@ -67,10 +67,11 @@ scan = first "scan"
 similar = first "similar"
 structure = first "structure"
 tables = first "tables"
-tombstone = first "tombstone"
 verdict = first "verdict"
 
--- | The two families whose capability moved to a second version.
-fourclass, trend :: FamilyName
+-- | The three families whose capability moved to a second version
+-- (tombstone/2: plan v2.36 step 3, the width-5 row).
+fourclass, tombstone, trend :: FamilyName
 fourclass = FamilyName "fourclass" 2
+tombstone = FamilyName "tombstone" 2
 trend = FamilyName "trend" 2
