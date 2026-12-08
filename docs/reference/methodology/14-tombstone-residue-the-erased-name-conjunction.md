@@ -63,11 +63,11 @@ existed is never re-judged. The diff's own `degraded` bit travels with the set: 
 diff's caps every trimmed line counts as added, so such a pair is measured, counted as
 degraded, and never enforced on (§7)
 ([surfaces.rs:1-7](../../../cli/src/tombstone/surfaces.rs#L1),
-[surfaces.rs:53-62](../../../cli/src/tombstone/surfaces.rs#L53)):
+[surfaces.rs:55-64](../../../cli/src/tombstone/surfaces.rs#L55)):
 
 - **S⁺, the naming surface** — headings this change added (Markdown), unit names the after
   side declares and the before side did not (code, and an HTML page's `id` elements, its units), the stem of a brand-new file
-  ([surfaces.rs:72-92](../../../cli/src/tombstone/surfaces.rs#L72)).
+  ([surfaces.rs:74-94](../../../cli/src/tombstone/surfaces.rs#L74)).
 - **P⁺, the prose surface** — the SENTENCES this change wrote into every comment, docstring
   and paragraph segment docdup extracts: the boundaries are cut in the whole segment's text
   and a sentence is kept when an added line is among its lines (so an unchanged line between
@@ -77,7 +77,7 @@ degraded, and never enforced on (§7)
   no longer needed` is a whole tombstone. Fenced and indented code never become segments, so
   an example's `(no X)` stays an example
   ([surfaces.rs:9-12](../../../cli/src/tombstone/surfaces.rs#L9),
-  [surfaces.rs:142-158](../../../cli/src/tombstone/surfaces.rs#L142)).
+  [surfaces.rs:144-160](../../../cli/src/tombstone/surfaces.rs#L144)).
 
 ### 2. R — the names a change erased
 
@@ -113,7 +113,7 @@ are every judged code language's, C / C++, Java, Lua and R included since `TOMBS
 (v2.35), so `final`, `local` or `typedef` alone is syntax
 ([names.rs:83-99](../../../cli/src/tombstone/names.rs#L83),
 [Prose.hs:88-93](../../../core/app/CE/Lang/Common/Prose.hs#L88),
-[vocab.rs:41-53](../../../cli/src/tombstone/vocab.rs#L41)). A text that is an absence word
+[vocab.rs:45-57](../../../cli/src/tombstone/vocab.rs#L45)). A text that is an absence word
 WHOLE (`NotFound`, `no_std`) spells no name at all: its `found` half must not enter R just
 because the word is compound ([names.rs:127-131](../../../cli/src/tombstone/names.rs#L127),
 [Prose.hs:9-16](../../../core/app/CE/Lang/Common/Prose.hs#L9)).
@@ -163,7 +163,13 @@ follows (so `ce.toml` and `a.rs` stay whole) and after any full-width `。！？
 WHOLE text, and the conjunction is read per sentence this change touched: the fourth
 self-replay round had bound a name mentioned 3,000 characters away from its mark on one
 5,000-character line ([frames.rs:243-267](../../../cli/src/tombstone/frames.rs#L243),
-[surfaces.rs:159-192](../../../cli/src/tombstone/surfaces.rs#L159)). Each sentence yields
+[surfaces.rs:163-196](../../../cli/src/tombstone/surfaces.rs#L163)). The segment's text is its
+lines joined, and since `TOMBSTONE_REV` 3 (plan v2.36 step 4 follow-up) a comment or docstring
+line enters it without its comment leader — the language's `[scan]` `comment_leaders` rows
+(line tokens, block openers and closers, an inner `*`), read by one function
+([leader.rs:35-56](../../../cli/src/scan/leader.rs#L35)) — so a sentence folded over comment
+lines reads as written; before it, `used /// to` carried no mark and the `!` of every `//!`
+leader ended a sentence at each line. Each sentence yields
 one row when it carries a retrospective mark or an erased name at all: `marks` counts every
 English phrase of the mark table at word boundaries (`previously` must not match inside
 `previously_seen`) and every Chinese one by substring, overlapping phrases both counting — the
@@ -322,7 +328,7 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
   three-character floor and in no table; four of the six true positives the replay found bound
   a single word. The 2026-09-04 ruling keeps them and keeps the floor — a false site on a
   common word is a `[tombstone] terms` entry away, by the repository's own word
-  ([FPR-TOMBSTONE.md:124-130](../../FPR-TOMBSTONE.md#L124)).
+  ([FPR-TOMBSTONE.md:128-134](../../FPR-TOMBSTONE.md#L128)).
 - **CJK is measured at word boundaries only.** A Chinese phrase is one token of the word cut —
   the segmentation limit the spec states rather than solves — so a wide name is spelled only
   where a run is a heading, a list lead or an identifier by itself, survives only as a whole
@@ -356,7 +362,7 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
   unread and not measured, so a name erased there cannot bind; a pair whose line diff was
   bounded is measured and counted as degraded; on either count the legs record and never
   enforce ([texts.rs:15-24](../../../cli/src/tombstone/texts.rs#L15),
-  [surfaces.rs:53-62](../../../cli/src/tombstone/surfaces.rs#L53)).
+  [surfaces.rs:55-64](../../../cli/src/tombstone/surfaces.rs#L55)).
 - **Intent is not read.** A frame is a frame: `no_std` is an absence word whole and spells
   nothing, but a genuinely new `(no cache)` heading written in the same change that removed a
   `cache` module is a site by construction, and the way out is the reason's — say what
@@ -380,7 +386,7 @@ changeset, parent blob before and child blob after, the same `measure` the hooks
 `tombstone/1` judgment over one core link — and prints every seated site with the name it bound
 and an excerpt, for arbitration
 ([tombstone_replay.rs:1-12](../../../cli/tests/it/tombstone_replay.rs#L1)). Two corpora: the
-last 400 commits of `requests` and this repository's whole history. Ten rounds, each fixing
+last 400 commits of `requests` and this repository's whole history. Eleven rounds, each fixing
 one class of DEFINITION defect and re-running in full — never a threshold: the prose surface
 read only added lines (round 1: 123 → 68 hit commits on self), the framed window admitted on
 neither side (round 2, which also emptied requests: 1 → 0 hit commits), inline code spans
@@ -399,20 +405,23 @@ variable `docs` that commit erased (the single-word-name cost the ruling accepte
 keyword table and strict ledger versions (`TOMBSTONE_REV` 2, v2.35) re-run as round 10 on a
 history grown to 852 events: 10 / 13: round 9's nine sites unchanged (eight true positives and
 one false positive), plus one true positive and three false positives in the newer history, each a common noun (`subject`,
-and two Chinese ones) that happened to spell an identifier the commit erased. The gate
+and two Chinese ones) that happened to spell an identifier the commit erased; and the comment
+leaders taken out of the sentence (`TOMBSTONE_REV` 3) re-run as round 11: 11 / 15, round 10's
+thirteen sites unchanged plus two true positives in one commit, doc comments whose name and
+`used to` the `//!` leader's `!` had cut into two sentences. The gate
 is ≤ 1 % of events: requests 0 / 400 from round 3 on; self 3 / 530 = 0.57 % at round 6 under
 the ruling's reading (provenance narrative counts as residue, the in-between sites are
 counted as false), 7 / 530 = 1.32 % if the true positives are counted against it too — stated
 in the ledger as such; rounds 7 and 8: 0 strict, 4 / 531 and 4 / 536 = 0.75 % conservative;
 round 9: 1 / 537 = 0.19 % strict, 6 / 537 = 1.12 % conservative — the conservative reading
 is over the line by one commit, and the ledger says so rather than moving the line; round 10:
-4 / 852 = 0.47 % strict, 10 / 852 = 1.17 % conservative, over the line again and stated so; the
-class stays at its tier. The
+4 / 852 = 0.47 % strict, 10 / 852 = 1.17 % conservative, over the line again and stated so;
+round 11: the same 4 / 852 strict, 11 / 852 = 1.29 % conservative; the class stays at its tier. The
 ledger carries the exact 95 % Clopper–Pearson interval of every row (0 / 400 → 0–0.918 %,
 1 / 537 → 0.005–1.033 %, 6 / 537 → 0.411–2.416 %) and calls itself what it is: calibration
 evidence on two corpora, not a bound on the field ([FPR-TOMBSTONE.md:24-34](../../FPR-TOMBSTONE.md#L24),
-[FPR-TOMBSTONE.md:48-58](../../FPR-TOMBSTONE.md#L48),
-[FPR-TOMBSTONE.md:105-115](../../FPR-TOMBSTONE.md#L105)). The K = 3 derivation is the ledger's
+[FPR-TOMBSTONE.md:49-59](../../FPR-TOMBSTONE.md#L49),
+[FPR-TOMBSTONE.md:106-116](../../FPR-TOMBSTONE.md#L106)). The K = 3 derivation is the ledger's
 own table (§5). The replay stays a standing `#[ignore]` leg under the EVAL-SET retirement
 rule; its command line is the ledger's last section.
 

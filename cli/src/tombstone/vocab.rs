@@ -16,11 +16,15 @@ use crate::tables::Tombstone;
 /// FPR ledger must know which tables produced a row. 2 (v2.35 V4): the
 /// reserved words of C / C++, Java, Lua and R joined the keyword table,
 /// and the changelog role's ledger witness reads a heading's version
-/// the way the segment witness does (role.rs `versioned`).
-pub const TOMBSTONE_REV: i64 = 2;
+/// the way the segment witness does (role.rs `versioned`). 3 (plan v2.36
+/// step 4 follow-up): comment leaders are no part of the sentence
+/// (scan/leader.rs), so a sentence folded over comment lines reads whole.
+pub const TOMBSTONE_REV: i64 = 3;
 
 /// The revision of the `instruct` feed line's reading (plan v2.36 step
 /// 2): bump when the instruction reading changes what a prompt yields.
+/// Still 1 after step 4: no released version has carried an `instruct`
+/// line yet, so 1 is the first released reading.
 pub const INSTRUCT_REV: i64 = 1;
 
 /// The vocabulary (`tombstone` in the package).

@@ -28,8 +28,10 @@
 //! be a name on its own (`min_generic_words` words, or one wide run of
 //! `min_generic_wide` chars).
 
+mod head;
 mod live;
 mod negs;
+mod place;
 mod revoke;
 pub mod slots;
 pub mod spans;
@@ -197,6 +199,9 @@ pub fn admit(c: &spans::Candidate, policy: &Policy, repo: &dyn Declared) -> Opti
         spans::Shape::Ident => Some(IDENT),
         spans::Shape::Plain if repo.any() => repo.declares(key(&c.text)).then_some(DECLARED),
         spans::Shape::Plain => generic(&c.text).then_some(GENERIC),
+        // an alternative reading exists to find a declared name under a
+        // trailing function word: never by the generic floors
+        spans::Shape::Shed => repo.declares(key(&c.text)).then_some(DECLARED),
     }
 }
 
@@ -223,7 +228,8 @@ fn note(
     refused: &mut usize,
 ) {
     let Some(shape) = shape else {
-        *refused += 1;
+        // an alternative reading not declared was never a would-be name
+        *refused += usize::from(c.shape != spans::Shape::Shed);
         return;
     };
     let k = key(&c.text);

@@ -89,6 +89,9 @@ scan2 =
   \coc_jump_kinds = []\n\
   \label_kinds = []\n\
   \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', \"#'\"], ['line', '#']]\n\
   \# base R, the tidyverse and Bioconductor each write their own\n\
   \# (register D22)\n\
   \name_style = 'any'\n\

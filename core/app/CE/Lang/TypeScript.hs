@@ -76,6 +76,9 @@ scan2 =
   \coc_jump_kinds = ['continue_statement', 'break_statement']\n\
   \label_kinds = ['statement_identifier']\n\
   \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '///'], ['line', '//'], ['open', '/**'], ['open', '/*!'], ['open', '/*'], ['close', '*/'], ['inner', '*']]\n\
   \name_style = 'mixed_caps'\n\
   \literal_delims = ['\"', \"'\", '`']\n\
   \call_kinds = ['call_expression']\n\

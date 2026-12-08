@@ -54,6 +54,9 @@ scan =
   \coc_jump_kinds = ['continue_expression', 'break_expression']\n\
   \label_kinds = ['label']\n\
   \comment_kinds = ['line_comment', 'block_comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '///'], ['line', '//!'], ['line', '//'], ['open', '/**'], ['open', '/*!'], ['open', '/*'], ['close', '*/'], ['inner', '*']]\n\
   \name_style = 'snake'\n\
   \# NOT `'`: that is the lifetime/label tick (char_literal is one\n\
   \# token and needs no delimiter piece).\n\

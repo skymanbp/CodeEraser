@@ -13,4 +13,7 @@ scan =
   \# functions, no metrics — whose one grammar fact a spec reader wants\n\
   \# is its comment node kind (booklet §4; the second-interpreter\n\
   \# reader's comment test). Everything else is Markdown's empty table.\n\
-  \comment_kinds = ['comment']\n"
+  \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['open', '<!--'], ['close', '-->']]\n"

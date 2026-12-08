@@ -19,9 +19,14 @@ pub enum Slot {
     After(usize),
     /// A walk backward from the word before this one.
     Before(usize),
-    /// A phrase of the frame's own wide run, bound whole; with `follow`,
-    /// then a listing walk forward from that word.
-    Wide { text: String, follow: Option<usize> },
+    /// A phrase of the frame's own wide run, bound whole, with its
+    /// alternative readings (place::what); with `follow`, then a listing
+    /// walk forward from that word.
+    Wide {
+        text: String,
+        alts: Vec<String>,
+        follow: Option<usize>,
+    },
 }
 
 /// One frame: its kind (REMOVE or AVOID), its words `start..end`, its
@@ -217,13 +222,16 @@ fn pairs(first: Table, second: &[Table]) -> impl Iterator<Item = (&'static str, 
 /// The Chinese frames of wide run `run` (word `i`). An avoid pair binds
 /// the rest of the run and then lists on, or — nothing left — walks the
 /// words after it. A remove form binds the rest of the run and lists
-/// on; at the run's end it binds the part before it (particles
-/// stripped); a form standing alone takes its object (stand_alone). A
-/// rest that is only particles (`删掉了`) counts as no rest.
+/// on; at the run's end it binds the part before it (particles and
+/// pre-verb words stripped) when that says what, not where
+/// (place::what); else the form stands alone and takes its object
+/// (stand_alone). A rest that is only particles (`删掉了`) counts as no
+/// rest.
 fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, Opened)> {
     let t = v();
     let follow = |rest: &str| Slot::Wide {
         text: rest.to_string(),
+        alts: Vec::new(),
         follow: Some(i + 1),
     };
     let mut out = Vec::new();
@@ -243,9 +251,10 @@ fn wide_frames(w: &Spanned, i: usize, run: &str) -> Vec<(u8, Slot, Opened)> {
         let (before, rest) = (&run[..p], &run[p + form.len()..]);
         let slot = if !stripped(rest).is_empty() {
             follow(rest)
-        } else if !stripped(before).is_empty() {
+        } else if let Some((text, alts)) = super::place::what(before) {
             Slot::Wide {
-                text: before.to_string(),
+                text,
+                alts,
                 follow: None,
             }
         } else {

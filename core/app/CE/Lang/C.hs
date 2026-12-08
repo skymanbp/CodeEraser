@@ -121,6 +121,9 @@ scan3 =
   \coc_jump_kinds = ['goto_statement']\n\
   \label_kinds = ['statement_identifier']\n\
   \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '///'], ['line', '//!'], ['line', '//'], ['open', '/**'], ['open', '/*!'], ['open', '/*'], ['close', '*/'], ['inner', '*']]\n\
   \# no single convention holds across C code bases (register D22)\n\
   \name_style = 'any'\n\
   \literal_delims = ['\"', \"'\", 'character', 'R\"']\n\

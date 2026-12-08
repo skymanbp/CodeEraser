@@ -663,24 +663,24 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/C.hs|55d5fc58a01a310f|0": {
     "target": "../../../core/app/CE/Lang/C.hs",
-    "line": 126,
+    "line": 129,
     "text": "\\literal_delims = ['\\\"', \\\"'\\\", 'character', 'R\\\"']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Go.hs|8d3bd939589ad9c9|0": {
     "target": "../../../core/app/CE/Lang/Go.hs",
-    "line": 72,
-    "end": 73,
+    "line": 75,
+    "end": 76,
     "text": "\"# `'` is Go's rune delimiter but rune_literal is a single token.\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Haskell.hs|b56dac16e6c77bdc|0": {
     "target": "../../../core/app/CE/Lang/Haskell.hs",
-    "line": 102,
-    "end": 104,
+    "line": 105,
+    "end": 107,
     "text": "\"# string literals lex as ONE `string` leaf (quotes inside the\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Haskell.hs|d6129cd1d2ab1181|0": {
     "target": "../../../core/app/CE/Lang/Haskell.hs",
-    "line": 129,
+    "line": 132,
     "text": "\\import_kinds = ['import', 'header']\\n\""
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Html.hs|c07cbff8ddf58880|0": {
@@ -691,17 +691,17 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Java.hs|80547b912593c621|0": {
     "target": "../../../core/app/CE/Lang/Java.hs",
-    "line": 111,
+    "line": 114,
     "text": "\\literal_delims = ['\\\"', '\\\"\\\"\\\"']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Lua.hs|c9ea44642547ec1a|0": {
     "target": "../../../core/app/CE/Lang/Lua.hs",
-    "line": 94,
+    "line": 97,
     "text": "\\literal_delims = ['\\\"', \\\"'\\\", '[[', ']]']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Lua.hs|dd99f3a349364b0f|0": {
     "target": "../../../core/app/CE/Lang/Lua.hs",
-    "line": 122,
+    "line": 125,
     "text": "\\loads = {statement_lists = ['chunk', 'block'], shapes = ['variable_declaration assignment_statement expression_list value', 'assignment_statement expression_list value', 'function_call']}\\n\""
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Markdown.hs|9fcb750b26121aaa|0": {
@@ -712,39 +712,39 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Python.hs|3e1ffbdac2000b13|0": {
     "target": "../../../core/app/CE/Lang/Python.hs",
-    "line": 79,
-    "end": 80,
+    "line": 82,
+    "end": 83,
     "text": "\"# Python quotes surface as named string_start/string_end kinds.\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/R.hs|79f05a6fc773e75f|0": {
     "target": "../../../core/app/CE/Lang/R.hs",
-    "line": 96,
+    "line": 99,
     "text": "\\literal_delims = ['string_open', 'string_close']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/R.hs|a693fd57c07d1eae|0": {
     "target": "../../../core/app/CE/Lang/R.hs",
-    "line": 113,
+    "line": 116,
     "text": "\\loads = {statement_lists = ['program', 'braced_expression'], shapes = ['call']}\\n\""
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Rust.hs|79d7d345e696e957|0": {
     "target": "../../../core/app/CE/Lang/Rust.hs",
-    "line": 79,
+    "line": 82,
     "text": "\\import_kinds = ['use_declaration', 'extern_crate_declaration', 'mod_item !body']\\n\""
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/Rust.hs|f0eca80123ed670f|0": {
     "target": "../../../core/app/CE/Lang/Rust.hs",
-    "line": 58,
-    "end": 60,
+    "line": 61,
+    "end": 63,
     "text": "\\# NOT `'`: that is the lifetime/label tick (char_literal is one\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/TypeScript.hs|835413f8bf678f86|0": {
     "target": "../../../core/app/CE/Lang/TypeScript.hs",
-    "line": 80,
+    "line": 83,
     "text": "\\literal_delims = ['\\\"', \\\"'\\\", '`']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../core/app/CE/Lang/TypeScript.hs|bcf542bdf1ce4b6b|0": {
     "target": "../../../core/app/CE/Lang/TypeScript.hs",
-    "line": 98,
+    "line": 101,
     "text": "\\import_kinds = ['import_statement', 'export_statement source']\\n\\"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../DEVELOPMENT_PLAN.md|48459eec53d72c4f|0": {
@@ -2480,20 +2480,20 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|29b54ac156107d11|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 177,
-    "end": 191,
+    "line": 220,
+    "end": 234,
     "text": "\\# Structured-docstring skeleton line prefixes (plan\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|58b50a2cf06c5b02|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 192,
-    "end": 194,
+    "line": 235,
+    "end": 237,
     "text": "\\# The inline exemption marker (plan :79-80). Without a ` -- <why>`\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common/Prose.hs|ebc155351a85d80c|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
-    "line": 173,
-    "end": 176,
+    "line": 216,
+    "end": 219,
     "text": "\\license_markers = [\\n\\"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Wire.hs|6c6e6a1e762976b9|0": {
@@ -9661,6 +9661,12 @@
     "end": 54,
     "text": "/// This session's lines in the feed window, parsed — the accumulator"
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/scan/leader.rs|2ab298161ab968f8|0": {
+    "target": "../../../cli/src/scan/leader.rs",
+    "line": 35,
+    "end": 56,
+    "text": "/// The body of one line of a comment (`comment`) or docstring: leading"
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/scan/opaque.rs|e7ce4e4e02d6c391|0": {
     "target": "../../../cli/src/scan/opaque.rs",
     "line": 1,
@@ -9927,8 +9933,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|2b006cd2f8ae1074|0": {
     "target": "../../../cli/src/tombstone/surfaces.rs",
-    "line": 72,
-    "end": 92,
+    "line": 74,
+    "end": 94,
     "text": "/// S⁺: Markdown reads its added headings (a section IS its heading,"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|61e388b4df37dabb|0": {
@@ -9939,20 +9945,20 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|ce17ddf914bdc253|0": {
     "target": "../../../cli/src/tombstone/surfaces.rs",
-    "line": 142,
-    "end": 158,
+    "line": 144,
+    "end": 160,
     "text": "/// P⁺: the SENTENCES this change wrote into every docdup segment of"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|edc90b0007955ca7|0": {
     "target": "../../../cli/src/tombstone/surfaces.rs",
-    "line": 53,
-    "end": 62,
+    "line": 55,
+    "end": 64,
     "text": "/// The after-side lines this change added or rewrote (1-based), off"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|edc90b0007955ca7|1": {
     "target": "../../../cli/src/tombstone/surfaces.rs",
-    "line": 53,
-    "end": 62,
+    "line": 55,
+    "end": 64,
     "text": "/// The after-side lines this change added or rewrote (1-based), off"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|f2bf6b3873c4f111|0": {
@@ -9963,8 +9969,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/surfaces.rs|f96d44e2b69c375a|0": {
     "target": "../../../cli/src/tombstone/surfaces.rs",
-    "line": 159,
-    "end": 192,
+    "line": 163,
+    "end": 196,
     "text": "/// One segment's touched sentences: its lines joined by a space, each"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/texts.rs|048b13f996806aa1|0": {
@@ -9993,8 +9999,8 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/vocab.rs|b8bd1d1f0bc539d7|0": {
     "target": "../../../cli/src/tombstone/vocab.rs",
-    "line": 41,
-    "end": 53,
+    "line": 45,
+    "end": 57,
     "text": "/// Whether `w` is a word of the instrument's own vocabulary — a frame,"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/wire.rs|01b8bc1def5bce96|0": {
@@ -10155,20 +10161,20 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|699a5a6150e43137|0": {
     "target": "../../FPR-TOMBSTONE.md",
-    "line": 105,
-    "end": 115,
+    "line": 106,
+    "end": 116,
     "text": "| CodeEraser 自仓全史（第六轮） | 530 | 7 | 3 / 530 = **0.57 %**（折 /500 = 2.8） | 7 / 530 = 1.32 % | 0.117 – 1.645 % / 0.533 – 2.702 % |"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|72c4b93385abcd8d|0": {
     "target": "../../FPR-TOMBSTONE.md",
-    "line": 124,
-    "end": 130,
+    "line": 128,
+    "end": 134,
     "text": "## 第二段的两条口径（2026-09-04 用户裁定）"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|dde372e2459f573f|0": {
     "target": "../../FPR-TOMBSTONE.md",
-    "line": 48,
-    "end": 58,
+    "line": 49,
+    "end": 59,
     "text": "| # | 提交 | 站点 | 绑定的名字 | 判 | 理由 |\n|---|---|---|---|---|---|\n| 1 | b883b5a1 | `cli/src/health.rs:48` | `doctor_line` | 真阳 | 头注追述被删的孪生函数「used to sit beside this one」 |"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../ce-toml.md|ac90a37ea26067cc|0": {
@@ -12128,14 +12134,14 @@
   },
   "docs/reference/methodology/18-clone-merge-suggestions-anti-unification.md|../../../core/app/CE/Lang/C.hs|4e74fa873bd94024|0": {
     "target": "../../../core/app/CE/Lang/C.hs",
-    "line": 158,
-    "end": 164,
+    "line": 161,
+    "end": 167,
     "text": "\\expr_kinds = [\\n\\"
   },
   "docs/reference/methodology/18-clone-merge-suggestions-anti-unification.md|../../../core/app/CE/Lang/Haskell.hs|ce773f8bdfa6e731|0": {
     "target": "../../../core/app/CE/Lang/Haskell.hs",
-    "line": 132,
-    "end": 147,
+    "line": 135,
+    "end": 150,
     "text": "slot =\n\"[[slot]]\\n\\"
   },
   "docs/reference/methodology/18-clone-merge-suggestions-anti-unification.md|../../../core/app/CE/Merge.hs|0877807d6c20944d|0": {

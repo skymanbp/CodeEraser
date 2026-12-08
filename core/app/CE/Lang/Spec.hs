@@ -67,14 +67,16 @@ data Loads = Loads {ldStatementLists, ldShapes :: Kinds}
   deriving (Blank, FromJSON, ToJSON) via Row 2 Loads
 
 -- | A language's scan table: units, both complexity metrics, the
--- literal delimiters, the call arcs, the import family.
+-- comment kinds and their leaders (`[role, token]`: `line`, `open`,
+-- `close`, `inner`), the literal delimiters, the call arcs, the import
+-- family.
 data ScanSpec = ScanSpec
   { scFnKinds, scParamListKinds, scCcKinds, scCcOperators, scChainKinds :: Kinds
   , scCocNestingKinds, scIfKinds, scCocFlatKinds, scCocNestOnlyKinds :: Kinds
   , scCocOperators, scCocJumpKinds, scLabelKinds, scCommentKinds, scLiteralDelims :: Kinds
   , scCallKinds, scCallNameKinds, scCallMemberKinds, scCallSelfWords :: Kinds
   , scCallMemberScopes, scOwnerKinds, scCallImportKinds, scImportKinds, scTestPrefixes :: Kinds
-  , scFnRequiredFields, scOpaqueFields :: Pairs
+  , scFnRequiredFields, scOpaqueFields, scCommentLeaders :: Pairs
   , scNameStyle :: NameStyle
   , scCallFields :: (String, Maybe String)
   , scOverloads :: Maybe Overloads

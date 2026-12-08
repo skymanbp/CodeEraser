@@ -57,6 +57,9 @@ scan =
   \coc_jump_kinds = ['continue_statement', 'break_statement', 'goto_statement']\n\
   \label_kinds = ['label_name']\n\
   \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '//'], ['open', '/*'], ['close', '*/'], ['inner', '*']]\n\
   \name_style = 'mixed_caps'\n\
   \# The four function families `go test` runs, each `func <Family>Xxx`\n\
   \# \"where Xxx does not start with a lowercase letter\" (the Go testing\n\

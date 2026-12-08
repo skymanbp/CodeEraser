@@ -72,6 +72,9 @@ scan =
   \coc_jump_kinds = []\n\
   \label_kinds = []\n\
   \comment_kinds = ['comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '#'], ['open', 'r\"\"\"'], ['open', \"r'''\"], ['open', '\"\"\"'], ['open', \"'''\"], ['close', '\"\"\"'], ['close', \"'''\"]]\n\
   \name_style = 'snake'\n"
 
 scan2 :: String

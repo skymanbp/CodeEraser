@@ -121,6 +121,11 @@ pub struct LangSpec {
     /// `statement_identifier`).
     pub label_kinds: Kinds,
     pub comment_kinds: Kinds,
+    /// A comment line's leaders (scan/leader.rs, plan v2.36 step 4
+    /// follow-up), `(role, token)`: `line` a line-comment token, `open` /
+    /// `close` a block comment's opener / closer, `inner` its inner line
+    /// decoration (`*`).
+    pub comment_leaders: &'static [(&'static str, &'static str)],
     /// Readability: function-name convention (plan §4.1 naming item).
     pub name_style: NameStyle,
     /// The function families a language's test runner calls by a name

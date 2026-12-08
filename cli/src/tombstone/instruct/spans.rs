@@ -11,12 +11,15 @@ use std::ops::Range;
 /// A sentence's words with their byte ranges (frames::spanned).
 pub type Spanned = Vec<(Word, Range<usize>)>;
 
-/// A candidate's shape.
+/// A candidate's shape. `Shed`: an alternative reading of a remove
+/// form's own wide phrase with a trailing function word shed
+/// (place::what), admitted only as a declared name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Shape {
     Quoted,
     Ident,
     Plain,
+    Shed,
 }
 
 /// One candidate: its canonical spelling, shape and frame kind.

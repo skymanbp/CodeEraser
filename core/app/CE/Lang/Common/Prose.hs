@@ -146,9 +146,9 @@ tombstone3 =
   \# cross one once it has bound or skipped a plain word.\n\
   \clause = [',', ';', ':', '，', '；', '：']\n"
 
--- | The [tombstone] table's last part (plan v2.36 steps 3 and 4): the
+-- | The [tombstone] table's fourth part (plan v2.36 steps 3 and 4): the
 -- instruction's lifetime and binding shapes, the negation reach of an
--- instructed prose row, and the prompt's sentence cap.
+-- instructed prose row and the prompt's sentence cap.
 tombstone4 :: String
 tombstone4 =
   "# An instruction binds the prompt that gave it and this many prompts\n\
@@ -164,6 +164,49 @@ tombstone4 =
   \# A prompt of more sentences than this is no instruction: it yields\n\
   \# no frame, no keep sentence and no revocation.\n\
   \instruct_prompt_sentences = 12\n"
+
+-- | The [tombstone] table's last part (the plan v2.36 step-4 follow-up):
+-- the place words, the list joiners after a clause break, the pre-verb
+-- words and the head nouns of an item phrase.
+tombstone5 :: String
+tombstone5 =
+  "# A place is no name (plan v2.36 step 4 follow-up): an English word of\n\
+  \# `place_en` ends a listing walk and, before any item, marks the next\n\
+  \# item as a place; a wide run ending with a `zh_place` entry is a place\n\
+  \# word, and an item it precedes, or one a `zh_locative` entry follows\n\
+  \# (then nothing, `的`, pre-verb words or a remove form), is a place.\n\
+  \place_en = ['from', 'in', 'inside', 'within', 'at', 'on', 'under', 'out']\n\
+  \zh_place = ['从']\n\
+  \zh_locative = ['里面', '当中', '里', '中', '内', '上']\n\
+  \# After a clause break an item continues a list only when its next\n\
+  \# word is one of these (or an item, a joiner, a place, the end).\n\
+  \list_join_en = ['and', 'or', 'plus', 'too']\n\
+  \# Words between a remove form's object and the form (`把 X 给删掉`):\n\
+  \# shed from the tail of the text before the form as alternative\n\
+  \# readings, admitted only when declared; a form whose text sheds to\n\
+  \# nothing (or to a locative) stands alone.\n\
+  \zh_pre_verb = [\n\
+  \  '全都', '全部', '统统', '直接', '一并', '给', '都', '全', '先', '就', '也', '再',\n\
+  \]\n\
+  \# An item's head noun is part of the item phrase (`the foo helper`):\n\
+  \# right after an item it passes and never ends a list. English matches\n\
+  \# an entry or the entry plus `s`; Chinese a run that is an entry, or an\n\
+  \# entry and one `zh_join` entry (`函数和`).\n\
+  \head_noun_en = [\n\
+  \  'helper', 'function', 'method', 'flag', 'option', 'field', 'parameter', 'param',\n\
+  \  'argument', 'arg', 'variable', 'constant', 'class', 'struct', 'type', 'module', 'file',\n\
+  \  'test', 'check', 'key', 'setting', 'config', 'hook', 'command', 'column', 'table', 'rule',\n\
+  \  'branch', 'import', 'macro', 'trait', 'enum', 'property', 'attribute', 'endpoint',\n\
+  \  'handler', 'wrapper', 'script', 'step', 'entry', 'comment', 'call', 'switch', 'toggle',\n\
+  \  'knob', 'label', 'alias', 'shim', 'stub', 'feature', 'dependency', 'package', 'crate',\n\
+  \  'plugin', 'component', 'button', 'page', 'code', 'logic',\n\
+  \]\n\
+  \zh_head_noun = [\n\
+  \  '函数', '方法', '开关', '选项', '字段', '参数', '变量', '常量', '结构体', '类型', '模块',\n\
+  \  '文件', '测试', '检查', '配置', '钩子', '命令', '规则', '分支', '导入', '属性', '接口',\n\
+  \  '脚本', '步骤', '条目', '注释', '调用', '逻辑', '代码', '按钮', '页面', '标签', '别名',\n\
+  \  '功能', '依赖', '插件', '组件',\n\
+  \]\n"
 
 docdup :: String
 docdup =

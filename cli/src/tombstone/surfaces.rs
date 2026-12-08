@@ -14,11 +14,13 @@
 use super::PairText;
 use super::frames::sentences;
 use crate::docdup::segments::{self, RawSeg};
+use crate::docdup::spec::{KIND_COMMENT, KIND_DOCSTRING};
 use crate::fourclass::{changed, units};
 use crate::graph::ladder::md_head::atx_heading;
 use crate::graph::ladder::md_slug::render_text;
 use crate::graph::md::content_lines;
 use crate::scan::lang::Lang;
+use crate::scan::leader;
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -153,13 +155,18 @@ fn new_units(pair: &PairText, out: &mut Vec<Label>) {
 /// reader should look.
 pub fn prose(pair: &PairText, added: &BTreeSet<usize>) -> Vec<Prose> {
     let (segs, _) = segments::extract(pair.after, pair.lang);
-    segs.iter().flat_map(|s| mine(s, added)).collect()
+    segs.iter()
+        .flat_map(|s| mine(s, pair.lang, added))
+        .collect()
 }
 
 /// One segment's touched sentences: its lines joined by a space, each
 /// line's byte span remembered, the sentences cut in that text and
-/// attributed back to the lines they overlap.
-fn mine(seg: &RawSeg, added: &BTreeSet<usize>) -> Vec<Prose> {
+/// attributed back to the lines they overlap. A comment or docstring
+/// line contributes its body without its leader (scan::leader; plan
+/// v2.36 step 4 follow-up), so a sentence folded over several comment
+/// lines reads as written; a paragraph's lines are taken whole.
+fn mine(seg: &RawSeg, lang: Lang, added: &BTreeSet<usize>) -> Vec<Prose> {
     let Ok(first) = usize::try_from(seg.start_line) else {
         return Vec::new();
     };
@@ -169,7 +176,10 @@ fn mine(seg: &RawSeg, added: &BTreeSet<usize>) -> Vec<Prose> {
             text.push(' ');
         }
         let at = text.len();
-        text.push_str(&l.text);
+        text.push_str(match seg.kind {
+            KIND_COMMENT | KIND_DOCSTRING => leader::body(lang, &l.text, seg.kind == KIND_COMMENT),
+            _ => &l.text,
+        });
         spans.push((first + i, at, text.len()));
     }
     sentences(&text)

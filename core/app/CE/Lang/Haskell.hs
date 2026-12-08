@@ -95,6 +95,9 @@ scan2 =
   \label_kinds = []\n\
   \# haddock (`-- |`, `{-| -}`) is a distinct kind beside comment.\n\
   \comment_kinds = ['comment', 'haddock']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '-- |'], ['line', '-- ^'], ['line', '--'], ['open', '{-|'], ['open', '{-'], ['close', '-}']]\n\
   \name_style = 'mixed_caps'\n"
 
 scan3 :: String

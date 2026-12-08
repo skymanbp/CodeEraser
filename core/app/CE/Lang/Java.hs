@@ -102,7 +102,10 @@ scan2 =
   \coc_operators = ['&&', '||']\n\
   \coc_jump_kinds = ['break_statement', 'continue_statement']\n\
   \label_kinds = ['identifier']\n\
-  \comment_kinds = ['line_comment', 'block_comment']\n"
+  \comment_kinds = ['line_comment', 'block_comment']\n\
+  \# A comment line's leaders (plan v2.36 step 4 follow-up): a\n\
+  \# sentence over several comment lines is read without them.\n\
+  \comment_leaders = [['line', '///'], ['line', '//'], ['open', '/**'], ['open', '/*!'], ['open', '/*'], ['close', '*/'], ['inner', '*']]\n"
 
 scan3 :: String
 scan3 =
