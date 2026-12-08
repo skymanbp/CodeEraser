@@ -4,7 +4,9 @@
 -- they slice from fixed pools — and two hundred audit requests over
 -- the three faces, every leg present or absent, judged or degraded,
 -- whole or partial, with or without instructed sites (plan v2.36
--- step 3: guard rule 6, the audit's `instructed` row); drawn by the
+-- step 3: guard rule 6, the audit's `instructed` row), and the cancel
+-- class's fixed requests (plan v2.36 step 5: guard rule 7 per kind, the
+-- audit's `cancel` row blocking, observed and degraded); drawn by the
 -- flow reference's generator, as
 -- DocumentGen and DocumentGen4 draw the document families'.
 module DocumentGen5 (requests5) where
@@ -16,8 +18,31 @@ import ReferenceFlowGen (G, rand)
 
 requests5 :: String -> [Value]
 requests5 fam
-  | fam == "guard" = seededBy 6151 29 guard
-  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1]
+  | fam == "guard" = seededBy 6151 29 guard <> [cancelSaid k | k <- [0, 4]]
+  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2]
+
+-- | A guard request whose cancel rule speaks for kind `k`, two sites
+-- shown, its places in the optional `cancel_places` table.
+cancelSaid :: Integer -> Value
+cancelSaid k =
+  docRequest
+    "guard"
+    [("files", 0), ("matches", 0), ("places", 2), ("units", 0), ("errors", 0)]
+    [("say", []), ("matches", []), ("places", []), ("cancel_say", [[k, 2, 0, 1, 0, 2]]), ("cancel_places", [[0, 3], [1, 7]])]
+    []
+    Nothing
+
+-- | A precommit request whose cancel leg is judged and blocks under
+-- deny (`v` 0, both kinds' reasons), is judged under observe and
+-- partial (1), or degraded (2).
+cancelled :: Integer -> Value
+cancelled v =
+  staged 1 2 [("tomb", []), ("places", []), ("cancel", [row]), ("cancel_places", [[0, 2, 0], [1, 5, 4]])]
+ where
+  row = case v of
+    0 -> [1, 2, 1, 1, 0, 3, 1, 0, 0]
+    1 -> [1, 2, 1, 1, 0, 0, 1, 1, 0]
+    _ -> [2, 0, 0, 0, 0, 3, 0, 0, 0]
 
 -- | A commitmsg request whose instructed sites warn, one per kind (1
 -- remove, 2 avoid, 3 both): a judged leg under the deny tier, whole,
@@ -25,17 +50,17 @@ requests5 fam
 -- `over` 1 the commit is refused too, and both lines print.
 warned :: Integer -> Integer -> Value
 warned over k =
+  staged 2 1 [("tomb", [[1, 1, 0, 1, 0, 0, 3, over, 0, 0]]), ("places", [[0, 3, 2]]), ("instructed", [[1, k, 1]])]
+
+-- | A git-hook face's request (`face` 1 precommit, 2 commitmsg) over one
+-- staged file, no duplicate, `places` place files, and its leg tables.
+staged :: Integer -> Integer -> [(String, [[Integer]])] -> Value
+staged face places legs =
   docRequest
     "audit"
-    [("blocks", 0), ("places", 1), ("errors", 0)]
-    [ ("net", [[1]])
-    , ("dups", [[0, 0]])
-    , ("blocks", [])
-    , ("tomb", [[1, 1, 0, 1, 0, 0, 3, over, 0, 0]])
-    , ("places", [[0, 3, 2]])
-    , ("instructed", [[1, k, 1]])
-    ]
-    (zip (words "face git unreadable mounted mode changed") [2, 1, 0, 0, 0, 1])
+    [("blocks", 0), ("places", places), ("errors", 0)]
+    ([("net", [[1]]), ("dups", [[0, 0]]), ("blocks", [])] <> legs)
+    (zip (words "face git unreadable mounted mode changed") [face, 1, 0, 0, 0, 1])
     Nothing
 
 guard :: G Value

@@ -12,6 +12,7 @@
 //! English fallback, which names the rules and why the core did not
 //! phrase them.
 
+use super::cancel::Leg as CancelLeg;
 use super::tombstone::Leg;
 use super::verdict::Verdict;
 use crate::corelink::Link;
@@ -62,6 +63,8 @@ pub(super) struct Said<'a> {
     pub dups: Option<&'a Verdict>,
     /// The tombstone leg (None = no leg).
     pub tomb: Option<&'a Leg>,
+    /// The cancel leg (None = the class is off, or no leg).
+    pub cancel: Option<&'a CancelLeg>,
 }
 
 impl Said<'_> {
@@ -77,6 +80,7 @@ impl Said<'_> {
             net: 0,
             dups: None,
             tomb: None,
+            cancel: None,
         }
     }
 
@@ -88,10 +92,16 @@ impl Said<'_> {
         self.tomb.is_some_and(Leg::blocks)
     }
 
+    fn cancel_blocks(&self) -> bool {
+        self.cancel.is_some_and(CancelLeg::blocks)
+    }
+
     /// The local rule, the core's `blocked` read the same way: a whole
     /// gathered change, and a deny-tier verdict that holds.
     pub(super) fn blocked(&self) -> bool {
-        self.git && self.unreadable.is_none() && (self.dup_blocks() || self.tomb_blocks())
+        self.git
+            && self.unreadable.is_none()
+            && (self.dup_blocks() || self.tomb_blocks() || self.cancel_blocks())
     }
 }
 
@@ -108,6 +118,7 @@ impl super::Gathered {
             net: self.net_loc,
             dups: self.dups.as_ref(),
             tomb: self.tomb.as_ref(),
+            cancel: self.cancel.as_ref(),
         }
     }
 }
@@ -133,6 +144,7 @@ pub(super) fn fallback(said: &Said, why: &str) -> Line {
     let codes: Vec<&str> = [
         ("duplicate", said.dup_blocks()),
         ("tombstone", said.tomb_blocks()),
+        ("cancel", said.cancel_blocks()),
     ]
     .into_iter()
     .filter(|(_, held)| *held)
@@ -162,11 +174,7 @@ pub(super) fn fallback(said: &Said, why: &str) -> Line {
 fn request(said: &Said) -> document::Request {
     let tier = |t: &str| crate::config::TIERS.iter().position(|x| *x == t);
     let shown = said.dups.map_or(&[][..], |v| v.shown.as_slice());
-    let blocks: Vec<[usize; 6]> = shown
-        .iter()
-        .enumerate()
-        .map(|(k, b)| [k, b.a_start, b.a_end, b.b_start, b.b_end, b.tokens])
-        .collect();
+    let blocks = blocks_of(shown);
     let sites = said.tomb.map_or(&[][..], |t| t.shown.as_slice());
     let places: Vec<[usize; 3]> = (sites.iter().enumerate())
         .map(|(i, p)| [i, p.line, p.kind as usize])
@@ -186,9 +194,10 @@ fn request(said: &Said) -> document::Request {
         .and_then(|t| t.judged.as_ref().err())
         .into_iter()
         .collect();
+    let cancel_sites = said.cancel.map_or(&[][..], |c| c.shown.as_slice());
     let req = document::Request::new("audit")
         .range("blocks", blocks.len())
-        .range("places", places.len())
+        .range("places", sites.len() + cancel_sites.len())
         .range("errors", error.len())
         .rows("net", [[said.net]])
         .rows("dups", dups)
@@ -205,9 +214,40 @@ fn request(said: &Said) -> document::Request {
             ("block_a", "block_b"),
             shown.iter().map(|b| (&b.a_file, &b.b_file)),
         )
-        .texts("place_file", sites.iter().map(|p| &p.file))
+        .texts(
+            "place_file",
+            (sites.iter().map(|p| &p.file)).chain(cancel_sites.iter().map(|p| &p.file)),
+        )
         .text("error", error);
-    optional(req, said)
+    cancel_parts(optional(req, said), said, sites.len())
+}
+
+/// The shown duplicate blocks as rows [k, a start, a end, b start, b
+/// end, tokens].
+fn blocks_of(shown: &[crate::dedup::pairs::Block]) -> Vec<[usize; 6]> {
+    (shown.iter().enumerate())
+        .map(|(k, b)| [k, b.a_start, b.a_end, b.b_start, b.b_end, b.tokens])
+        .collect()
+}
+
+/// The cancel leg's parts, when the class runs (plan v2.36 step 5): its
+/// row, its shown sites (their files after the tombstone sites', from
+/// `first`), and its error when it degraded.
+fn cancel_parts(mut req: document::Request, said: &Said, first: usize) -> document::Request {
+    let Some(c) = said.cancel else {
+        return req;
+    };
+    let places: Vec<[usize; 3]> = (c.shown.iter().enumerate())
+        .map(|(i, p)| [first + i, p.line, usize::from(p.kind)])
+        .collect();
+    req = req.rows("cancel", [c.row()]);
+    if !places.is_empty() {
+        req = req.rows("cancel_places", places);
+    }
+    if let Err(why) = &c.judged {
+        req = req.text("cancel_error", why);
+    }
+    req
 }
 
 /// The request's parts a face carries only sometimes: the instructed

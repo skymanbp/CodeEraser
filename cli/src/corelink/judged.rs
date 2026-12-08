@@ -251,3 +251,33 @@ pub fn count(reply: &Value, key: &str) -> Result<usize, Unread> {
         .map(|n| n as usize)
         .ok_or_else(|| Unread(format!("counts.{key} missing")))
 }
+
+/// A reply's boolean, by key; absent or of another type is skew (an
+/// absent `over` once read as "not over" — a malformed reply is never a
+/// healthy one).
+pub fn flag(reply: &Value, key: &str) -> Result<bool, Unread> {
+    reply[key]
+        .as_bool()
+        .ok_or_else(|| Unread(format!("{key} missing or not a boolean")))
+}
+
+/// The request body of a budgeted family (tombstone/2, cancel/1; the
+/// core's CE.Wire.Budget): the rows, and the budget as knob 0 when
+/// declared — absent, the core evaluates no condition.
+pub fn budget_body<R: serde::Serialize>(rows: &[R], budget: Option<u32>) -> Value {
+    let knobs: Vec<[u64; 2]> = budget.map(|b| [0, u64::from(b)]).into_iter().collect();
+    serde_json::json!({ "rows": rows, "knobs": knobs })
+}
+
+/// A budgeted reply's site table: row indices strictly ascending within
+/// the rows sent, anything else wire skew.
+pub fn sites(reply: &Value, sent: usize) -> Result<Vec<usize>, Unread> {
+    let sites: Vec<usize> = table(reply, "sites")?;
+    let ascending = sites.windows(2).all(|w| w[0] < w[1]);
+    if !ascending || sites.iter().any(|&i| i >= sent) {
+        return Err(Unread(
+            "wire skew: sites must ascend within the rows sent".into(),
+        ));
+    }
+    Ok(sites)
+}

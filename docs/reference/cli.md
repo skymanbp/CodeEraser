@@ -38,12 +38,12 @@ Commands:
   dedup      Detect T1/T2 clones via the winnowing fingerprint index
   daemon     Run the per-project daemon in the foreground; normally lazy-started by `ce ping` / hook probes
   ping       Round-trip a ping through the project daemon (lazy-starts it)
-  probe      PreToolUse cheap gate: read the hook envelope on stdin, probe the daemon, emit a permission decision per ce.toml [guard] — and record the tombstone and flow classes at their own [tombstone] and [flow] tiers
+  probe      PreToolUse cheap gate: read the hook envelope on stdin, probe the daemon, emit a permission decision per ce.toml [guard] — and record the tombstone and flow classes at their own [tombstone] and [flow] tiers, and the cancel class at [cancel] tier once declared
   settle     PostToolUse leg: read the hook envelope on stdin; ask a daemon already running to re-measure the written file in the shared index (never starts one), and when this session's PreToolUse answered `ask` for the same tool call, record that the tool ran. Never speaks
   prompt     UserPromptSubmit leg: read the hook envelope on stdin; record the names the prompt asks to remove or avoid as fingerprints only (keys and counts, never text). Never speaks
-  audit      Stop audit: net LOC + duplicate blocks touching changed files + tombstone tier/budget + same-role advisory (blocks the stop only in deny mode)
+  audit      Stop audit: net LOC + duplicate blocks touching changed files + tombstone tier/budget + cancel tier/budget once declared + same-role advisory (blocks the stop only in deny mode)
   health     SessionStart health line + daemon warm-up
-  precommit  pre-commit gate: staged net LOC, touched duplicates and the tombstone class over the staged set (exit 1 in deny mode when duplicates are touched, or at `[tombstone] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it cannot read, it reports the skip and exits 0 — a CI-facing gate that passes on a missing core
+  precommit  pre-commit gate: staged net LOC, touched duplicates and the tombstone class over the staged set, and the cancel class once declared (exit 1 in deny mode when duplicates are touched, or at `[tombstone] tier` or `[cancel] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it cannot read, it reports the skip and exits 0 — a CI-facing gate that passes on a missing core
   commitmsg  commit-msg gate: `ce precommit` re-run with the message file git hands the hook as one more surface — a removed name argued away in the message is a tombstone site like one in a README (feed and reason name it COMMIT_EDITMSG:line). Wire it as .git/hooks/commit-msg running `ce commitmsg "$1"`; a PR body saved to a file is the same surface (a CI recipe, not a hook)
   mcp        MCP server over stdio: the read-only report face of every judgment family, plus this machine's and this build's own diagnostics — none of the tools can write
   eject      Uninstall project state: .ce/, baseline, pins (dry-run default)
@@ -486,7 +486,7 @@ Options:
 ## ce probe
 
 ```text
-PreToolUse cheap gate: read the hook envelope on stdin, probe the daemon, emit a permission decision per ce.toml [guard] — and record the tombstone and flow classes at their own [tombstone] and [flow] tiers
+PreToolUse cheap gate: read the hook envelope on stdin, probe the daemon, emit a permission decision per ce.toml [guard] — and record the tombstone and flow classes at their own [tombstone] and [flow] tiers, and the cancel class at [cancel] tier once declared
 
 Usage: ce probe [OPTIONS]
 
@@ -528,7 +528,7 @@ Options:
 ## ce audit
 
 ```text
-Stop audit: net LOC + duplicate blocks touching changed files + tombstone tier/budget + same-role advisory (blocks the stop only in deny mode)
+Stop audit: net LOC + duplicate blocks touching changed files + tombstone tier/budget + cancel tier/budget once declared + same-role advisory (blocks the stop only in deny mode)
 
 Usage: ce audit [OPTIONS]
 
@@ -556,7 +556,7 @@ Options:
 ## ce precommit
 
 ```text
-pre-commit gate: staged net LOC, touched duplicates and the tombstone class over the staged set (exit 1 in deny mode when duplicates are touched, or at `[tombstone] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it cannot read, it reports the skip and exits 0 — a CI-facing gate that passes on a missing core
+pre-commit gate: staged net LOC, touched duplicates and the tombstone class over the staged set, and the cancel class once declared (exit 1 in deny mode when duplicates are touched, or at `[tombstone] tier` or `[cancel] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it cannot read, it reports the skip and exits 0 — a CI-facing gate that passes on a missing core
 
 Usage: ce precommit [OPTIONS] [ROOT]
 

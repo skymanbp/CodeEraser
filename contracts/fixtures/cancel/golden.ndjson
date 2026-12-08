@@ -1,0 +1,12 @@
+{"id":1,"proto":"10.0.0","rows":[[0,9,2,0,4],[4,3,2,1,0],[4,2,1,1,2],[0,2,1,0,2],[4,12,3,1,4],[4,2,1,1,3]],"knobs":[[0,1]],"type":"cancel.request"}
+{"counts":{"commented":1,"rows":6,"shell":2},"degraded":false,"id":1,"knobs":[[0,1]],"over":true,"proto":"10.2.0","sites":[0,2,4],"type":"cancel.result"}
+{"id":2,"proto":"10.0.0","rows":[[0,4,0,1,4]],"type":"cancel.request"}
+{"counts":{"commented":1,"rows":1,"shell":0},"degraded":false,"id":2,"knobs":[],"over":false,"proto":"10.2.0","sites":[0],"type":"cancel.result"}
+{"id":3,"proto":"10.0.0","rows":[],"type":"cancel.request"}
+{"counts":{"commented":0,"rows":0,"shell":0},"degraded":false,"id":3,"knobs":[],"over":false,"proto":"10.2.0","sites":[],"type":"cancel.result"}
+{"id":4,"proto":"10.0.0","rows":[[2,9,2,0,4]],"type":"cancel.request"}
+{"code":"contract","id":4,"message":"row 0: kind 2 is not judged by cancel/1 (kinds 0 and 4)","proto":"10.2.0","type":"error"}
+{"id":5,"proto":"10.0.0","rows":[[4,9,2,1,1]],"knobs":[[0,0]],"type":"cancel.request"}
+{"code":"contract","id":5,"message":"row 0: a body row carries no fixed signature","proto":"10.2.0","type":"error"}
+{"id":6,"proto":"10.0.0","rows":[[0,9,2,0,4]],"knobs":[[1,5]],"type":"cancel.request"}
+{"code":"contract","id":6,"message":"knob 0: unknown knob code","proto":"10.2.0","type":"error"}

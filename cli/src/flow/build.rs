@@ -24,7 +24,7 @@ macro_rules! codes {
         enum $group {
             $($name),+
         }
-        $(pub(super) const $name: i64 = $group::$name as i64;)+
+        $(pub(crate) const $name: i64 = $group::$name as i64;)+
     };
 }
 
@@ -45,6 +45,8 @@ pub(super) struct TNode {
     pub at: (u32, u32),
     /// The 1-based line the source node ends on (LEG-1).
     pub end: u32,
+    /// The source node's byte range (Legend::stmt_bytes).
+    pub bytes: (usize, usize),
     pub text: String,
     pub uses: Vec<(usize, i64)>,
 }
@@ -199,6 +201,7 @@ impl<'s> Lowerer<'s> {
             aux: None,
             at: at::place(src),
             end: src.end_position().row as u32 + 1,
+            bytes: (src.start_byte(), src.end_byte()),
             text,
             uses: Vec::new(),
         });

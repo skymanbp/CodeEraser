@@ -25,6 +25,7 @@ module CE.Lang.Spec
   , Specifier (..)
   ) where
 
+import CE.Lang.Spec.Cancel (CancelSpec)
 import CE.Lang.Spec.Flow (FlowSpec)
 import CE.Lang.Table (Blank (..), Row (..))
 import Data.Aeson
@@ -191,6 +192,7 @@ data LangTables = LangTables
   { ltName :: String
   , ltScan :: ScanSpec
   , ltFlow :: Maybe FlowSpec
+  , ltCancel :: Maybe CancelSpec
   , ltSlot :: Maybe SlotSpec
   , ltSites :: [SiteKind]
   , ltCalls :: [CallSite]
@@ -199,8 +201,9 @@ data LangTables = LangTables
   , ltDocstringHosts :: Kinds
   }
 
--- | A language's document: `name` and its top-level lists, the `[scan]`
--- and `[flow]` tables, and the `[[slot]]` pieces joined list by list.
+-- | A language's document: `name` and its top-level lists, the `[scan]`,
+-- `[flow]` and `[cancel]` tables, and the `[[slot]]` pieces joined list
+-- by list.
 -- An absent key is the empty table (no flow or slot table at all), an
 -- unknown one refuses the document.
 instance FromJSON LangTables where
@@ -213,6 +216,7 @@ instance FromJSON LangTables where
       <$> o .: "name"
       <*> o .:? "scan" .!= blank
       <*> o .:? "flow"
+      <*> o .:? "cancel"
       <*> pure (if null slots then Nothing else Just (mconcat slots))
       <*> o .:? "sites" .!= []
       <*> o .:? "calls" .!= []
@@ -220,4 +224,4 @@ instance FromJSON LangTables where
       <*> o .:? "extra" .!= []
       <*> o .:? "docstring_hosts" .!= []
    where
-    keys = ["name", "scan", "flow", "slot", "sites", "calls", "protected", "extra", "docstring_hosts"]
+    keys = ["name", "scan", "flow", "cancel", "slot", "sites", "calls", "protected", "extra", "docstring_hosts"]

@@ -38,11 +38,20 @@ doc = spoken T.catalogue lines' (\_ _ -> False) (docFamily "guard" "" statement 
 -- first place, places shown]; unused columns 0. A fence is 0 none, 1
 -- the config drifted from its baseline, 2 the baseline unreadable. A
 -- match row is [k, start, end, tokens], a place row [i, line, kind].
+-- The cancel class (plan v2.36 step 5) speaks through two optional
+-- tables, after every `say` line (the hook gathers it last): a
+-- `cancel_say` row per kind with sites [kind (0 commented, 4 shell),
+-- sites, budget, fence, first cancel place, cancel places shown], a
+-- `cancel_places` row [i, line] whose file rides the `places` range and
+-- the `place_file` class — a request without the class is the request
+-- it was, and stays one when both tables are left out.
 statement :: String
 statement =
   "range files\nrange matches\nrange places\nrange units\nrange errors\n\
   \rows say 7 judged - - - - - - -\n\
   \rows matches 4 judged matches - - -\nrows places 3 judged places - -\n\
+  \rows cancel_say 6 judged - - - - - -\nrows cancel_places 2 judged places -\n\
+  \optional cancel_say cancel_places\n\
   \ref file files\nref match_file matches\nref place_file places\nref unit units\nref error errors\n"
 
 checked :: DocReq -> Maybe String
@@ -51,6 +60,7 @@ checked req =
     [ codes req "say" 0 0 6
     , codes req "places" 2 0 (toInteger (length kindNames) - 1)
     , asum (zipWith row [0 :: Int ..] (rows req "say"))
+    , asum (zipWith cancelRow [0 :: Int ..] (rows req "cancel_say"))
     ]
  where
   row i r = case r of
@@ -67,13 +77,19 @@ checked req =
     inside u x = named "out of range" (if x < 0 || x >= range req u then Just u else Nothing)
     span' u a n = named "out of range" (if a < 0 || n < 0 || a + n > range req u || a + n > intTop then Just u else Nothing)
     fenced fence = named "not a fence" (if fence < 0 || fence > 2 then Just (show fence) else Nothing)
+  cancelRow i r = case r of
+    [k, _, _, fence, a, n]
+      | k /= 0 && k /= 4 -> Just (label "cancel_say" i <> "not a cancel kind " <> show k)
+      | fence < 0 || fence > 2 -> Just (label "cancel_say" i <> "not a fence " <> show fence)
+      | a < 0 || n < 0 || a + n > toInteger (length (rows req "cancel_places")) -> Just (label "cancel_say" i <> "out of range cancel_places")
+    _ -> Nothing
 
 -- | Rule 6's kinds column off 1..3 (1 remove, 2 avoid, 3 both), named.
 instructionKind :: Integer -> Maybe String
 instructionKind k = if k < 1 || k > 3 then Just (show k) else Nothing
 
 lines' :: Say -> Value -> DocReq -> [Line]
-lines' say _ req = map (line 0 . sentence) (rows req "say")
+lines' say _ req = map (line 0 . sentence) (rows req "say") <> map (line 0 . cancelled) (rows req "cancel_say")
  where
   file f = R (ref "file" [f])
   slice t a n = take (fromInteger n) (drop (fromInteger a) (rows req t))
@@ -82,6 +98,7 @@ lines' say _ req = map (line 0 . sentence) (rows req "say")
     2 -> say "note" [P (say "baseline_unreadable" [])]
     _ -> plain ""
   places a n = join "; " [say "place" [R (ref "place_file" [i]), N l, W (kindName k)] | [i, l, k] <- slice "places" a n]
+  cancelPlaces a n = join "; " [say "cancel_place" [R (ref "place_file" [i]), N l] | [i, l] <- slice "cancel_places" a n]
   sentence r = case r of
     [0, f, regions, a, n, _, _] ->
       say "duplicate" [file f, N regions, P (join "; " [say "match" [R (ref "match_file" [k]), N s, N e, N t] | [k, s, e, t] <- slice "matches" a n])]
@@ -91,6 +108,9 @@ lines' say _ req = map (line 0 . sentence) (rows req "say")
     [4, f, novel, u, k, l, _] -> say "flow_novel" [N novel, file f, R (ref "unit" [u]), W (flowKind k), N l]
     [5, e, _, _, _, _, _] -> say "config_unreadable" [R (ref "error" [e])]
     [6, sites, k, a, n, _, _] -> say "tombstone_instructed" [N sites, P (say (instructedWord k) []), P (places a n)]
+    _ -> plain ""
+  cancelled r = case r of
+    [k, sites, budget, fence, a, n] -> join "" [say (if k == 0 then "cancel_commented" else "cancel_shell") [N sites, N budget, P (cancelPlaces a n)], note fence]
     _ -> plain ""
   overBudget k f ls cap b n = case k of
     0 -> say "over_budget_cross" [file f, N b, N ls, N cap, n]

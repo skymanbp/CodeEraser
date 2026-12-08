@@ -201,7 +201,8 @@ pub(crate) enum Cmd {
     /// PreToolUse cheap gate: read the hook envelope on stdin, probe
     /// the daemon, emit a permission decision per ce.toml [guard] — and
     /// record the tombstone and flow classes at their own [tombstone]
-    /// and [flow] tiers
+    /// and [flow] tiers, and the cancel class at [cancel] tier once
+    /// declared
     Probe(HookArgs),
     /// PostToolUse leg: read the hook envelope on stdin; ask a daemon
     /// already running to re-measure the written file in the shared index
@@ -213,14 +214,15 @@ pub(crate) enum Cmd {
     /// (keys and counts, never text). Never speaks
     Prompt(HookArgs),
     /// Stop audit: net LOC + duplicate blocks touching changed files +
-    /// tombstone tier/budget + same-role advisory (blocks the stop only in deny mode)
+    /// tombstone tier/budget + cancel tier/budget once declared +
+    /// same-role advisory (blocks the stop only in deny mode)
     Audit(HookArgs),
     /// SessionStart health line + daemon warm-up
     Health(HookArgs),
     /// pre-commit gate: staged net LOC, touched duplicates and the
-    /// tombstone class over the staged set (exit 1 in deny mode when
-    /// duplicates are touched, or at `[tombstone] tier` deny past its
-    /// budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it
+    /// tombstone class over the staged set, and the cancel class once
+    /// declared (exit 1 in deny mode when duplicates are touched, or at
+    /// `[tombstone] tier` or `[cancel] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it
     /// cannot read, it reports the skip and exits 0 — a CI-facing gate
     /// that passes on a missing core
     Precommit {

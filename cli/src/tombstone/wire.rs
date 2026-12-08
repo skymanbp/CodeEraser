@@ -8,8 +8,9 @@
 //! non-judgment, never conflated with "no sites" (A9f).
 
 use super::Findings;
-use crate::corelink::{Link, judged};
-use serde_json::{Value, json};
+use crate::corelink::Link;
+use crate::corelink::judged::{self, flag};
+use serde_json::Value;
 
 /// The capability the core must offer, and the request kind.
 pub const CAP: &str = "tombstone/2";
@@ -57,12 +58,14 @@ pub fn rows(f: &Findings) -> Vec<WireRow> {
         .collect()
 }
 
-/// The request body: the rows, and the budget as knob 0 when declared
-/// (absent = the core evaluates no condition). The rows are forwarded
-/// as given: the daemon relays a client's rows of either width.
+/// The request body (corelink::judged::budget_body). The rows are
+/// forwarded as given: the daemon relays a client's rows of either
+/// width.
+/// The (capability, request kind) pair the daemon relays it by.
+pub const FAMILY: (&str, &str) = (CAP, KIND);
+
 pub fn body<R: serde::Serialize>(rows: &[R], budget: Option<u32>) -> Value {
-    let knobs: Vec<[u64; 2]> = budget.map(|b| [0, u64::from(b)]).into_iter().collect();
-    json!({ "rows": rows, "knobs": knobs })
+    judged::budget_body(rows, budget)
 }
 
 /// One request over a link past its handshake, behind the capability
@@ -82,11 +85,7 @@ pub fn ask(link: &mut Link, rows: &[WireRow], budget: Option<u32>) -> Result<Val
 /// core's reply is the narrow one and the instructed keys stay empty.
 pub fn consume(reply: &Value, sent: usize) -> Judgment {
     judged::degraded(reply)?;
-    let sites: Vec<usize> = judged::table(reply, "sites")?;
-    let ascending = sites.windows(2).all(|w| w[0] < w[1]);
-    if !ascending || sites.iter().any(|&i| i >= sent) {
-        return Err("wire skew: sites must ascend within the rows sent".into());
-    }
+    let sites = judged::sites(reply, sent)?;
     let (label, prose) = (
         judged::count(reply, "label")?,
         judged::count(reply, "prose")?,
@@ -128,13 +127,6 @@ fn instructed(reply: &Value, sites: Vec<usize>, over: bool) -> Judgment {
         avoid_bare: judged::count(reply, "avoidBare")?,
         ..Judged::default()
     })
-}
-
-/// A reply's boolean, by key; absent or of another type is skew.
-fn flag(reply: &Value, key: &str) -> Result<bool, String> {
-    reply[key]
-        .as_bool()
-        .ok_or_else(|| format!("{key} missing or not a boolean"))
 }
 
 /// Whether `part` ascends strictly and every entry is one of `whole`'s.

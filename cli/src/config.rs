@@ -24,6 +24,8 @@ mod tombstone; // the class's own table (plan v2.27), judged at load like the ru
 pub use tombstone::{TOMBSTONE_DEFAULT, TombstoneCfg};
 mod flow; // the flow class's own table (plan v2.31 step 5): its hook tier
 pub use flow::{FLOW_DEFAULT, FlowCfg};
+mod cancel; // the cancel class's own table (plan v2.36 step 5): off unless declared
+pub use cancel::{CANCEL_TIERS, CancelCfg};
 mod deadcode; // the dead-file gate (plan v2.35, 5B): the states `[deadcode] block` fails on
 pub use deadcode::{BLOCKABLE, DeadcodeCfg};
 mod ui; // the console-language selector (plan v2.29 step 9, O61) — never a knob
@@ -33,6 +35,7 @@ pub use ui::UiCfg;
 // set, computed generically over the serialized config.
 mod canonical;
 pub use canonical::canonical;
+mod globs; // the load throat's glob check, Config::globs_fault
 
 /// Dedup ratchet (M2 review R12): `ce dedup --check` fails when the
 /// repo's clone-block count exceeds this only-shrink budget.
@@ -175,6 +178,8 @@ pub struct Config {
     pub tombstone: TombstoneCfg,
     /// The flow class's own table (plan v2.31 step 5, `[flow]`).
     pub flow: FlowCfg,
+    /// The cancel class's own table (plan v2.36 step 5, `[cancel]`).
+    pub cancel: CancelCfg,
     /// The dead-file gate's table (plan v2.35, `[deadcode]`).
     pub deadcode: DeadcodeCfg,
     /// The project's console language (`[ui] lang`, plan v2.29 step 9,
@@ -257,6 +262,7 @@ impl Config {
             .or_else(|| cfg.graph.fault())
             .or_else(|| cfg.tombstone.fault())
             .or_else(|| tier::tier_fault("[flow]", cfg.flow.tier.as_deref()))
+            .or_else(|| cfg.cancel.fault())
             .or_else(|| cfg.deadcode.fault())
             .or_else(|| cfg.ui.fault())
             .or_else(|| cfg.globs_fault(path.parent().unwrap_or(root)))
@@ -270,33 +276,6 @@ impl Config {
                 Ok(cfg)
             }
         }
-    }
-
-    /// Every ce.toml glob — the exclude list, each class's globs,
-    /// `[graph] entry_globs`, `[tombstone] ledger` — compiles at the
-    /// load throat in the one dialect (scan::globs), so a pattern the
-    /// dialect would silently drop or misread (a `#` comment, an
-    /// escaped `\\`, a `!`) is a named error with the fix in it before
-    /// any reader judges.
-    fn globs_fault(&self, root: &Path) -> Option<String> {
-        use crate::scan::globs;
-        let mut b = ignore::overrides::OverrideBuilder::new(root);
-        let exclude = self
-            .exclude
-            .iter()
-            .find_map(|g| globs::add_user_glob(&mut b, g, true, "exclude").err());
-        let classes = || {
-            self.rules.class.iter().find_map(|c| {
-                let what = format!("[[rules.class]] {:?}", c.name);
-                globs::compile_inclusions(root, &c.globs, &what).err()
-            })
-        };
-        let entries = || {
-            globs::compile_inclusions(root, &self.graph.entry_globs, "[graph] entry_globs").err()
-        };
-        let ledger =
-            || globs::compile_inclusions(root, &self.tombstone.ledger, "[tombstone] ledger").err();
-        exclude.or_else(classes).or_else(entries).or_else(ledger)
     }
 }
 

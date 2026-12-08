@@ -66,7 +66,7 @@ fn unit<'t>(node: Node<'t>, src: &[u8], spec: &LangSpec) -> FnUnit<'t> {
 /// keyword token and does not count), else from the C family's
 /// declarator chain, else from an enclosing variable_declarator/pair
 /// (arrow functions), else from the Lua or R statement binding the
-/// function value, else "(anonymous)".
+/// function value, else ANONYMOUS.
 /// Go methods carry their receiver TYPE as a prefix — `(T) add` and
 /// `(*U) add` are different identities (attack review F7), and the
 /// qualification lives HERE at the one extraction root so metric
@@ -103,8 +103,12 @@ pub(crate) fn name_of(node: Node<'_>, src: &[u8]) -> String {
     }
     binding::of(node, src)
         .and_then(|b| binding::spelled(b.name, src))
-        .unwrap_or_else(|| "(anonymous)".to_string())
+        .unwrap_or_else(|| ANONYMOUS.to_string())
 }
+
+/// The name of a unit no road names (crate::cancel reads only named
+/// units).
+pub const ANONYMOUS: &str = "(anonymous)";
 
 /// The class a unit is a member of, spelled the way a call's
 /// qualifier can name it. The C family spells it through the

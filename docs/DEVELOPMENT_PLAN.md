@@ -47,7 +47,7 @@
 | 形态 | 载体 | 里程碑 |
 |---|---|---|
 | **主动**：`ce` CLI | 单二进制（Rust），`codeeraser` 为等价 alias；24 个子命令——判决族、运行时面与 `update`，完整清单见 [reference/cli.md](reference/cli.md) | M1 起（`check`/`baseline` 落地于 M5-3B、`structure` M6、`eject` M7——2026-08-13 拍板⑩；`update` v1.3.0） |
-| **被动**：Claude Code 插件 | hooks（as-built 四钩：SessionStart/PreToolUse/PostToolUse/Stop——PostToolUse 只记 `ask` 档写入的落地、不判不说，v2.30 步 5b）+ skills（erase 删除引导，2026-08-19）+ `bin/` 垫片；PostToolUse 深判**退役**（职责归 Stop 审计+CI） | M3 |
+| **被动**：Claude Code 插件 | hooks（as-built 五钩：SessionStart/UserPromptSubmit/PreToolUse/PostToolUse/Stop——UserPromptSubmit 只把提示里要求删除或回避的名字记成指纹、不判不说，v2.36 步 2；PostToolUse 只记 `ask` 档写入的落地、不判不说，v2.30 步 5b）+ skills（erase 删除引导，2026-08-19）+ `bin/` 垫片；PostToolUse 深判**退役**（职责归 Stop 审计+CI） | M3 |
 | **被动**：通用 agent 集成 | pre-commit、CI（退出码 + `--fail-under`）、**最小 MCP server（M3）**、完整 MCP（M7） | M3/M7 |
 | GUI | Tauri（复用 Rust 前端） | M6 |
 | 分发 | M3 后 0.x 预览（air-gapped 手动放置，D2-3）；M7 起已公开（as-built 2026-08-19）：marketplace + GitHub Releases + crates.io（`cargo install codeeraser`）+ npm 指针 + 官网 codeeraser.dev | M3/M7 |

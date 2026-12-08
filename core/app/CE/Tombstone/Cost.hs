@@ -11,6 +11,8 @@ module CE.Tombstone.Cost (
   minMarks,
   minNegs,
   kindProse,
+  -- the budget knob and its condition, shared with cancel/1
+  -- (CE.Wire.Budget), re-exported where tombstone's readers find them
   budgetCode,
   sourceMax,
   isSite,
@@ -20,6 +22,7 @@ module CE.Tombstone.Cost (
   overBudget,
 ) where
 
+import CE.Wire.Budget (budgetCode, overBudget)
 import Data.Bits ((.&.))
 
 -- | Row ceiling: one row per candidate surface of one changeset. A
@@ -45,11 +48,6 @@ minMarks = 1
 -- sentence. Only the prose kind reads the marks column.
 kindProse :: Integer
 kindProse = 2
-
--- | The one knob code: `[tombstone] budget` — sites one changeset may
--- carry. Absent = the condition is never evaluated.
-budgetCode :: Integer
-budgetCode = 0
 
 -- | An instructed prose site needs this many negations or absence
 -- forms in its sentence when it carries no retrospective mark (plan
@@ -91,9 +89,3 @@ avoidBare :: [Integer] -> Bool
 avoidBare row@[kind, _, _, _, source] =
   kind == kindProse && source .&. 8 /= 0 && not (erasedSite row || instructSite row)
 avoidBare _ = False
-
--- | The changeset's condition: strictly more sites than the declared
--- budget; no budget, no condition (feed-only — `[dedup] budget`'s
--- precedent for an absent knob).
-overBudget :: Maybe Integer -> Int -> Bool
-overBudget budget sites = maybe False (\b -> toInteger sites > b) budget

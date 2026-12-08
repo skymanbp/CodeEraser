@@ -30,6 +30,7 @@ import qualified EraseEquivProps
 import qualified SimilarEquivProps
 import qualified TombstoneEquivProps
 import qualified TombstoneProps
+import qualified CancelProps
 import qualified SimilarProps
 import qualified ClassProps
 import qualified CloneProps
@@ -134,6 +135,7 @@ goldens =
   , goldenPairs "bags/golden.ndjson"
   , goldenPairs "relocate/golden.ndjson"
   , goldenPairs "cover/golden.ndjson"
+  , goldenPairs "cancel/golden.ndjson"
   ]
 
 -- | Every battery: the goldens, the judgments, and what they are settled
@@ -221,6 +223,7 @@ judgments =
   , EraseProps.battery
   , AuditProps.battery
   , TombstoneProps.battery
+  , CancelProps.battery
   , RelocateProps.battery
   , CoverProps.battery
   , SimilarProps.battery

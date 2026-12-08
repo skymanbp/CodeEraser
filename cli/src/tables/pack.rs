@@ -50,6 +50,7 @@ impl<T> ByLang<T> {
 // owned strings, and the four derive their own Deserialize.
 owned!(
     crate::flow::spec::FlowSpec,
+    crate::cancel::spec::CancelSpec,
     crate::merge::slot::SlotSpec,
     crate::graph::spec::Specifier,
     crate::scan::spec::NameStyle,
@@ -171,6 +172,7 @@ leaked! {
         languages: Languages,
         scan: ByLang<crate::scan::spec::LangSpec>,
         flow: ByLang<Option<crate::flow::spec::FlowSpec>>,
+        cancel: ByLang<Option<crate::cancel::spec::CancelSpec>>,
         slot: ByLang<Option<crate::merge::slot::SlotSpec>>,
         sites: ByLang<Vec<crate::graph::spec::SiteKind>>,
         calls: Calls, fourclass: Fourclass, ladder: Ladder, walk: Walk, outputs: Rows,

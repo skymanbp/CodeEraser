@@ -66,13 +66,7 @@ pub(super) fn finish(
         stmts: Vec::new(),
         vars: Vec::new(),
         uses: Vec::new(),
-        legend: Legend {
-            stmt_at: Vec::new(),
-            stmt_end: Vec::new(),
-            stmt_text: Vec::new(),
-            var_name: Vec::new(),
-            var_at: Vec::new(),
-        },
+        legend: Legend::default(),
     };
     push_stmts(&l, &order, &seq, &mut unit)?;
     push_vars(&l, &seq, &mut unit)?;
@@ -100,6 +94,7 @@ fn push_stmts(
         unit.legend.stmt_at.push(t.at);
         unit.legend.stmt_end.push(t.end);
         unit.legend.stmt_text.push(t.text.clone());
+        unit.legend.stmt_bytes.push(t.bytes);
         unit.uses
             .extend(t.uses.iter().map(|&(v, m)| [seq[n], v as i64, m]));
     }

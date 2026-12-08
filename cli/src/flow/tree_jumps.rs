@@ -157,9 +157,9 @@ impl Lowerer<'_> {
         if let Some(t) = self.frames[i].trailing {
             return t;
         }
-        let (at, end) = {
+        let (at, end, bytes) = {
             let frame = &self.nodes[self.frames[i].node];
-            (frame.at, frame.end)
+            (frame.at, frame.end, frame.bytes)
         };
         let t = self.nodes.len();
         self.nodes.push(super::build::TNode {
@@ -170,6 +170,7 @@ impl Lowerer<'_> {
             aux: None,
             at,
             end,
+            bytes,
             text: "<synthetic:break-label>".to_owned(),
             uses: Vec::new(),
         });

@@ -29,8 +29,10 @@ use std::path::Path;
 /// 2.5.0 (plan v2.36 step 3) widens the `tombstone` request's rows to
 /// either width — every 2.4.0 request still parses and means what it
 /// meant (additive: DAEMON.md §4), and a 2.5.0 client never sends its
-/// wider rows to an older daemon (§2's stale route replaces it first).
-pub const DAEMON_PROTO: &str = "2.5.0";
+/// wider rows to an older daemon (§2's stale route replaces it first);
+/// 2.6.0 (plan v2.36 step 5) adds the `cancel` request the same
+/// additive way.
+pub const DAEMON_PROTO: &str = "2.6.0";
 
 /// The flow/1 request's four integer tables, exactly as
 /// `flow::wire::body` assembles them (a unit's rows led by its request
@@ -88,6 +90,14 @@ pub enum Request {
     /// integers cross this socket; the hook re-labels the reply's
     /// indices.
     Tombstone {
+        rows: Vec<Vec<u64>>,
+        budget: Option<u32>,
+    },
+    /// The cancel verdict (plan v2.36 step 5): the measuring hook's
+    /// rows `[kind, tokens, old, new, extra]` and the declared budget,
+    /// judged over the daemon-owned core link (cancel/1). Only integers
+    /// cross this socket.
+    Cancel {
         rows: Vec<Vec<u64>>,
         budget: Option<u32>,
     },
@@ -150,6 +160,10 @@ pub enum Response {
     /// The raw tombstone.result, or a degraded object naming why there
     /// is none (`{"degraded": true, "reason": …}`) — never silent (A9f).
     TombstoneReport {
+        reply: serde_json::Value,
+    },
+    /// The raw cancel.result, or the same degraded object (A9f).
+    CancelReport {
         reply: serde_json::Value,
     },
     /// The raw flow.result, or the same degraded object (A9f).

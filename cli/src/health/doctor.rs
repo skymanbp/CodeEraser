@@ -36,7 +36,8 @@ pub fn document(root: &Path, core: &str) -> Value {
         "guard": crate::config::tier_of(&loaded, crate::config::PROMOTED_DEFAULT),
         // 0.4.0 (plan v2.33 step 10): every guard class the hooks read,
         // one row each with the key that sets it — the write guard,
-        // flow, tombstone — so no face shows one class and hides two
+        // flow, tombstone, cancel — so no face shows one class and hides
+        // another
         "classes": classes(&loaded),
         // codes and counts, never sentences (plan v2.15): prose on
         // the machine face is prose no face can translate
@@ -90,9 +91,11 @@ pub fn healthy(d: &Value) -> bool {
 
 /// The guard classes, each `{class, key, tier}`: the tier the hooks
 /// enforce, read the way they read it (an unreadable ce.toml renders
-/// through `config::tier_of` for all three — never as a deliberate
-/// observe). Tombstone and flow judge a changeset inside a hook, so
-/// they have no report family of their own; this row is their face.
+/// through `config::tier_of` for all four — never as a deliberate
+/// observe). Tombstone, flow and cancel judge a changeset inside a
+/// hook, so they have no report family of their own; this row is their
+/// face. The cancel class reads `off` until `[cancel] tier` declares
+/// it (plan v2.36 step 5).
 fn classes(loaded: &Result<crate::config::Config, String>) -> Value {
     use crate::config::{PROMOTED_DEFAULT, tier_of};
     let class = |c: fn(&crate::config::Config) -> String| match loaded {
@@ -104,6 +107,7 @@ fn classes(loaded: &Result<crate::config::Config, String>) -> Value {
         {"class": "flow", "key": "[flow] tier", "tier": class(|c| c.flow.tier().to_string())},
         {"class": "tombstone", "key": "[tombstone] tier",
          "tier": class(|c| c.tombstone.tier().to_string())},
+        {"class": "cancel", "key": "[cancel] tier", "tier": class(|c| c.cancel.shown().to_string())},
     ])
 }
 

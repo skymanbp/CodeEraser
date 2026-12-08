@@ -24,14 +24,13 @@ use std::process::{Child, Stdio};
 
 /// Protocol version offered by this client (single source together
 /// with core/app/CE/Protocol/Version.hs::proto — contracts/VERSIONING.md
-/// §1). 10.1.0 = plan v2.36 step 2 (additive): the definition package's
-/// `tombstone` table gains the instruction reading's vocabulary — the
-/// remove, avoid and keep frames, the particles a bound Chinese phrase
-/// sheds, the quote pairs, the two generic floors, the two caps, the
-/// object marker, the list joiners and the clause breaks
-/// (crate::tables `Tombstone`). The package's digest moves with it, so
-/// hello's `tablesDigest` and the tables reply change; every family
-/// answers as before.
+/// §1). 10.2.0 = plan v2.36 step 5 (additive): the twenty-seventh family
+/// `cancel/1` (crate::cancel::wire) judges kinds 0 `commented` and 4
+/// `shell`; the definition package's `[scan]` tables gain
+/// `inert_string` and the `[flow]` tables `stub_statements` and
+/// `fixed_signature`, so the package's digest moves with them (hello's
+/// `tablesDigest`, the tables reply); every other family answers as
+/// before.
 /// The per-version change ledger lives in contracts/VERSIONING.md and
 /// nowhere else; Version.hs points here for the reason. The ledger
 /// used to be mirrored beside both constants, and the copies drifted
@@ -43,7 +42,7 @@ use std::process::{Child, Stdio};
 /// meant is a ledger question, and the ledger has an address. Four
 /// entries had stacked up here by 6.1.0 and pushed the file past its
 /// own ratchet: the ledger that documents a size gate is not exempt.
-pub const PROTO: &str = "10.1.0";
+pub const PROTO: &str = "10.2.0";
 
 #[derive(Serialize)]
 struct Hello<'a> {

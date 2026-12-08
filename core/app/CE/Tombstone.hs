@@ -18,7 +18,8 @@
 module CE.Tombstone (kindNames, respond) where
 
 import CE.Tombstone.Cost
-import CE.Wire (Respond, RowsReq (..), knobTable, knobbedRows, resultLine, rowCheck, tooLarge)
+import CE.Wire (Respond, RowsReq (..), rowCheck)
+import CE.Wire.Budget (budgetOf, budgetReply, budgeted)
 import qualified CE.Wire.Families as F
 import Data.Aeson ((.=))
 import Data.Aeson.Types (Pair)
@@ -30,12 +31,6 @@ import qualified Data.ByteString.Char8 as B8
 kindNames :: [String]
 kindNames = ["bracketed", "bare", "prose"]
 
--- | The declared budget, if any (later rows win, as applyRows would).
-budgetOf :: RowsReq -> Maybe Integer
-budgetOf req = case [v | [c, v] <- knobsOf req, c == budgetCode] of
-  [] -> Nothing
-  vs -> Just (last vs)
-
 -- | A width-5 request: its first row is five wide. An empty table, or
 -- a first row of any other width, is read by the width-3 contract, as
 -- tombstone/1 read it.
@@ -44,12 +39,11 @@ wide req = case rowsOf req of
   (r : _) -> length r == 5
   [] -> False
 
--- | The shared knobbed-table cascade with this family's bindings
--- (CE.Wire knobbedRows): the rows-and-knobs cap, the row contract of
--- the request's width, the knob contract — one code today — and the
--- two replies.
+-- | The budgeted shell with this family's bindings (CE.Wire.Budget):
+-- the rows-and-knobs cap, the row contract of the request's width, and
+-- the two replies.
 respond :: Respond
-respond = knobbedRows F.tombstone tombstoneRowCap rowShape knobsOffence degraded judged
+respond = budgeted F.tombstone tombstoneRowCap rowShape degraded judged
 
 -- | One row's contract at the request's width. A row of the other
 -- width (3 or 5) makes a mixed table, refused by name; any other width
@@ -79,14 +73,6 @@ rowChecks5 row = case row of
     | (names == 0) /= (source == 0) -> Just "names and source disagree (names == 0 iff source == 0)"
     | otherwise -> rowChecks [kind, marks, names]
   _ -> Nothing
-
--- | The knob table (CE.Wire.knobTable): one code, the budget.
-knobsOffence :: [[Integer]] -> Maybe String
-knobsOffence = knobTable "knob" "malformed knob (need [code,value])" budgetCode "unknown knob code" judge
- where
-  judge _ v
-    | v < 0 = Just "negative knob value"
-    | otherwise = Nothing
 
 judged :: String -> RowsReq -> B8.ByteString
 judged proto req
@@ -137,16 +123,9 @@ extra over instructed overI bare =
   , ["instructed" .= length instructed, "avoidBare" .= bare]
   )
 
--- | The tombstone.result object: the site row indices in request
--- order, their label / prose split, the effective knob table echoed
--- (empty = no budget declared), and the condition fields with any
+-- | The tombstone.result object (CE.Wire.Budget.budgetReply): the
+-- sites, their label / prose split, and the condition fields with any
 -- added counts (`overOnly` / `extra`).
 reply :: String -> RowsReq -> [Integer] -> (Int, Int) -> ([Pair], [Pair]) -> Bool -> B8.ByteString
-reply proto req sites (labelled, prose) (fields, counts) isDegraded =
-  resultLine
-    proto
-    F.tombstone
-    (rowsId req)
-    (["sites" .= sites, "knobs" .= [[budgetCode, b] | Just b <- [budgetOf req]]] <> fields)
-    (["rows" .= length (rowsOf req), "label" .= labelled, "prose" .= prose] <> counts)
-    (tooLarge F.tombstone isDegraded)
+reply proto req sites (labelled, prose) (fields, counts) =
+  budgetReply F.tombstone proto req (sites, fields, ["label" .= labelled, "prose" .= prose] <> counts)

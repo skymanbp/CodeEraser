@@ -147,6 +147,29 @@ fn line_count(path: &Path) -> i64 {
     })
 }
 
+/// §4.2 promises the Stop audit covers Bash writes, but `git diff`
+/// cannot see a brand-new untracked file — the stop path merges them
+/// in, their lines into `net_loc`; the git-hook faces stay staged-only
+/// by design (nothing for any other event).
+pub(super) fn stop_untracked(
+    root: &Path,
+    event: &str,
+    cfg: Option<&crate::config::Config>,
+    net_loc: &mut i64,
+) -> Vec<String> {
+    if event != "stop_audit" {
+        return Vec::new();
+    }
+    let excludes = cfg.map(|c| c.exclude.clone()).unwrap_or_default();
+    match untracked(root, &excludes) {
+        Some((n, files)) => {
+            *net_loc += n;
+            files
+        }
+        None => Vec::new(),
+    }
+}
+
 #[cfg(test)]
 #[path = "../../tests/unit/audit/changes.rs"]
 mod tests;

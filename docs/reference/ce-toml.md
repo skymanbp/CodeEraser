@@ -106,6 +106,13 @@ Declarative-only by design (plan §5.9): no executable fields, ever. An unknown 
 |---|---|---|
 | `tier` | *(absent)* | The intra-function dead-code class's own hook tier (plan v2.31 step 5): observe / warn / ask / deny; unset = observe. `[guard] mode` does not reach this class, and a tier speaks only for a finding in a language the precision gate admitted (`flow::judged_mask`: the languages whose blind-reviewed exam passed), so a finding in any other language, and every unused parameter, stays advisory; the Stop leg never blocks at any tier, and `ce flow --check` exits 1 only at `deny` with a judged finding. Any other value is refused at load by name, so a mistyped tier can never look armed |
 
+## [cancel]
+
+| key | default | meaning |
+|---|---|---|
+| `tier` | *(absent)* | The cancel class's hook tier (plan v2.36 step 5): code a change left in place but disabled, kind 0 `commented` (code lines that became comment lines or a bare string with the same text) and kind 4 `shell` (a unit that kept its signature and lost its body, or a parameter renamed to `_` plus its old name while its reads were cut): observe / warn / deny. Every kind's factory value is off: undeclared, no hook leg reads a file for the class or writes a line, because the records the class was measured on held no true site of either kind (docs/FPR-RESIDUE.md). A declared tier runs the whole class at that tier; `ask` and any other value are refused at load by name |
+| `budget` | *(absent)* | Sites one changeset may carry before the cancel class's condition holds (`sites > budget`, judged by the core over cancel/1); absent = no condition is evaluated (`over` never holds) while the core still seats the sites; with a tier declared, the judgment reaches the observe feed either way |
+
 ## [deadcode]
 
 | key | default | meaning |

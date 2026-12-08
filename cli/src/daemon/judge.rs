@@ -23,6 +23,7 @@ use crate::corelink::Link;
 use crate::fourclass::batch::{BatchClassification, PairInput, classify_batch};
 use crate::fourclass::session;
 use crate::tombstone::texts::{self, Side};
+use serde_json::Value;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -146,15 +147,12 @@ impl Judge {
         batch
     }
 
-    /// The tombstone verdict over the daemon-owned link: the raw
-    /// tombstone.result (the hook re-labels its indices), or a degraded
-    /// object naming why there is none. The failure budget is
-    /// classify's: a dead link counts, a core without the family does
-    /// not (it is healthy, only from another build: corelink::skew).
-    pub fn tombstone(&mut self, rows: &[Vec<u64>], budget: Option<u32>) -> serde_json::Value {
-        use crate::tombstone::wire;
-        let body = wire::body(rows, budget);
-        self.family(wire::CAP, wire::KIND, body)
+    /// A budgeted family's verdict (tombstone/2, cancel/1) over the
+    /// daemon-owned link: the raw result, or a degraded object naming
+    /// why there is none. The failure budget is classify's: a dead link
+    /// counts, a core without the family does not (corelink::skew).
+    pub fn budgeted(&mut self, f: (&str, &str), rows: &[Vec<u64>], b: Option<u32>) -> Value {
+        self.family(f.0, f.1, crate::corelink::judged::budget_body(rows, b))
     }
 
     /// The flow verdict over the same link, the same way (plan v2.31

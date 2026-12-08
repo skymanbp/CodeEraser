@@ -11,6 +11,7 @@
 
 mod applied;
 mod budget;
+mod cancel;
 mod flow;
 mod probe;
 mod prompt;
@@ -126,16 +127,28 @@ fn decide(root: &Path, env: &Envelope) -> ExitCode {
         feed(root, env, line);
     }
     tombstone::record(root, env, own.tomb, decided);
+    cancel::record(root, env, own.cancel, decided);
     ExitCode::SUCCESS
 }
 
+/// What a class leg that speaks at its own tier leaves for the hook:
+/// the feed line to append once the decision is known, and what it says
+/// (one sentence for tombstone, one per kind for cancel).
+pub(super) struct Pending<S> {
+    pub line: serde_json::Value,
+    pub speak: S,
+}
+
 /// The classes that speak at their OWN tiers (`[tombstone] tier`,
-/// `[flow] tier`) and leave their own feed lines: the tombstone line
-/// waits for the decision and records it as `applied`; the flow line
-/// lands ahead of the probe's, so the probe line stays the event's.
+/// `[flow] tier`, `[cancel] tier`) and leave their own feed lines: the
+/// tombstone and cancel lines wait for the decision and record it as
+/// `applied`; the flow line lands ahead of the probe's, so the probe
+/// line stays the event's.
+#[derive(Default)]
 struct Tiered {
     tomb: Option<tombstone::Pending>,
     flow: Option<flow::Pending>,
+    cancel: Option<cancel::Pending>,
 }
 
 impl Tiered {
@@ -147,21 +160,21 @@ impl Tiered {
     ) -> Self {
         let (c, fence) = cfg.map_or((None, Fence::None), |(c, f)| (Some(c), *f));
         let Some(a) = applied else {
-            return Self {
-                tomb: None,
-                flow: None,
-            };
+            return Self::default();
         };
         Self {
             tomb: tombstone::observe(root, env, c, fence, &a.text),
             flow: flow::observe(root, env, c, &a.text),
+            cancel: cancel::observe(root, env, c, fence, &a.text),
         }
     }
 
     fn spoken(&mut self) -> impl Iterator<Item = (&'static str, Said)> {
         let tomb = self.tomb.as_mut().and_then(|p| p.speak.take());
+        let cancel = self.cancel.as_mut().map(|p| std::mem::take(&mut p.speak));
         tomb.into_iter()
             .chain(self.flow.as_mut().and_then(|p| p.speak.take()))
+            .chain(cancel.into_iter().flatten())
     }
 }
 
@@ -255,6 +268,18 @@ fn emit_decision(mode: &str, reason: impl FnOnce() -> String) {
 /// `settled` line names the same id, so a reader joins a decision left
 /// to the person with what the person did (settle.rs, the tombstone
 /// leg's session union).
+/// A recorded line's `applied`, once the hook has decided at
+/// `decided`: true when the write goes through, false under deny (that
+/// write changed nothing), null under ask — the person decides, and the
+/// PostToolUse leg records what (settle.rs).
+fn applied_of(decided: &str) -> serde_json::Value {
+    match decided {
+        "deny" => serde_json::json!(false),
+        "ask" => serde_json::Value::Null,
+        _ => serde_json::json!(true),
+    }
+}
+
 fn feed(root: &Path, env: &Envelope, mut line: serde_json::Value) {
     if !env.tool_use_id.is_empty() {
         line["tool_use_id"] = serde_json::json!(env.tool_use_id);

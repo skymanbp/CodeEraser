@@ -13,11 +13,12 @@ class, the v2.26 T track, and admits it on the same terms as the other two: no d
 tier above observe until the FPR ledger argues one
 ([DEVELOPMENT_PLAN.md:103](../../DEVELOPMENT_PLAN.md#L103),
 [DEVELOPMENT_PLAN.md:125](../../DEVELOPMENT_PLAN.md#L125)). The split is ADR-008's, fifth
-instalment: Rust measures three integers per candidate surface — its kind, the
-retrospective marks in it, the erased names it binds — and Haskell decides which rows are
-sites and whether the changeset is over its declared budget
+instalment: Rust measures five integers per candidate surface — its kind, the
+retrospective marks in it, the names it binds, the negations near them and where those names
+come from — and Haskell decides which rows are sites and whether the changeset is over its
+declared budget
 ([Cost.hs:1-7](../../../core/app/CE/Tombstone/Cost.hs#L1)). Names never cross the wire and
-`tombstone/1` carries integers alone, row index is identity; the paths of the sites shown reach
+`tombstone/2` carries integers alone, row index is identity; the paths of the sites shown reach
 the core only as references in the guard / audit speech documents (plan v2.33 W7, §7); every
 number lands in the observe feed beside the
 judgment it received ([mod.rs:16-28](../../../cli/src/tombstone/mod.rs#L16)).
@@ -29,7 +30,7 @@ text ([mod.rs:55-62](../../../cli/src/tombstone/mod.rs#L55)). Three legs build o
 
 - **PreToolUse** — this Write/Edit's on-disk pair, the applied text the budget rule already
   computes, for a judged language inside the config's walk
-  ([guard/tombstone.rs:45-73](../../../cli/src/guard/tombstone.rs#L45)). It is the only leg
+  ([guard/tombstone.rs:41-69](../../../cli/src/guard/tombstone.rs#L41)). It is the only leg
   that sees one file at a time, so it carries the session with it (§7).
 - **Stop** — the working tree against `HEAD`, plus the audit's untracked files: a name that
   moved into a brand-new file is alive, and a new CHANGELOG is a changelog. Pairs outside the
@@ -221,41 +222,57 @@ erased something (a file by role or declaration) or when it suppressed a row (a 
 exemption that suppressed nothing is nothing to see
 ([mod.rs:122-147](../../../cli/src/tombstone/mod.rs#L122)).
 
-### 6. The wire — `tombstone/1`, and what Haskell judges
+### 6. The wire — `tombstone/2`, and what Haskell judges
 
-Rust sends one row per candidate surface, `[kind, marks, erasedNames]`, in measurement order,
+Rust sends one row per candidate surface, `[kind, marks, names, negs, source]`, in measurement
+order. `negs` counts the negations within two words of a bound name; `source` is a bit mask of
+where the bound names come from — 1 an erasure in this changeset, 2 an erasure earlier in the
+session, 4 a remove instruction, 8 an avoid instruction — and `names` is 0 exactly when
+`source` is 0. A request whose rows are three wide, `[kind, marks, names]` (`tombstone/1`'s
+shape, before plan v2.36 step 3), is still read and answered as before; mixed widths, a mask
+out of 0..15 or a disagreement between `names` and `source` are refused by name. Rows go
 and the budget as knob `0` when one is declared; row index is identity on the wire, and this
 side re-labels the indices it gets back into `file:line kind` places
 ([wire.rs:1-8](../../../cli/src/tombstone/wire.rs#L1),
-[wire.rs:41-58](../../../cli/src/tombstone/wire.rs#L41)). A core that does not offer the
+[wire.rs:42-59](../../../cli/src/tombstone/wire.rs#L42)). A core that does not offer the
 capability — every core before 6.6.0 — is healthy and answers nothing here, a named
 non-judgment like a degraded reply, a site table that is not an ascending subsequence of the
 rows sent, counts that do not add up to it, or an `over` that is no boolean: no failure, and
 no malformed reply, is ever read as "no sites" or "not over"
-([wire.rs:74-149](../../../cli/src/tombstone/wire.rs#L74),
+([wire.rs:73-145](../../../cli/src/tombstone/wire.rs#L73),
 [judged.rs:45-58](../../../cli/src/corelink/judged.rs#L45)). The core registers the family as the
-eleventh ([Protocol.hs:119](../../../core/app/CE/Protocol.hs#L119)) and answers it through
-the knobbed-table cascade `trend/2` minted: rows and knob rows count against one cap
-together, the first malformed row in request order is the offence, else the first malformed
-knob ([Wire.hs:195-220](../../../core/app/CE/Wire.hs#L195),
-[Tombstone.hs:47-70](../../../core/app/CE/Tombstone.hs#L47)). The judgment is three lines
-([Cost.hs:66-99](../../../core/app/CE/Tombstone/Cost.hs#L66),
-[Tombstone.hs:91-97](../../../core/app/CE/Tombstone.hs#L91)):
+eleventh ([Protocol.hs:120](../../../core/app/CE/Protocol.hs#L120)) and answers it through
+the knobbed-table cascade `trend/2` minted, by way of the budgeted shell it shares with
+`cancel/1`: rows and knob rows count against one cap together, the first malformed row in
+request order is the offence, else the first malformed knob
+([Wire.hs:195-220](../../../core/app/CE/Wire.hs#L195),
+[Budget.hs:52-61](../../../core/app/CE/Wire/Budget.hs#L52),
+[Tombstone.hs:42-57](../../../core/app/CE/Tombstone.hs#L42)). The judgment is three lines
+([Cost.hs:64-91](../../../core/app/CE/Tombstone/Cost.hs#L64),
+[Budget.hs:46-50](../../../core/app/CE/Wire/Budget.hs#L46),
+[Tombstone.hs:77-83](../../../core/app/CE/Tombstone.hs#L77)):
 
     site(kind, marks, names)  ⇔  names ≥ minName  ∧  (kind ≠ kindProse  ∨  marks ≥ minMarks)
+    erased(row)    ⇔  source ∧ 3 ≠ 0  ∧  site(kind, marks, names)
+    instructed(row) ⇔  source ∧ 12 ≠ 0  ∧  names ≥ minName  ∧  (kind ≠ kindProse  ∨  marks ≥ minMarks  ∨  negs ≥ minNegs)
     label = |{sites : kind ≠ kindProse}|          prose = |{sites : kind = kindProse}|
-    over  ⇔  budget declared  ∧  |sites| > budget            (strict; no budget, no condition)
+    over  ⇔  budget declared  ∧  |erased sites| > budget      (strict; no budget, no condition)
 
-with `minName` = 1, `minMarks` = 1, `kindProse` = 2 and `tombstoneRowCap` = 65536 — far above
+A three-wide row is judged by `site` alone. A five-wide row is a site when it is `erased` or
+`instructed`; the sites only an instruction made come back as `instructed` (an ascending
+subsequence of `sites`) with their own `overInstructed`, and they never count toward `over`; a
+prose row binding an avoided name that is neither is counted as `avoidBare`, never judged
+
+with `minName` = 1, `minMarks` = 1, `minNegs` = 1, `kindProse` = 2 and `tombstoneRowCap` = 65536 — far above
 any honest changeset; over the cap the core answers a complete degraded reply with an empty
 site table, the condition unevaluated and the reason `tombstone_too_large`: a changeset the
 core refused to judge is neither convicted nor cleared
-([Cost.hs:25-52](../../../core/app/CE/Tombstone/Cost.hs#L25),
-[Tombstone.hs:111-127](../../../core/app/CE/Tombstone.hs#L111)). The reply carries the site
+([Cost.hs:28-55](../../../core/app/CE/Tombstone/Cost.hs#L28),
+[Tombstone.hs:97-113](../../../core/app/CE/Tombstone.hs#L97)). The reply carries the site
 indices in request order, the `rows` / `label` / `prose` counts, `over`, the effective knob
 table echoed (empty = no budget declared) and `degraded`. Loosening either floor re-opens the
 replay rounds that measured the conjunction's precision (§9): the floors are the contract,
-not tuning ([Cost.hs:36-42](../../../core/app/CE/Tombstone/Cost.hs#L36)).
+not tuning ([Cost.hs:39-45](../../../core/app/CE/Tombstone/Cost.hs#L39)).
 
 ### 7. Three legs, one tier, one feed
 
@@ -284,11 +301,11 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   the hook speaks only when its tier is not `observe`, a budget is declared, the core said
   `over` and the measurement was whole — no pair with a bounded diff
   ([guard/tombstone.rs:1-15](../../../cli/src/guard/tombstone.rs#L1),
-  [guard/tombstone.rs:85-98](../../../cli/src/guard/tombstone.rs#L85),
+  [guard/tombstone.rs:81-94](../../../cli/src/guard/tombstone.rs#L81),
   [guard/tombstone/session.rs:11-59](../../../cli/src/guard/tombstone/session.rs#L11),
   [feed.rs:38-54](../../../cli/src/hookio/feed.rs#L38),
-  [proto.rs:83-93](../../../cli/src/daemon/proto.rs#L83),
-  [Text/Guard.hs:21](../../../core/app/CE/Text/Guard.hs#L21)).
+  [proto.rs:85-95](../../../cli/src/daemon/proto.rs#L85),
+  [Text/Guard.hs:23](../../../core/app/CE/Text/Guard.hs#L23)).
 - **Stop / precommit / commitmsg** measure the whole changeset with an empty session (the
   Stop sees the session's diff at once), judge over the audit's own core link, and block only
   when three things agree — the tier is `deny`, the core said `over`, and the measurement was
@@ -301,8 +318,8 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   v2.32 step 5 those sentences and the block bit are the core's `audit` family, asked over the
   audit's own link with the paths as references
   ([audit/tombstone.rs:68-75](../../../cli/src/audit/tombstone.rs#L68),
-  [Audit/Document.hs:78-99](../../../core/app/CE/Audit/Document.hs#L78),
-  [Audit/Document.hs:120-143](../../../core/app/CE/Audit/Document.hs#L120),
+  [Audit/Document.hs:89-110](../../../core/app/CE/Audit/Document.hs#L89),
+  [Audit/Document.hs:138-161](../../../core/app/CE/Audit/Document.hs#L138),
   [precommit.rs:21-44](../../../cli/src/audit/precommit.rs#L21)). `ce commitmsg` exits 2
   when it cannot read the file it was handed — a gate that cannot see its input must say so —
   1 on a block, 0 otherwise ([commitmsg.rs:16-35](../../../cli/src/audit/commitmsg.rs#L16)).
@@ -318,8 +335,8 @@ the git-hook faces write theirs with `session_id` null; the PostToolUse leg's `s
 carries `file` and `tool_use_id` alone (0.11.0).
 No name text is ever written ([feed.rs:1-4](../../../cli/src/tombstone/feed.rs#L1),
 [feed.rs:9-80](../../../cli/src/tombstone/feed.rs#L9),
-[hookio.rs:96-115](../../../cli/src/hookio.rs#L96),
-[hookio.rs:145](../../../cli/src/hookio.rs#L145)). The feed is the FPR ledger's raw material
+[schema.rs:86-105](../../../cli/src/hookio/schema.rs#L86),
+[schema.rs:135](../../../cli/src/hookio/schema.rs#L135)). The feed is the FPR ledger's raw material
 and the evaluation set's; its shape is pinned by the observe golden (§9).
 
 ### 8. Residual risks, stated
@@ -383,7 +400,7 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
 **The FPR replay is the class's admission ticket** ([FPR-TOMBSTONE.md](../../FPR-TOMBSTONE.md)).
 `tombstone_replay` walks a git first-parent history as an edit stream — every commit one
 changeset, parent blob before and child blob after, the same `measure` the hooks run, the same
-`tombstone/1` judgment over one core link — and prints every seated site with the name it bound
+`tombstone/2` judgment over one core link — and prints every seated site with the name it bound
 and an excerpt, for arbitration
 ([tombstone_replay.rs:1-12](../../../cli/tests/it/tombstone_replay.rs#L1)). Two corpora: the
 last 400 commits of `requests` and this repository's whole history. Eleven rounds, each fixing

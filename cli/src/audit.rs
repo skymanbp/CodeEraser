@@ -9,6 +9,7 @@
 //! {"decision":"block","reason":...}; only deny mode uses it. WHAT
 //! changed lives in changes.rs (git's paths in ce's own vocabulary).
 
+mod cancel;
 mod changes;
 mod commitmsg;
 mod flow;
@@ -97,6 +98,7 @@ struct Gathered {
     changed: Vec<String>,
     dups: Option<verdict::Verdict>,
     tomb: Option<tombstone::Leg>,
+    cancel: Option<cancel::Leg>,
     /// The audit's core link, for what the face then says (speech.rs).
     link: Option<Link>,
 }
@@ -115,7 +117,7 @@ fn gather(
     let mode = crate::config::tier_of(&loaded, "observe");
     let cfg = loaded.as_ref().ok();
     let (mut net_loc, mut changed) = changes::diff(root, diff_tail)?;
-    let untracked = stop_untracked(root, event, cfg, &mut net_loc);
+    let untracked = changes::stop_untracked(root, event, cfg, &mut net_loc);
     changed.extend_from_slice(&untracked);
     // nothing changed = judged clean without a spawn (INFORMATION
     // never pays; the enforcement leg pays only when there is
@@ -130,43 +132,62 @@ fn gather(
         message,
         session,
     };
-    let (tombstone, similar, flow) = text_legs(root, &set, cfg, link.as_mut());
-    observe_log(
-        root,
-        AuditEvent {
-            event,
-            mode: &mode,
-            session,
-            net_loc,
-            changed: changed.len(),
-            dups: dups.as_ref().map(|v| v.dups),
-            fourclass,
-            tombstone: tombstone.as_ref().map(|t| t.feed.clone()),
-            similar,
-            flow,
-            skipped: None, // this leg MEASURED — see AuditEvent::skipped
-            unmeasured: crate::gitmodules::unseated(root),
-        },
-    );
+    let legs = text_legs(root, &set, cfg, link.as_mut());
+    let measured = AuditEvent {
+        event,
+        mode: &mode,
+        session,
+        net_loc,
+        changed: changed.len(),
+        dups: dups.as_ref().map(|v| v.dups),
+        fourclass,
+        skipped: None, // this leg MEASURED — see AuditEvent::skipped
+        unmeasured: crate::gitmodules::unseated(root),
+        ..AuditEvent::default()
+    };
+    observe_log(root, legs.event(measured));
     Some(Gathered {
         mode,
         net_loc,
         changed,
         dups,
-        tomb: tombstone,
+        tomb: legs.tomb,
+        cancel: legs.cancel,
         link,
     })
 }
 
+/// The legs that measure the changeset's text.
+struct TextLegs {
+    tomb: Option<tombstone::Leg>,
+    similar: Option<Value>,
+    flow: Option<Value>,
+    cancel: Option<cancel::Leg>,
+}
+
+impl TextLegs {
+    /// The audit's feed line with each leg's object in its key.
+    fn event<'a>(&self, ev: AuditEvent<'a>) -> AuditEvent<'a> {
+        AuditEvent {
+            tombstone: self.tomb.as_ref().map(|t| t.feed.clone()),
+            similar: self.similar.clone(),
+            flow: self.flow.clone(),
+            cancel: self.cancel.as_ref().map(|c| c.feed.clone()),
+            ..ev
+        }
+    }
+}
+
 /// The legs that measure the changeset's text, read in ONE git batch
 /// (none when nothing changed): tombstone on every event, the similar
-/// advisor on the Stop alone, flow on every event.
+/// advisor on the Stop alone, flow on every event, cancel on every event
+/// once `[cancel] tier` is declared.
 fn text_legs(
     root: &Path,
     set: &tombstone::Changeset,
     cfg: Option<&Config>,
     mut link: Option<&mut Link>,
-) -> (Option<tombstone::Leg>, Option<Value>, Option<Value>) {
+) -> TextLegs {
     let excludes = cfg.map_or(&[][..], |c| c.exclude.as_slice());
     let texts = (!set.changed.is_empty())
         .then(|| tombstone::loaded(root, set, excludes))
@@ -178,37 +199,21 @@ fn text_legs(
         .and_then(|(loaded, _)| similar::leg(root, loaded, link.as_deref_mut()));
     let flow = texts
         .as_ref()
-        .and_then(|(loaded, _)| flow::leg(loaded, link));
-    (tomb, similar, flow)
-}
-
-/// §4.2 promises the Stop audit covers Bash writes, but `git diff`
-/// cannot see a brand-new untracked file — the stop path merges them
-/// in, their lines into `net_loc`; the git-hook faces stay staged-only
-/// by design (nothing for any other event).
-fn stop_untracked(
-    root: &Path,
-    event: &str,
-    cfg: Option<&Config>,
-    net_loc: &mut i64,
-) -> Vec<String> {
-    if event != "stop_audit" {
-        return Vec::new();
-    }
-    let excludes = cfg.map(|c| c.exclude.clone()).unwrap_or_default();
-    match changes::untracked(root, &excludes) {
-        Some((n, files)) => {
-            *net_loc += n;
-            files
-        }
-        None => Vec::new(),
+        .and_then(|(loaded, _)| flow::leg(loaded, link.as_deref_mut()));
+    let changed = !set.changed.is_empty();
+    let cancel = cancel::leg(changed, texts.as_ref(), cfg, link);
+    TextLegs {
+        tomb,
+        similar,
+        flow,
+        cancel,
     }
 }
 
 /// One project's Stop audit: its observe line always, and the block
 /// reasons when a deny tier holds a failing verdict — the duplicate
-/// verdict at `[guard] mode`, the tombstone verdict at `[tombstone]
-/// tier` — said by the core (speech.rs) under the gated submodule's
+/// verdict at `[guard] mode`, the tombstone and cancel verdicts at
+/// their own tiers — said by the core (speech.rs) under the gated submodule's
 /// `mount` when it is one. The caller prints, so a gated submodule's
 /// verdict can ride the session's one Stop. A Stop that blocks nothing
 /// asks nothing: INFORMATION never pays a spawn.
@@ -256,12 +261,8 @@ fn unmeasured_stop(root: &Path, session: &str, skipped: Option<&str>) {
             changed: 0,
             // measuring nothing != failing to measure: only the latter
             dups: skipped.map(|_| 0),
-            fourclass: None,
-            tombstone: None,
-            similar: None,
-            flow: None,
             skipped,
-            unmeasured: Vec::new(),
+            ..AuditEvent::default()
         },
     );
 }

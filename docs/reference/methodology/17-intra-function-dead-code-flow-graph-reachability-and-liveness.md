@@ -20,7 +20,7 @@ face's `document/1` request, and the core spells them in ([Flow.hs:65-73](../../
 ### 1. The lowering — four tables per unit
 
 A unit is the scan's own unit (`scan::functions::extract`: the same kinds, names and order), and
-its body is the grammar's body field ([lower.rs:73](../../../cli/src/flow/lower.rs#L73)). The four
+its body is the grammar's body field ([lower.rs:81](../../../cli/src/flow/lower.rs#L81)). The four
 tables are the whole of what the core sees (the design booklet's §5.1,
 [analysis-track.md](../analysis-track.md)):
 
@@ -148,7 +148,7 @@ would produce — judges each over the daemon's core link (the additive `flow` r
 now 2.3.0, carrying the four tables exactly as `flow::wire::body` assembles them), places the
 findings through each side's legend and subtracts
 ([flow.rs:1-12](../../../cli/src/guard/flow.rs#L1), [flow.rs:36](../../../cli/src/guard/flow.rs#L36),
-[proto.rs:40](../../../cli/src/daemon/proto.rs#L40)). The subtraction is the guard's usual
+[proto.rs:42](../../../cli/src/daemon/proto.rs#L42)). The subtraction is the guard's usual
 novelty, applied to findings: a multiset difference keyed on (unit name, kind, variable name),
 the line left out so a finding the edit merely moves is not this write's doing
 ([flow.rs:135-139](../../../cli/src/guard/flow.rs#L135)). The class's condition is a
@@ -184,7 +184,7 @@ three units each (judged bits and dynamic counts included)
 hand-written cases of every kind, forty-seven contract refusals pinned by name, the cap and the
 skipped unit's counts ([FlowProps.hs:5-12](../../../core/test/FlowProps.hs#L5)), and six golden
 pairs pin the wire bytes, their requests lowered from real source since step 4
-([Spec.hs:124](../../../core/test/Spec.hs#L124)).
+([Spec.hs:125](../../../core/test/Spec.hs#L125)).
 
 A language's findings become verdicts only through its precision exam, registered in
 [EVAL-SET-FLOW.md](../../EVAL-SET-FLOW.md): the unit universe of one pinned corpus per language

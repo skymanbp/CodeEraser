@@ -8,6 +8,9 @@
 //! reason (rule 11).
 
 use super::build::Lowerer;
+/// A variable row's parameter flag bit and an access row's write mode
+/// (crate::cancel reads parameters and their reads off the tables).
+pub(crate) use super::build::{PARAM, WRITE};
 use super::finish::{finish, noreturn_in_file};
 use super::spec::spec;
 use crate::scan::functions;
@@ -52,6 +55,7 @@ pub struct Unit {
 
 /// What the integers stand for: for the faces and the exam, never the
 /// wire.
+#[derive(Default)]
 pub struct Legend {
     /// Each seq's 1-based (line, column); a synthetic statement takes
     /// the place of the source node it stands for.
@@ -62,6 +66,10 @@ pub struct Legend {
     /// Each seq's first source line, trimmed, at most 80 characters; a
     /// synthetic statement reads `<synthetic:…>`.
     pub stmt_text: Vec<String>,
+    /// Each seq's source node as a byte range: the node itself, a wrapper
+    /// already unwrapped; a synthetic statement's is the node it stands at
+    /// (crate::cancel reads a body's statements back to their nodes).
+    pub stmt_bytes: Vec<(usize, usize)>,
     /// Each v's name.
     pub var_name: Vec<String>,
     /// Each v's declaring place (a parameter's: the parameter).
@@ -71,14 +79,25 @@ pub struct Legend {
 /// The file's units lowered: None when the language has no flow table,
 /// no units when the text does not parse.
 pub fn lower_file(text: &str, lang: Lang) -> Option<Lowered> {
+    spec(lang)?;
+    match crate::scan::ast::parse_lang(text, lang) {
+        Some(tree) => lower_tree(&tree, text, lang),
+        None => Some(Lowered {
+            lang,
+            units: Vec::new(),
+            unlowered: Vec::new(),
+        }),
+    }
+}
+
+/// `lower_file` over a tree the caller already parsed from `text`
+/// (crate::cancel reads the same tree's nodes beside the tables).
+pub fn lower_tree(tree: &tree_sitter::Tree, text: &str, lang: Lang) -> Option<Lowered> {
     let flow = spec(lang)?;
     let mut out = Lowered {
         lang,
         units: Vec::new(),
         unlowered: Vec::new(),
-    };
-    let Some(tree) = crate::scan::ast::parse_lang(text, lang) else {
-        return Some(out);
     };
     let (root, src) = (tree.root_node(), text.as_bytes());
     let scan = crate::scan::spec::spec(lang);

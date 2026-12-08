@@ -11,6 +11,7 @@ module CE.Protocol (internalError, maxLineBytes, proto, respond) where
 
 import qualified CE.Arch as Arch
 import qualified CE.Audit as Audit
+import qualified CE.Cancel as Cancel
 import qualified CE.Candidates as Candidates
 import qualified CE.Similar.Rank as Rank
 import qualified CE.Similar.Bags as Bags
@@ -118,6 +119,7 @@ families =
   , Fam F.audit Audit.respond
   , Fam F.tombstone Tombstone.respond
   , Fam F.similar Similar.respond
+  , Fam F.cancel Cancel.respond
   , Fam F.query Query.respond
   , Fam F.flow Flow.respond
   , Fam F.merge Merge.respond

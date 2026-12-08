@@ -269,7 +269,7 @@ pub fn erase_log(root: &Path, core: &str) -> Result<Answer> {
 }
 
 /// The machine's own state and the tier of every guard class the hooks
-/// read (the write guard, flow, tombstone). Unlike every sibling it
+/// read (the write guard, flow, tombstone, cancel). Unlike every sibling it
 /// cannot fail: a core that will not answer IS the finding, and it
 /// rides inside the document (health::doctor).
 pub fn doctor(root: &Path, core: &str) -> Value {

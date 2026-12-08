@@ -5,6 +5,7 @@
 {"type":"probe_report","matches":[],"elapsed_ms":3}
 {"type":"four_class_report","report":{"degraded":null,"pairs":[]}}
 {"type":"tombstone_report","reply":{"counts":{"label":1,"prose":0,"rows":2},"over":false,"sites":[0]}}
+{"type":"cancel_report","reply":{"counts":{"commented":0,"rows":2,"shell":1},"over":false,"sites":[1]}}
 {"type":"flow_report","reply":{"counts":{"findings":1,"units":1},"findings":[[0,0,1,-1,1]]}}
 {"type":"document_report","reply":{"document":{},"exit":{"fail":false},"lines":[[0,"({})",{"$":["error",0]}]]}}
 {"type":"relocate_report","reply":{"all":false,"counts":{"rows":2},"relocated":[0]}}

@@ -4,6 +4,7 @@
 pub mod allow;
 pub mod arch;
 pub mod audit;
+pub mod cancel;
 pub mod churn;
 pub mod config;
 pub mod corelink;

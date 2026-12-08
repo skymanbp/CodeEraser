@@ -12,6 +12,7 @@
 //! sentence then is the one English fallback, which names the rules
 //! and why the core did not phrase them.
 
+use crate::cancel::leg::Place;
 use crate::daemon::client;
 use crate::daemon::proto::Request;
 use crate::document::{self, lines};
@@ -22,15 +23,8 @@ use std::path::Path;
 pub(super) use super::zone::Fence;
 
 mod rows;
+pub(super) use rows::Match;
 use rows::{budget_code, n, push, shown_rows};
-
-/// One duplicated region the probe matched.
-pub(super) struct Match {
-    pub file: String,
-    pub start: i64,
-    pub end: i64,
-    pub tokens: i64,
-}
 
 /// A rule that spoke, with what its sentence names.
 pub(super) enum Said {
@@ -79,6 +73,15 @@ pub(super) enum Said {
         kinds: u8,
         shown: Vec<Row>,
     },
+    /// The cancel class past its budget (plan v2.36 step 5): one kind's
+    /// `sites`, the first three shown — said through its own table.
+    Cancel {
+        kind: u8,
+        sites: usize,
+        budget: u32,
+        fence: Fence,
+        shown: Vec<Place>,
+    },
     /// The flow class: `novel` new findings, the first one named.
     FlowNovel {
         file: String,
@@ -100,6 +103,7 @@ impl Said {
             Said::Zone { .. } => "graded_zone",
             Said::Tombstone { .. } => "tombstone_over",
             Said::TombstoneInstructed { .. } => "tombstone_instructed",
+            Said::Cancel { .. } => "cancel",
             Said::FlowNovel { .. } => "flow_novel",
             Said::ConfigUnreadable(_) => "config_unreadable",
         }
@@ -143,6 +147,8 @@ struct Strings {
     match_files: Vec<String>,
     place_files: Vec<String>,
     units: Vec<String>,
+    cancel_say: Vec<[i64; 6]>,
+    cancel_places: Vec<[i64; 2]>,
     errors: Vec<String>,
     say: Vec<[i64; 7]>,
     matches: Vec<[i64; 4]>,
@@ -153,6 +159,21 @@ impl Strings {
     fn of(said: &[Said]) -> Self {
         let mut s = Strings::default();
         for x in said {
+            if let Said::Cancel {
+                kind,
+                sites,
+                budget,
+                fence,
+                shown,
+            } = x
+            {
+                let rows = shown.iter().map(|p| (&p.file, [0, n(p.line)]));
+                let first = shown_rows(&mut s.cancel_places, &mut s.place_files, rows);
+                let (k, b, f) = (i64::from(*kind), i64::from(*budget), *fence as i64);
+                s.cancel_say
+                    .push([k, n(*sites), b, f, first, n(shown.len())]);
+                continue;
+            }
             let row = s.row(x);
             s.say.push(row);
         }
@@ -165,6 +186,7 @@ impl Strings {
             Said::Duplicate { .. } | Said::Tombstone { .. } | Said::TombstoneInstructed { .. } => {
                 self.listed(said)
             }
+            Said::Cancel { .. } => unreachable!("Strings::of tables it apart"),
             Said::OverBudget {
                 file,
                 lines,
@@ -243,12 +265,17 @@ impl Strings {
     }
 
     /// The request: the tables, and the strings the references name,
-    /// one list per class.
+    /// one list per class (the cancel class's optional tables only when
+    /// it speaks, its files on `place_file`).
     fn body(self) -> Value {
-        document::Request::new("guard")
-            .range("files", self.files.len())
+        let mut req = document::Request::new("guard");
+        if !self.cancel_say.is_empty() {
+            req = req.rows("cancel_say", &self.cancel_say);
+            req = req.rows("cancel_places", &self.cancel_places);
+        }
+        req.range("files", self.files.len())
             .range("matches", self.matches.len())
-            .range("places", self.places.len())
+            .range("places", self.place_files.len())
             .range("units", self.units.len())
             .range("errors", self.errors.len())
             .rows("say", &self.say)

@@ -34,13 +34,9 @@ use crate::tombstone::instruct::Binding;
 use crate::tombstone::{self, HASH_CAP, Judgment, PairText, Policy, wire};
 use std::path::Path;
 
-/// What the leg leaves for the hook: the feed line to append once the
-/// decision is known, and the class's reason at its own tier when the
-/// condition holds.
-pub(super) struct Pending {
-    pub line: serde_json::Value,
-    pub speak: Option<(&'static str, Said)>,
-}
+/// What the leg leaves for the hook (guard.rs `Pending`): the class's
+/// reason at its own tier when the condition holds.
+pub(super) type Pending = super::Pending<Option<(&'static str, Said)>>;
 
 /// Measure and judge one Write/Edit. Scope is the budget rule's (a
 /// judged language, inside the config's walk) and the applied text is
@@ -149,11 +145,7 @@ pub(super) fn record(root: &Path, env: &Envelope, pending: Option<Pending>, deci
     let Some(mut p) = pending else {
         return;
     };
-    p.line["applied"] = match decided {
-        "deny" => serde_json::json!(false),
-        "ask" => serde_json::Value::Null,
-        _ => serde_json::json!(true),
-    };
+    p.line["applied"] = super::applied_of(decided);
     super::feed(root, env, p.line);
 }
 

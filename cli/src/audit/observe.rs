@@ -10,6 +10,7 @@ use std::path::Path;
 /// One Stop-audit / precommit / commitmsg observe entry. A struct rather than
 /// positional parameters: the old signature was already past the
 /// scan's fn-params limit of 5.
+#[derive(Default)]
 pub(super) struct AuditEvent<'a> {
     pub event: &'a str,
     pub mode: &'a str,
@@ -40,6 +41,12 @@ pub(super) struct AuditEvent<'a> {
     /// `findings`, `kinds` by name, `judged`, or `degraded` naming why
     /// the core did not judge; ABSENT when no changed file holds a unit.
     pub flow: Option<serde_json::Value>,
+    /// WRITER CONTRACT — OPTIONAL, additive (0.16.0): the cancel class's
+    /// object on every audit line (audit/cancel.rs) — `rows`, `judged`
+    /// (`sites`, `commented`, `shell`, `over`) or `judged.degraded`,
+    /// `degraded_pairs` / `unparsed` / `unread_pairs` when any; ABSENT
+    /// when `[cancel] tier` is undeclared (the class is off).
+    pub cancel: Option<serde_json::Value>,
     /// WRITER CONTRACT — OPTIONAL, additive: present only on a
     /// stop_audit line whose audit measured NOTHING, where the
     /// net_loc / changed_files / dup_blocks zeros are placeholders,
@@ -83,6 +90,9 @@ pub(super) fn observe_log(root: &Path, ev: AuditEvent) {
     }
     if let Some(f) = ev.flow {
         line["flow"] = f;
+    }
+    if let Some(c) = ev.cancel {
+        line["cancel"] = c;
     }
     crate::hookio::observe_append(root, ev.session, line);
 }

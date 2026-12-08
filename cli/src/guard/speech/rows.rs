@@ -1,7 +1,15 @@
 //! The `say` rows' small helpers (split from speech.rs at plan v2.36
 //! step 3, ahead of the 300-line wall): counts as row integers, the
 //! shown lists as rows, a refused budget write's kind code, a
-//! string's reference index.
+//! string's reference index; the probe's match as a `say` row reads it.
+
+/// One duplicated region the probe matched.
+pub(in crate::guard) struct Match {
+    pub file: String,
+    pub start: i64,
+    pub end: i64,
+    pub tokens: i64,
+}
 
 /// A count or a line as a row integer.
 pub(super) fn n(x: usize) -> i64 {

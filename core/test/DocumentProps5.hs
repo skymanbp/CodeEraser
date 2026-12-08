@@ -150,7 +150,7 @@ vetoed r = case (familyOf r, replyObjWith respond r) of
     , -- since the dead-file amendment (v2.35 5B) a listed file fails
       -- nothing by itself: a degraded run, or a root the gate blocks
       ("deadcode", \x -> fact "check" == 1 && (at x "degraded" /= Just Null || any (\d -> at d "blocking" == Just (Bool True)) (items x "dead")))
-    , ("audit", const (and [fact "git" == 1, fact "unreadable" == 0, tomb || dups]))
+    , ("audit", const (and [fact "git" == 1, fact "unreadable" == 0, tomb || cancel || dups]))
     , ("scan", \x -> not (null (items x "failed")))
     , ("dedup", const (fact "check" == 1 && fact "fail" == 1))
     , ("docdup", \x -> fact "check" == 1 && not (null (items x "dups")))
@@ -160,6 +160,10 @@ vetoed r = case (familyOf r, replyObjWith respond r) of
     ]
   tomb = case ints (path ["rows", "tomb"] r) of
     [[1, _, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
+    _ -> False
+  -- the cancel leg (plan v2.36 step 5) blocks as the tombstone leg does
+  cancel = case ints (path ["rows", "cancel"] r) of
+    [[1, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
     _ -> False
   dups = fact "mode" == 3 && case ints (path ["rows", "dups"] r) of
     [[_, 1]] -> True

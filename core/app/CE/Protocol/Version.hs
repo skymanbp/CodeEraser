@@ -10,13 +10,12 @@ module CE.Protocol.Version (majorMatches, majorOf, maxLineBytes, proto) where
 
 -- | Protocol version spoken by this server (single source together
 -- with cli/src/corelink.rs::PROTO — contracts/VERSIONING.md §1).
--- 10.1.0 = plan v2.36 step 2 (additive): the definition package's
--- `tombstone` table gains the instruction reading's vocabulary
--- (CE.Lang.Common.Prose `tombstone3`: the remove, avoid and keep
--- frames, the particles, the quote pairs, the generic floors, the
--- caps, the object marker, the list joiners and the clause breaks);
--- the package's digest moves with it. Every family answers as
--- before.
+-- 10.2.0 = plan v2.36 step 5 (additive): the family `cancel/1`
+-- (CE.Cancel) judges kinds 0 `commented` and 4 `shell`; the
+-- definition package gains a `cancel` table per language
+-- (`inert_string`, `stub_statements`, `fixed_signature`;
+-- CE.Lang.Cancel), so the package's digest moves with it. Every other
+-- family answers as before.
 -- The per-version
 -- ledger lives in contracts/VERSIONING.md and nowhere else; only
 -- THIS version's entry stays beside the constant. The reason the
@@ -24,7 +23,7 @@ module CE.Protocol.Version (majorMatches, majorOf, maxLineBytes, proto) where
 -- (cli/src/corelink.rs::PROTO) -- it is not repeated here.
 
 proto :: String
-proto = "10.1.0"
+proto = "10.2.0"
 
 -- | The request line's byte ceiling, checked by "CE.Protocol" before any
 -- JSON parse, so a hostile oversized line is never decoded. It is a

@@ -30,6 +30,12 @@ pub struct Unit {
     pub kind: i64,
 }
 
+/// A code unit's cross-version key: its name and arity (crate::cancel
+/// pairs a unit's two snapshots by it and its anchor).
+pub fn key(f: &functions::FnUnit<'_>) -> String {
+    format!("{}/{}", f.name, f.params)
+}
+
 pub fn segments(text: &str, lang: Lang) -> Vec<Unit> {
     // the prose-only arm (plan v2.30 step 5b-8) declares nothing: no
     // line of plain text is a heading, none a unit
@@ -72,7 +78,7 @@ pub fn node_segments<'t>(
             .into_iter()
             .map(|f| {
                 let unit = Unit {
-                    key: format!("{}/{}", f.name, f.params),
+                    key: key(&f),
                     start_line: f.start_line,
                     end_line: f.end_line,
                     vis: visibility::bits(f.node, src, lang),

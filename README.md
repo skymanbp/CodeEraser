@@ -137,10 +137,10 @@ Every capability reaches the CLI, the GUI and the plugin with its MCP server, or
 | machine state and guard-class tiers | — | `ce doctor` | `doctor`, `doctor_report` | MCP `doctor` |
 | update check | — | `ce update` | `update`, `update_check` | MCP `update_check`, `/codeeraser:update`, hook `SessionStart` |
 | update apply | — | `ce update --yes` | `update`, `update_apply` | — the plugin's copy is re-pinned by `/plugin update codeeraser` |
-| write-time guard | — | `ce probe --hook` (guard · flow · tombstone) | — hooks are the plugin's face; flow and tombstone judge the write inside the hook, so no report family of their own — their tiers ride every face's doctor | hook `PreToolUse` |
+| write-time guard | — | `ce probe --hook` (guard · flow · tombstone · cancel) | — hooks are the plugin's face; flow, tombstone and cancel judge the write inside the hook, so no report family of their own — their tiers ride every face's doctor | hook `PreToolUse` |
 | asked-write settlement | — | `ce settle --hook` | — hooks are the plugin's face | hook `PostToolUse` |
 | prompt instruction reading (fingerprints only) | — | `ce prompt --hook` | — hooks are the plugin's face | hook `UserPromptSubmit` |
-| stop audit / git hooks | — | `ce audit --hook` (guard · flow · tombstone), `ce precommit` (guard · flow · tombstone), `ce commitmsg` (guard · flow · tombstone) | — hooks are the plugin's face; precommit and commitmsg are git's; tombstone judges the changeset inside them, its tier on every face's doctor | hook `Stop` |
+| stop audit / git hooks | — | `ce audit --hook` (guard · flow · tombstone · cancel), `ce precommit` (guard · flow · tombstone · cancel), `ce commitmsg` (guard · flow · tombstone · cancel) | — hooks are the plugin's face; precommit and commitmsg are git's; tombstone and cancel judge the changeset inside them, their tiers on every face's doctor | hook `Stop` |
 | session health line | — | `ce health --hook` | — hooks are the plugin's face | hook `SessionStart` |
 | project daemon | — | `ce daemon`, `ce ping` | — started lazily by every face | — |
 | read-only report server | — | `ce mcp` | — the plugin registers it | `.mcp.json` |
@@ -153,13 +153,13 @@ Every capability reaches the CLI, the GUI and the plugin with its MCP server, or
 
 ## Tech stack and philosophy
 
-![Architecture: the repository is parsed and fingerprinted by the Rust measurement side (tree-sitter, the SQLite fingerprint index kept warm by a per-project daemon, the reference graph, git windows), crosses one NDJSON wire of sixteen families to the Haskell judgment core with its policy shipped as data, and the same reports are rendered by five faces: terminal, GUI, MCP server, Claude Code hooks, CI](docs/assets/architecture.en.svg)
+![Architecture: the repository is parsed and fingerprinted by the Rust measurement side (tree-sitter, the SQLite fingerprint index kept warm by a per-project daemon, the reference graph, git windows), crosses one NDJSON wire of seventeen families to the Haskell judgment core with its policy shipped as data, and the same reports are rendered by five faces: terminal, GUI, MCP server, Claude Code hooks, CI](docs/assets/architecture.en.svg)
 
 <sub>Zoom and pan this diagram at [codeeraser.dev/#architecture](https://codeeraser.dev/#architecture).</sub>
 
 - **Rust <!--ce:tool:rust#v-->1.94.1<!--/ce-->** (edition <!--ce:tool:edition#name-->2024<!--/ce-->): tree-sitter <!--ce:tool:tree_sitter#vminor-->0.27<!--/ce--> with <!--ce:count:grammars#word-->twelve<!--/ce--> grammars, rusqlite <!--ce:tool:rusqlite#vminor-->0.40<!--/ce--> (index schema <!--ce:ver:schema.index#digits-->17<!--/ce--> / GRAPH_REV <!--ce:ver:graph_rev#digits-->28<!--/ce--> / MENTION_REV <!--ce:ver:mention_rev#digits-->4<!--/ce-->), a per-project daemon.
 - **Haskell (GHC <!--ce:tool:ghc#v-->9.14.1<!--/ce-->)**: `ce-core`, every judgment family. **Tauri <!--ce:tool:tauri#digits-->2<!--/ce-->**: the GUI over the same crate.
-- **One wire:** NDJSON over stdio (proto <!--ce:ver:proto#v-->10.1.0<!--/ce-->, <!--ce:count:families#word-->sixteen<!--/ce--> families); the daemon speaks its own protocol (<!--ce:ver:daemon#v-->2.5.0<!--/ce-->).
+- **One wire:** NDJSON over stdio (proto <!--ce:ver:proto#v-->10.2.0<!--/ce-->, <!--ce:count:families#word-->seventeen<!--/ce--> families); the daemon speaks its own protocol (<!--ce:ver:daemon#v-->2.6.0<!--/ce-->).
 - **Design rules:** ADR-001 … ADR-009 (Rust frontend, parse layer in Rust, lazy daemon, cheap PreToolUse, two clone layers, shrink-only ratchet, pinned distribution, policy as Haskell data, derived documentation facts) in [DEVELOPMENT_PLAN](docs/DEVELOPMENT_PLAN.md).
 - **Philosophy.** Measure in Rust, decide and write in Haskell, print everywhere else. Nothing asks a model anything; hooks fail open and say so; documentation is generated or gated, including the <!--ce:count:booklets#word-->nineteen<!--/ce-->-booklet [methodology](docs/reference/methodology.md), and every push runs the <!--ce:count:gates#word-->seven<!--/ce--> product gates on this tree.
 

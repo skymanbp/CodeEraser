@@ -40,7 +40,12 @@ doc = spoken T.catalogue lines' (const blocked) (docFamily "audit" "" statement 
 -- erased, budget, tier, over, unread pairs, bounded pairs] (no row: no
 -- leg) with the shown `places` [i, line, kind]; `instructed` (plan
 -- v2.36 step 3, optional) the sites only an instruction made [count,
--- kinds (1 remove, 2 avoid, 3 both; 0 with no site), overInstructed].
+-- kinds (1 remove, 2 avoid, 3 both; 0 with no site), overInstructed];
+-- `cancel` (plan v2.36 step 5, optional: the class is off unless
+-- declared) the cancel leg [state (1 judged, 2 degraded:
+-- `cancel_error`), sites, commented, shell, budget, tier, over, unread
+-- pairs, bounded pairs] with the shown `cancel_places` [i, line, kind
+-- (0 commented, 4 shell)], whose files ride the `places` range.
 statement :: String
 statement =
   "range blocks\nrange places\nrange errors\n\
@@ -49,12 +54,14 @@ statement =
   \rows net 1 judged -\nrows dups 2 judged - -\nrows blocks 6 judged blocks - - - - -\n\
   \rows tomb 10 judged - - - - - - - - - -\nrows places 3 judged places - -\n\
   \rows instructed 3 judged - - -\noptional instructed\n\
+  \rows cancel 9 judged - - - - - - - - -\nrows cancel_places 3 judged places - -\n\
+  \optional cancel cancel_places\nref cancel_error\n\
   \ref block_a blocks\nref block_b blocks\nref place_file places\nref error errors\nref mount\nref message\n"
 
 checked :: DocReq -> Maybe String
 checked req =
   asum
-    [ asum [single req t | t <- ["net", "dups", "tomb", "instructed"]]
+    [ asum [single req t | t <- ["net", "dups", "tomb", "instructed", "cancel"]]
     , if fact req "face" > 2 then Just "facts: face is not 0..2" else Nothing
     , bits req ["git", "unreadable", "mounted"]
     , if fact req "mode" > 3 then Just "facts: mode is not 0..3" else Nothing
@@ -65,6 +72,10 @@ checked req =
     , codes req "places" 2 0 (toInteger (length kindNames) - 1)
     , codes req "instructed" 1 0 3
     , codes req "instructed" 2 0 1
+    , codes req "cancel" 0 1 2
+    , codes req "cancel" 5 0 3
+    , codes req "cancel" 6 0 1
+    , asum [Just "cancel_places: not a cancel kind" | [_, _, k] <- rows req "cancel_places", k /= 0, k /= 4]
     , case rows req "tomb" of
         [2 : _] | range req "errors" < 1 -> Just "tomb: degraded without an error"
         _ -> Nothing
@@ -82,6 +93,13 @@ tombBlocks req = case tomb req of
   Just [1, _, _, _, _, _, 3, 1, unread, bounded] -> unread + bounded == 0
   _ -> False
 
+-- | The cancel leg blocks as the tombstone leg does: judged, deny
+-- tier, the core's `over`, a whole measurement.
+cancelBlocks :: DocReq -> Bool
+cancelBlocks req = case rows req "cancel" of
+  [[1, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
+  _ -> False
+
 dupBlocks :: DocReq -> Bool
 dupBlocks req = fact req "mode" == 3 && fmap (take 1 . drop 1) (dups req) == Just [1]
 
@@ -96,7 +114,7 @@ instructedWarns req = case (tomb req, rows req "instructed") of
 
 -- | The Stop blocks / the commit is refused.
 blocked :: DocReq -> Bool
-blocked req = fact req "git" == 1 && fact req "unreadable" == 0 && (tombBlocks req || dupBlocks req)
+blocked req = fact req "git" == 1 && fact req "unreadable" == 0 && (tombBlocks req || cancelBlocks req || dupBlocks req)
 
 lines' :: Say -> Value -> DocReq -> [Line]
 lines' say _ req
@@ -105,12 +123,12 @@ lines' say _ req
   | face == 0 = case reasons of
       first : rest | flag req "mounted" -> map (line 0) (say "mount" [R (ref "mount" []), P first] : rest)
       rs -> map (line 0) rs
-  | otherwise = map (line 0) (summary <> [instructedWarn | instructedWarns req] <> [tombReason | tombBlocks req] <> [duplicate])
+  | otherwise = map (line 0) (summary <> cancelSummary say req faceWord <> [instructedWarn | instructedWarns req] <> [tombReason | tombBlocks req] <> cancelReasons say req subject <> [duplicate])
  where
   face = fact req "face"
   faceWord = W (if face == 2 then "commitmsg" else "precommit")
   net = case rows req "net" of [[n]] -> n; _ -> 0
-  reasons = [dupReason | dupBlocks req] <> [tombReason | tombBlocks req]
+  reasons = [dupReason | dupBlocks req] <> [tombReason | tombBlocks req] <> cancelReasons say req subject
   dupReason = say "dup_reason" [P subject, N (maybe 0 (sum . take 1) (dups req)), W (signed net), P (join "; " (map block (rows req "blocks"))), P dupTail]
   dupTail = say (if face == 0 then "dup_tail_stop" else "dup_tail_git") []
   block r = case r of
@@ -141,4 +159,34 @@ lines' say _ req
     Nothing -> say "staged_degraded" [faceWord, N (fact req "changed"), W (signed net)]
     Just (0 : _) -> say "staged" [faceWord, N (fact req "changed"), W (signed net)]
     Just _ -> dupReason
-  tierWord = nameOf (words "observe warn ask deny")
+
+-- | A tier code's word (0 observe, 1 warn, 2 ask, 3 deny).
+tierWord :: Integer -> String
+tierWord = nameOf (words "observe warn ask deny")
+
+-- | The cancel leg's shown sites of the kinds `ks`, `file:line` each.
+cancelShown :: Say -> DocReq -> [Integer] -> Piece
+cancelShown say req ks = join "; " [say "cancel_place" [R (ref "place_file" [i]), N l] | [i, l, k] <- rows req "cancel_places", k `elem` ks]
+
+-- | The cancel leg's reasons when it blocks, one per kind with sites,
+-- each under the face's `subject`.
+cancelReasons :: Say -> DocReq -> Piece -> [Piece]
+cancelReasons say req subject = case rows req "cancel" of
+  [[_, _, commented, shell, budget, _, _, _, _]]
+    | cancelBlocks req ->
+        [say "cancel_reason_commented" [P subject, N commented, N budget, P (cancelShown say req [0])] | commented > 0]
+          <> [say "cancel_reason_shell" [P subject, N shell, N budget, P (cancelShown say req [4])] | shell > 0]
+  _ -> []
+
+-- | The git-hook faces' cancel summary: the degraded line, or the sites
+-- with the incomplete note when the measurement was not whole.
+cancelSummary :: Say -> DocReq -> Fill -> [Piece]
+cancelSummary say req faceWord = case rows req "cancel" of
+  [2 : _] -> [say "cancel_degraded" [faceWord, R (ref "cancel_error" [])]]
+  [[1, sites, commented, shell, _, tier, _, unread, bounded]]
+    | sites > 0 ->
+        [ join "" $
+            say "cancel_sites" [faceWord, N sites, N commented, N shell, P (cancelShown say req [0, 4]), W (tierWord tier)]
+              : [say "incomplete" [P (say "unread" [N unread, N bounded])] | unread + bounded > 0]
+        ]
+  _ -> []

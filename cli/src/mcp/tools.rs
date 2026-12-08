@@ -173,7 +173,7 @@ pub const TOOLS: &[Tool] = &[
         "doctor",
         doctor,
         "This machine's state (ce.doctor-report schema): ce-core handshake, the tier \
-         of every guard class the hooks read (the write guard, flow, tombstone), index \
+         of every guard class the hooks read (the write guard, flow, tombstone, cancel), index \
          freshness, daemon, degraded-run counter. The daemon is asked without being \
          started."
     ),

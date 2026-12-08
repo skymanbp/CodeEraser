@@ -146,7 +146,7 @@ Numeric details that are policy, not taste:
   duplicates take `-N` suffixes in document order ([md_slug.rs:62-66](../../../cli/src/graph/ladder/md_slug.rs#L62)).
   A setext heading — a paragraph under `===` or `---` — slugs like an ATX one, its lines joined, from
   its first row ([md_head.rs:30-61](../../../cli/src/graph/ladder/md_head.rs#L30)), and the section units
-  read the same headings ([units.rs:174-193](../../../cli/src/fourclass/units.rs#L174)) — plan v2.30 step 5b.
+  read the same headings ([units.rs:180-199](../../../cli/src/fourclass/units.rs#L180)) — plan v2.30 step 5b.
   Raw-HTML anchors (`<a name=…>`, `<a id=…>`, `<h1..6 id=…>`) enter the set verbatim, the tag read across
   lines and its attribute with or without spaces around `=`, quoted or bare
   ([md_head.rs:126-150](../../../cli/src/graph/ladder/md_head.rs#L126)); a fragment is percent-decoded

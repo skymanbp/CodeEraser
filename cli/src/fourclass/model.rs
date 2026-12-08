@@ -36,6 +36,24 @@ pub struct ChangedLines {
     pub added: Vec<usize>,
 }
 
+impl ChangedLines {
+    /// The unchanged lines as the diff aligns them, 1-based `(before,
+    /// after)` pairs in order: the lines neither side reports changed,
+    /// paired in turn — an edit script keeps both sides' unchanged
+    /// lines in one order, so the k-th of each is one line
+    /// (crate::cancel reads which line a kept line was).
+    pub fn kept(&self, before_lines: usize, after_lines: usize) -> Vec<(usize, usize)> {
+        let unchanged = |n: usize, changed: &[usize]| -> Vec<usize> {
+            (1..=n)
+                .filter(|l| changed.binary_search(l).is_err())
+                .collect()
+        };
+        let before = unchanged(before_lines, &self.removed);
+        let after = unchanged(after_lines, &self.added);
+        before.into_iter().zip(after).collect()
+    }
+}
+
 // Clone: the batch delta merges onto a COPY so its error path can
 // return the untouched pure-L1 result (review 2026-08-20 #5).
 #[derive(Clone, Debug)]

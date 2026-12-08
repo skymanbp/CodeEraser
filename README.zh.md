@@ -137,10 +137,10 @@ warn invoicer/report.py:1 file-lines = 35（上限 30）[invoicer/report.py]
 | 本机状态与守卫类档位 | — | `ce doctor` | `doctor`, `doctor_report` | MCP `doctor` |
 | 更新检查 | — | `ce update` | `update`, `update_check` | MCP `update_check`, `/codeeraser:update`, hook `SessionStart` |
 | 更新执行 | — | `ce update --yes` | `update`, `update_apply` | — 插件副本由 `/plugin update codeeraser` 重钉 |
-| 写入时守卫 | — | `ce probe --hook` (guard · flow · tombstone) | — 钩子即插件之面；flow 与 tombstone 在钩子里判这次写入，故无自己的报告家族——它们的档位随每一面的 doctor 出示 | hook `PreToolUse` |
+| 写入时守卫 | — | `ce probe --hook` (guard · flow · tombstone · cancel) | — 钩子即插件之面；flow、tombstone 与 cancel 在钩子里判这次写入，故无自己的报告家族——它们的档位随每一面的 doctor 出示 | hook `PreToolUse` |
 | ask 档写入的落地记录 | — | `ce settle --hook` | — 钩子即插件之面 | hook `PostToolUse` |
 | 提示指令读取（只记指纹） | — | `ce prompt --hook` | — 钩子即插件之面 | hook `UserPromptSubmit` |
-| Stop 审计 / git 钩子 | — | `ce audit --hook` (guard · flow · tombstone), `ce precommit` (guard · flow · tombstone), `ce commitmsg` (guard · flow · tombstone) | — 钩子即插件之面；precommit 与 commitmsg 挂在 git 里；tombstone 在其中判改动集，档位见每一面的 doctor | hook `Stop` |
+| Stop 审计 / git 钩子 | — | `ce audit --hook` (guard · flow · tombstone · cancel), `ce precommit` (guard · flow · tombstone · cancel), `ce commitmsg` (guard · flow · tombstone · cancel) | — 钩子即插件之面；precommit 与 commitmsg 挂在 git 里；tombstone 与 cancel 在其中判改动集，档位见每一面的 doctor | hook `Stop` |
 | 会话健康行 | — | `ce health --hook` | — 钩子即插件之面 | hook `SessionStart` |
 | 项目 daemon | — | `ce daemon`, `ce ping` | — 每一面惰性启动 | — |
 | 只读报告服务器 | — | `ce mcp` | — 插件自行注册 | `.mcp.json` |
@@ -153,13 +153,13 @@ warn invoicer/report.py:1 file-lines = 35（上限 30）[invoicer/report.py]
 
 ## 技术栈与哲学
 
-![架构图：仓库由 Rust 度量侧解析并取指纹（tree-sitter、由逐项目 daemon 保温的 SQLite 指纹索引、引用图、git 窗口），经一条十六个家族的 NDJSON wire 进入 Haskell 判决核（策略作为数据随之发布），同一批报告由五张面孔渲染：终端、GUI、MCP 服务器、Claude Code hooks、CI](docs/assets/architecture.zh.svg)
+![架构图：仓库由 Rust 度量侧解析并取指纹（tree-sitter、由逐项目 daemon 保温的 SQLite 指纹索引、引用图、git 窗口），经一条十七个家族的 NDJSON wire 进入 Haskell 判决核（策略作为数据随之发布），同一批报告由五张面孔渲染：终端、GUI、MCP 服务器、Claude Code hooks、CI](docs/assets/architecture.zh.svg)
 
 <sub>在 [codeeraser.dev/zh/#architecture](https://codeeraser.dev/zh/#architecture) 可缩放、拖动查看此图。</sub>
 
 - **Rust <!--ce:tool:rust#v-->1.94.1<!--/ce-->**（edition <!--ce:tool:edition#name-->2024<!--/ce-->）：tree-sitter <!--ce:tool:tree_sitter#vminor-->0.27<!--/ce--> 与<!--ce:count:grammars#word-->十二<!--/ce-->套语法、rusqlite <!--ce:tool:rusqlite#vminor-->0.40<!--/ce-->（索引 schema <!--ce:ver:schema.index#digits-->17<!--/ce--> / GRAPH_REV <!--ce:ver:graph_rev#digits-->28<!--/ce--> / MENTION_REV <!--ce:ver:mention_rev#digits-->4<!--/ce-->）、逐项目 daemon。
 - **Haskell（GHC <!--ce:tool:ghc#v-->9.14.1<!--/ce-->）**：`ce-core`，每个判决家族。**Tauri <!--ce:tool:tauri#digits-->2<!--/ce-->**：同一 crate 之上的 GUI。
-- **一条 wire：** stdio 上的 NDJSON（proto <!--ce:ver:proto#v-->10.1.0<!--/ce-->，<!--ce:count:families#word-->十六<!--/ce-->个家族）；daemon 讲自己的协议（<!--ce:ver:daemon#v-->2.5.0<!--/ce-->）。
+- **一条 wire：** stdio 上的 NDJSON（proto <!--ce:ver:proto#v-->10.2.0<!--/ce-->，<!--ce:count:families#word-->十七<!--/ce-->个家族）；daemon 讲自己的协议（<!--ce:ver:daemon#v-->2.6.0<!--/ce-->）。
 - **设计规则：** ADR-001 … ADR-009（Rust 前端、解析层归 Rust、懒启动 daemon、廉价 PreToolUse、两层克隆、只收紧的棘轮、钉扎分发、策略即 Haskell 数据、文档事实派生）见 [DEVELOPMENT_PLAN](docs/DEVELOPMENT_PLAN.md)。
 - **哲学。** 在 Rust 里度量，在 Haskell 里裁决并成文，在其余一切面上印出。不问模型任何事；钩子失败开放并明说；文档要么生成要么门控，包括<!--ce:count:booklets#word-->十九<!--/ce-->册[方法学](docs/reference/methodology.md)；每次 push 都在这棵树上跑<!--ce:count:gates#word-->七<!--/ce-->道产品门。
 

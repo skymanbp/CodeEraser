@@ -71,14 +71,14 @@
         <text x="866" y="492">兼容性证据</text>
       </g>
       <g font-size="10" fill="#8593ad">
-        <text x="66" y="513">proto 10.1.0 · SemVer</text>
+        <text x="66" y="513">proto 10.2.0 · SemVer</text>
         <text x="66" y="528">主版本不合即拒绝</text>
         <text x="66" y="543">次版本字段只加不改</text>
         <text x="66" y="558">整数行 · 文本只走本机管道</text>
         <text x="66" y="573">只过类下标，不过类名与 glob</text>
 
         <text x="338" y="513">hello 发现</text>
-        <text x="338" y="528">十六个判决家族：fourclass · graph · clone · docdup</text>
+        <text x="338" y="528">十七个判决家族：fourclass · graph · clone · docdup</text>
         <text x="338" y="543">verdict · scan · structure · trend · erase · audit · tombstone</text>
         <text x="338" y="558">similar · query · flow · merge · arch</text>
         <text x="338" y="573">每个家族有自己的请求/结果形状与有界拒绝</text>
