@@ -10129,14 +10129,14 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Wire/Budget.hs|7576925b04e49067|0": {
     "target": "../../../core/app/CE/Wire/Budget.hs",
-    "line": 46,
-    "end": 50,
+    "line": 45,
+    "end": 49,
     "text": "-- | The changeset's condition: strictly more sites than the declared"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Wire/Budget.hs|7a70861c9e19da1c|0": {
     "target": "../../../core/app/CE/Wire/Budget.hs",
-    "line": 52,
-    "end": 61,
+    "line": 51,
+    "end": 60,
     "text": "-- | A budgeted family's responder: the shared knobbed cascade"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/test/TombstoneProps.hs|897b6f6807378652|0": {

@@ -246,10 +246,10 @@ the knobbed-table cascade `trend/2` minted, by way of the budgeted shell it shar
 `cancel/1`: rows and knob rows count against one cap together, the first malformed row in
 request order is the offence, else the first malformed knob
 ([Wire.hs:195-220](../../../core/app/CE/Wire.hs#L195),
-[Budget.hs:52-61](../../../core/app/CE/Wire/Budget.hs#L52),
+[Budget.hs:51-60](../../../core/app/CE/Wire/Budget.hs#L51),
 [Tombstone.hs:42-57](../../../core/app/CE/Tombstone.hs#L42)). The judgment is three lines
 ([Cost.hs:64-91](../../../core/app/CE/Tombstone/Cost.hs#L64),
-[Budget.hs:46-50](../../../core/app/CE/Wire/Budget.hs#L46),
+[Budget.hs:45-49](../../../core/app/CE/Wire/Budget.hs#L45),
 [Tombstone.hs:77-83](../../../core/app/CE/Tombstone.hs#L77)):
 
     site(kind, marks, names)  ⇔  names ≥ minName  ∧  (kind ≠ kindProse  ∨  marks ≥ minMarks)

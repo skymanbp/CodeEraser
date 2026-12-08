@@ -684,3 +684,6 @@ V9 改了 `cli/src/flow/access_write.rs` 与 `cli/src/flow/format.rs`（字符�
 
 ## 发版前清理之后：十份精度册第七次重生成（2026-11-14）
 发版前清理动了出处门读的三处：`cli/src/flow/wire.rs` 的一句注释（缺 `flow/1` 能力的核按版本偏斜点名，在 `LOWERING` 里）、`cli/src/scan/lang.rs`（`Lang::document()` 读语言行的 document 列）与 `cli/src/scan/walk.rs`（输入路径的唯一读法 `walk::typed` 挂在这里；两者在 `ANSWERED_BY` 里）。判分没有理由移动。处置同第六次：**不退役**——生成器经 `CE_FLOW_OUT` 写到树外，十份在语言精度册退役提交的干净树上逐语言生成、齐了一次放回，`stage` 一直是 `scored`。**读数**：十份在 b0761843（语言精度册退役提交）的干净树上生成、`dirty = false`，与上一代逐份比对只差 `generated_from.commit` 一项（2edb9f10 → b0761843，`ce` 仍 1.9.2），`per_kind` / `gate` / `judged` 与每行判分逐字节同。
+
+## 残留轨步 5 之后：十份精度册第八次退役并重生成（2026-12-08）
+cancel 类的 kind 4 读 flow 的降表，步 5 因此动了出处门读的五处：`LOWERING` 里的 `cli/src/flow/build.rs`、`finish.rs`、`lower.rs`、`tree_jumps.rs`（单元语句的字节区间与降表树留给 cancel 读，判决与发现不变）和 `ANSWERED_BY` 里的 `cli/src/scan/functions.rs`（匿名单元的名字成了常量 `ANONYMOUS`）；cancel 的定义表另立 `CE.Lang.Cancel`，各语言的 `Flow.hs` 回到基底字节。判分没有理由移动。处置按两提交：第一个提交退役十份、`stage` 翻回 `audited`；第二个提交把十份在第一个提交的干净克隆上逐语言生成（生成器经 `CE_FLOW_OUT` 写到树外，测试子仓就位，考题语料是钉定提交上的只读克隆），齐了一次放回，`stage` 翻回 `scored`。**读数**：十份 `dirty = false`，与退役的那一份逐份比对只差 `generated_from` 两项（`commit` b0761843 → 车道的退役提交，`ce` 1.9.2 → 1.10.3），`per_kind` / `gate` / `judged` 与每行判分逐字节同。
