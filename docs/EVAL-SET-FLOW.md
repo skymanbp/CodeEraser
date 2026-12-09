@@ -687,3 +687,32 @@ V9 改了 `cli/src/flow/access_write.rs` 与 `cli/src/flow/format.rs`（字符�
 
 ## 残留轨步 5 之后：十份精度册第八次退役并重生成（2026-12-08）
 cancel 类的 kind 4 读 flow 的降表，步 5 因此动了出处门读的五处：`LOWERING` 里的 `cli/src/flow/build.rs`、`finish.rs`、`lower.rs`、`tree_jumps.rs`（单元语句的字节区间与降表树留给 cancel 读，判决与发现不变）和 `ANSWERED_BY` 里的 `cli/src/scan/functions.rs`（匿名单元的名字成了常量 `ANONYMOUS`）；cancel 的定义表另立 `CE.Lang.Cancel`，各语言的 `Flow.hs` 回到基底字节。判分没有理由移动。处置按两提交：第一个提交退役十份、`stage` 翻回 `audited`；第二个提交把十份在第一个提交的干净克隆上逐语言生成（生成器经 `CE_FLOW_OUT` 写到树外，测试子仓就位，考题语料是钉定提交上的只读克隆），齐了一次放回，`stage` 翻回 `scored`。**读数**：十份 `dirty = false`，与退役的那一份逐份比对只差 `generated_from` 两项（`commit` b0761843 → 车道的退役提交，`ce` 1.9.2 → 1.10.3），`per_kind` / `gate` / `judged` 与每行判分逐字节同。
+
+## 计划 v2.36 步 7 后续：flow 降表两次提交与 c / cpp / java / lua / rust 的新代（2026-12-09）
+降表规则（设计册 `docs/reference/analysis-track.md` §5.1 第 12–17 条）落在两个提交：`01fe58ac`（F1、F2、R2、R3a、R3b、R5、R6、R8、R9a–d、R10、R11、R12）与 `f16a854b`（R13、R14、R15、S1、S2）。两次都按「池动了才出新代」走（§13 第 28 条）：每次在降表提交的干净树上重算十一份宇宙，逐（单元，格）比候选池，池动了的门出下一代、全部题交给新的盲判，池没动的门留原代、只重生成精度册。两次的精度册都在仓外生成、拷入，`dirty = false`。
+
+### 第一轮：c 2、cpp 3、java 2、rust 3（读法 3）
+- **抽样**（`76829624`，生成在 `01fe58ac` 的干净树上）：c v2 122 题、cpp v3 118、java v2 125、rust v3 119。按题身份与上一代比：c 共有 121、新 1、去 1；cpp 共有 95、新 23、去 39；java 共有 125、去 15；rust 共有 119。「未用局部量、产品报」一格在 cpp 与 java 空：上一代这一格的十五题分别是类类型的局部量（cpp，R5）与名字以 `unused` / `ignored` 开头的局部量（java，R9b），新降表不再报它们。
+- **盲判**（`76b0c3c8`）：484 题、二十批，每批一个新的独立判者，只读自己的批文件与钉住克隆，读法 3（`prompt.rs` 的 `READINGS_TEXT` 加 `READINGS_3_TEXT`）；没有 `cannot_tell`。与上一代共有的 460 题（c 121、cpp 95、java 125、rust 119）上，新判者的真值与旧判者逐题相同。
+- **第一次读数**（`76b0c3c8` 的干净树，生成到仓外、未入库）：cpp 类 1 读 `fail`——误报 1 条，`fmt:include/fmt/core.h:1421` 的 `begin`（`return {++begin, kind};`：前缀自增的值被用到，写之后有读）；漏报 2 条，`include/fmt/core.h:1311` 的 `prev` 与 `test/scan.h:401` 的 `prev_digit`（初值被 do-while 体覆盖，车道之前就有）。c v2 与 java v2 三门皆 `vacuous`、无误报，rust v3 三门 `vacuous`。c v2、cpp v3、java v2 的精度册没有入库，这三代没有计分；它们的宇宙、样本与审阅档留在库里作记录。
+- **主会话撤回的两次认可**：考题之前，主会话把那一行 cpp 与 gson `GsonTypeAdapterTest.java:121`（`return new AtomicInteger(--intValue);`）都认作对的发现；盲评表明前者是误报，存值规则 R13 把两条都去掉了。
+
+### 第二轮：c 3、cpp 4、java 3、lua 2（读法 4）
+- **抽样**（`3e1ba991`，生成在 `f16a854b` 的干净树上）：c v3 122 题、cpp v4 122、java v3 128、lua v2 146。按题身份与上一代比：c 共有 117、新 5、去 5；cpp 共有 114、新 8、去 4；java 共有 125、新 3；lua 共有 142、新 4。
+- **盲判**（`68507312`）：518 题、二十二批，每批一个新的通用代理，只拿到自己批文件的路径、只读那个文件和它点名的源码树，工具只有 Read / Grep / Glob / Write；读法 4（再加 `READINGS_4_TEXT`：存值、后测循环、Python 的循环 `else`）；没有 `cannot_tell`。与上一代共有的 498 题（c 117、cpp 114、java 125、lua 142）上，真值逐题相同；新出的 20 题全答 `reachable`。17 道共有题的理由与上一代判者逐字相同（c 1、cpp 8、java 8、lua 0），都是零散的单题、引的是同一行源码，没有整批雷同。
+- **精度**（`79de4b12`，生成在 `68507312` 的干净树上；每格 tp / fp / fn / tn）：
+
+| 语言 | 档 | 题 | 类 0 | 类 1 | 类 2 | 类 3（顾问） | 门 0 / 1 / 2 | judged |
+|---|---|---|---|---|---|---|---|---|
+| c | `flow-precision-c-v3.json` | 122 | 0 / 0 / 0 / 45 | 0 / 0 / 0 / 45 | 0 / 0 / 0 / 15 | 2 / 0 / 0 / 15 | vacuous / vacuous / vacuous | true |
+| cpp | `flow-precision-cpp-v4.json` | 122 | 0 / 0 / 0 / 45 | 4 / 0 / 0 / 41 | 0 / 0 / 0 / 15 | 2 / 0 / 0 / 15 | vacuous / pass / vacuous | true |
+| java | `flow-precision-java-v3.json` | 128 | 0 / 0 / 0 / 38 | 0 / 0 / 0 / 45 | 0 / 0 / 0 / 15 | 15 / 0 / 0 / 15 | vacuous / vacuous / vacuous | true |
+| lua | `flow-precision-lua-v2.json` | 146 | 1 / 0 / 0 / 40 | 3 / 0 / 1 / 41 | 15 / 0 / 0 / 15 | 15 / 0 / 0 / 15 | pass / pass / pass | true |
+
+  cpp 上一读数的误报没了，两条登记的漏报找到了（R13 与 R14）。「未用局部量、产品报」一格在 cpp 与 java 仍空（类 2 读 `vacuous`），原因同第一轮。lua 漏 1 条：`src/luarocks/fetch.lua:248` 的 `errcode`，第 1 代漏的也是这一行；判者是对的，这个存储只因两个条件相关（`cachefile` 有值即 `file` 有值，第 257 行被跳过、函数返回文件）才是死的，条件排除掉的那条路在图上仍在、读到第 262 行。族判的是控制流图上的路径，不是能真正执行的路径：这里只会少报、不会误报（设计册 §5.1 立场）。
+
+### 留原代的门
+python v1、typescript v2、tsx v1、go v1、r v2 在两次降表提交下样本逐行相同，精度册各重生成两次（`76829624`、`3e1ba991`），与退役的那一份只差 `generated_from`，没有一个答案移动；lua v1 在第一次也是这样，第二次池动了、出第 2 代。rust v3（第一轮的新代）的精度册在 `3e1ba991` 首次生成：三门 `vacuous`、类 3 为 7 / 0 / 0 / 15，与第一次读数逐格相同。十门至此都是 `scored`，1,122 题上任何一类都没有误报。
+
+### 已发布的 1.10.3
+1.10.3 对一个 `else` 里 `return`、循环体里没有 `break` 的 Python `for … else` / `while … else`，把 `else:` 那一行报成不可达（本机装的 1.10.3 在探针文件上读出两条：`for` 与 `while` 各一）：那是降表为 `else` 造的标签，不是代码。S1 修掉了它。

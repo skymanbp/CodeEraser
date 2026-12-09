@@ -30,13 +30,13 @@ tables are the whole of what the core sees (the design booklet's §5.1,
   statement just before or one of its ancestors, refused by name otherwise since v2.35 —
   [Tree.hs:97-106](../../../core/app/CE/Flow/Tree.hs#L97)), sixteen kinds
   (block, stmt, if, loop, switch, case, try, catch, finally, return, throw, break, continue, goto,
-  label, no-return call), five flag bits (has-else, infinite, fallthrough, dynamic, empty) and the
+  label, no-return call), six flag bits (has-else, infinite, fallthrough, dynamic, empty, synthetic) and the
   jump target in `aux`;
 - `vars=[[u, v, declSeq, flags]]` — locals and parameters, four flag bits (param, captured,
   ignored, address-taken);
 - `uses=[[u, seq, v, mode]]` — the accesses in evaluation order: read, write or read-write.
 
-Eleven lowering rules decide what the integers say, one table per language beside its `LangSpec`
+Seventeen lowering rules decide what the integers say, one table per language beside its `LangSpec`
 (Python, TypeScript and TSX, Rust, Go, C, C++, Java, Lua, R). Three of them carry the family's
 safety argument. The no-return calls are a closed name list matched literally at the top of an
 expression statement, and a receiver-dependent name (Go's `t.Fatal`) stays out: a missed exit
@@ -46,7 +46,8 @@ verdicts negate the existence of a path and a conditional exit only adds paths; 
 the one unconditional exit made of arms that all leave, and its casualty is a missed finding, never
 a false one. A unit the measuring side cannot read — an evaluator call (`eval`, `exec`, `load`,
 R's `assign` and `get`), a preprocessor conditional inside a C-family body whose two arms would
-be lowered as consecutive, a computed `goto`, `asm`, `setjmp` — carries the dynamic flag and is
+be lowered as consecutive, a computed `goto`, `asm`, `setjmp`, a call to a jump macro of its own
+file, a statement among a call's arguments or inside a GNU statement expression — carries the dynamic flag and is
 skipped whole by the core and counted ([Flow.hs:58-59](../../../core/app/CE/Flow.hs#L58)). A unit
 whose tree cannot be lowered to the contract's shape is not sent (`unlowered`); a unit the core
 still refuses by name is mapped back from the refusal's row, dropped, and the batch asked again,
@@ -75,10 +76,13 @@ paths — the direction in which a verdict can be lost, never invented.
 
 ### 3. Reachability — `unreachable` (kind 0)
 
-A breadth-first walk from the entry ([Reach.hs:15](../../../core/app/CE/Flow/Reach.hs#L15)). The
+A breadth-first walk from the entry ([Reach.hs:16](../../../core/app/CE/Flow/Reach.hs#L16)). The
 statements it never visits are reported as maximal runs of consecutive seqs; since the numbering
 is pre-order, an unreachable statement's whole subtree is one run and an `if` after a `return`
-is one finding, not one per line ([Reach.hs:26](../../../core/app/CE/Flow/Reach.hs#L26)).
+is one finding, not one per line ([Reach.hs:30](../../../core/app/CE/Flow/Reach.hs#L30)). A run is
+trimmed at both ends of the statements the lowering made up (flag 5: its labels, a post-test loop's
+exit and its test on a constant), and a run left empty is no finding: a `while (0)` after a body that
+always leaves, or the label after a Python loop's `else` when the loop holds no `break`, is not code.
 
 ### 4. Liveness — `dead_store` (kind 1), `unused_local` (kind 2), `unused_param` (kind 3)
 
@@ -104,7 +108,7 @@ cannot show, so no tier, mask or gate ever reads it as a verdict
 
 The four tables are one dimension against one cap, 524,288 rows; crossing it answers a complete
 degraded reply — no findings, the counts, `flow_too_large` — since a request the core refused to
-judge licenses nothing ([Cost.hs:51](../../../core/app/CE/Flow/Cost.hs#L51),
+judge licenses nothing ([Cost.hs:52](../../../core/app/CE/Flow/Cost.hs#L52),
 [Contract.hs:47](../../../core/app/CE/Flow/Contract.hs#L47), [Flow.hs:41-46](../../../core/app/CE/Flow.hs#L41)).
 The measuring side plans its batches under the same cap, and a single unit heavier than it is
 refused by name rather than split ([wire_batch.rs:41](../../../cli/src/flow/wire_batch.rs#L41)).
@@ -139,7 +143,7 @@ mask holds the languages whose precision doc passed the gate of §8. Step 4's co
 Python, TSX, Go, C, Java, Lua and R; commit E then fixed the lowering those docs answer by and
 retired all ten; commit G regenerated the ten docs on the fixed lowering (a second exam
 generation for C++, R, Rust and TypeScript) and every language reads judged, so the mask holds
-all ten — since plan v2.32 step 2 the set is the definition package's `flow_judged` column ([mod.rs:35-45](../../../cli/src/flow/mod.rs#L35), [Common.hs:53-56](../../../core/app/CE/Lang/Common.hs#L53), [Document.hs:76-83](../../../core/app/CE/Flow/Document.hs#L76)); since plan v2.33 step 11a the rule is stated once, in the core, and every finding row carries its judged bit as a sixth column ([wire.rs:36-41](../../../cli/src/flow/wire.rs#L36)).
+all ten — since plan v2.32 step 2 the set is the definition package's `flow_judged` column ([mod.rs:40-50](../../../cli/src/flow/mod.rs#L40), [Common.hs:53-56](../../../core/app/CE/Lang/Common.hs#L53), [Document.hs:76-83](../../../core/app/CE/Flow/Document.hs#L76)); since plan v2.33 step 11a the rule is stated once, in the core, and every finding row carries its judged bit as a sixth column ([wire.rs:36-41](../../../cli/src/flow/wire.rs#L36)).
 
 ### 7. The guard class — novel findings at write time
 
@@ -196,14 +200,19 @@ and at least one true positive), `vacuous` (no positive in the sample to find, s
 on zero false positives over the negatives) and `silent` (positives present and none reported,
 not admitted); a language is judged when kinds 0, 1 and 2 each pass or are vacuous, kind 3 is
 recorded only, and recall is recorded and not gated. The frozen exams hold 1,549 files and
-27,118 units across ten languages, 792 of them dynamic, and 1,142 questions in the current
+27,118 units across ten languages, 814 of them dynamic, and 1,122 questions in the current
 generations (1,197 in the first); the first ten precision docs admitted Python, TSX, Go, C, Java,
 Lua and R, and every false positive the other three carried was attributed in the registry to the
 lowering or to a disputed truth, none to the core — commit E fixed those lowering classes and
 retired the ten docs, and commit G's ten docs on the fixed lowering (four of them second-generation
 exams, judged again under the batch prompt's language readings) admitted all ten languages with no
-false positive in kinds 0–2; the one advisory false positive left, a C++ pointer-to-member call
-`(w.*cb)(args...)` whose `cb` the lowering never reads, is registered for the next lowering. A replay
+false positive in kinds 0–2. Plan v2.36's flow follow-up added the design booklet's lowering rules
+12 to 17 in two lowering commits; the candidate pools of C, C++, Java, Lua and Rust moved, those
+exams took new generations judged by fresh reviewers (C 3, C++ 4, Java 3 and Lua 2 under the
+readings' fourth text, Rust 3 under the third), the other five kept theirs with identical samples,
+and the ten precision docs read no false positive in any kind; the one miss is a Lua dead store
+two correlated conditions hide, since the family judges paths of the graph, not feasible
+executions. A replay
 ledger over each exam corpus's last 400 first-parent commits reads, per language, how often a
 finding disappears with its unit's next edit (a true positive) or survives it (a false stop,
 strict reading), both readings recorded.
@@ -214,7 +223,7 @@ strict reading), both readings recorded.
   read is never judged in part; the count is in every report and every feed line.
 - **`unused_param` is advice forever.** No tier and no mask entry turns it into a verdict.
 - **Haskell is not a flow language.** No `FlowSpec` table exists for it (nor for Markdown or
-  HTML), so its files lower to no units ([spec.rs:219-222](../../../cli/src/flow/spec.rs#L219)).
+  HTML), so its files lower to no units ([spec.rs:290-293](../../../cli/src/flow/spec.rs#L290)).
 - **The judgment is intra-procedural.** A store read only through a callee's side effect the
   graph cannot see is covered by the address-taken and captured exemptions, not by a call model.
 

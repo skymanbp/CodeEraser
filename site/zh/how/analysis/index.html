@@ -83,11 +83,12 @@ eval   : 逐层半朴素求值，建在惰性位掩码索引上；元组的第�
   <pre>tables : stmts [u, seq, parent, kind, flags, aux] · vars [u, v, declSeq, flags] · uses [u, seq, v, mode]
 cfg    : 结构化种类展开；try 体的每条语句都可能到达每个 catch；
          有 finally 时，体与 catch 里的语句还可能经它向外抛出；每个 try 一个 finally 汇合点
-kind 0 : unreachable  = 入口无路径可达，每段极大连续 seq 一条发现
+kind 0 : unreachable  = 入口无路径可达，每段极大连续 seq 一条发现，
+         段的两端剪掉降表自造的语句
 kind 1 : dead_store   = 下次写或出口之前没有路径读到的写（反向活性）
 kind 2 : unused_local = 无读 · kind 3 : unused_param = 无读（顾问，从不判决）
 skip   : 含动态语句的单元不做部分判决，只计数</pre>
-  <details class="more"><summary>推导与常数</summary><p class="note">每语言一张 <code>FlowSpec</code> 表，把十个语言（Python、TypeScript 与 TSX、Rust、Go、C、C++、Java、Lua、R）的每个单元降成四张整数表。核建控制流图，从入口走可达性、反向求活性到不动点，答回 <code>[unit, kind, seq, var, seqEnd]</code> 行。近似只加路径（finally 是一个汇合点、后继取待续目标的并集；表达式位置的出口不降表），所以只会漏报、不会捏造。语言的盲评精度考题在门读的每一类零误报才算判决：十个都获准判决（门读的每一类都过或空过——样本里没有阳性也没有误报），C++、R、Rust、TypeScript 用第二代考题；未用形参处处只是顾问。守卫类 <code>[flow] tier</code> 出厂 observe，按（单元，种类，变量）的多重集差数新增，挪位置的不算。</p>
+  <details class="more"><summary>推导与常数</summary><p class="note">每语言一张 <code>FlowSpec</code> 表，把十个语言（Python、TypeScript 与 TSX、Rust、Go、C、C++、Java、Lua、R）的每个单元降成四张整数表。核建控制流图，从入口走可达性、反向求活性到不动点，答回 <code>[unit, kind, seq, var, seqEnd]</code> 行。近似只加路径（finally 是一个汇合点、后继取待续目标的并集；表达式位置的出口不降表），所以只会漏报、不会捏造。语言的盲评精度考题在门读的每一类零误报才算判决：十个都获准判决（门读的每一类都过或空过——样本里没有阳性也没有误报），C、C++、Java、Lua、R、Rust、TypeScript 用后来的考题代；未用形参处处只是顾问。守卫类 <code>[flow] tier</code> 出厂 observe，按（单元，种类，变量）的多重集差数新增，挪位置的不算。</p>
   <ul class="consts">
     <li><b>rowCap</b> 524288</li>
     <li><b>schema</b> ce.flow-report/0.1.0</li>

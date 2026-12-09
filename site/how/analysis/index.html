@@ -107,7 +107,8 @@ eval   : semi-naive per stratum over lazy bitmask indexes; the first derivation 
 cfg    : structured kinds unfolded; a try body's every statement may reach each catch;
          with a finally, body and catch statements may also throw on out through it;
          one finally hub per try
-kind 0 : unreachable  = no path from the entry, one finding per maximal run of seqs
+kind 0 : unreachable  = no path from the entry, one finding per maximal run of seqs,
+         trimmed at both ends of the statements the lowering made up
 kind 1 : dead_store   = a write no path reads before the next write or the exit (backward liveness)
 kind 2 : unused_local = no read · kind 3 : unused_param = no read (advice, never judged)
 skip   : a unit with a dynamic statement is not judged in part, and counted</pre>
@@ -118,7 +119,7 @@ skip   : a unit with a dynamic statement is not judged in part, and counted</pre
   over the pending targets; expression-position exits are not lowered), so a finding can be missed,
   never invented. A language is judged once its blind precision exam shows no false positive in a gated
   kind: all ten are admitted (each gated kind passes or is vacuous — no positive in the sample and no
-  false positive), C++, R, Rust and TypeScript on a second exam generation; an unused parameter stays
+  false positive), C, C++, Java, Lua, R, Rust and TypeScript on later exam generations; an unused parameter stays
   advice everywhere. The guard class <code>[flow] tier</code> ships at observe; novel findings are a multiset
   difference on (unit, kind, variable), so a moved finding does not count.</p>
   <ul class="consts">

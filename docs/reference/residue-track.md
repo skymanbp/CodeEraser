@@ -239,7 +239,7 @@ feed 行（`ce.observe/0.15.0`，事件 `instruct`；只在读到框、保全句
 | 8 | 全量文档：方法学册 14 改、新册 20、README 双语、官网、plugin README、ce-toml、CHANGELOG | 文档门 |
 | 9 | 发版 1.11.0 | 标准发版链 |
 
-步 6 读出一处 flow 自己的误报：一个同文件里定义的宏，宏体里有 `break`，flow 把它之后的代码判为执行不到。另开一条 flow 车道修：调用同一文件里体内含跳转的函数式宏的单元，flow 不判；动的是 flow 降表，十份 flow 精度册按两提交协议重生成。
+步 6 读出一处 flow 自己的误报：一个同文件里定义的宏，宏体里有 `break`，flow 把它之后的代码判为执行不到。后续的 flow 车道修掉了它：调用同一文件里体内含跳转的宏的单元，flow 不判（`docs/reference/analysis-track.md` §5.1 第 12 条 F1 / F2）；同一车道按逐条读出的误报加了另外的降表规则（同节第 12–17 条），c、cpp、java、lua、rust 的 flow 考题出了新代、十份 flow 精度册重生成（`docs/EVAL-SET-FLOW.md`），cancel 五种 kind 在三份留出切片上的 20 个站点前后逐字节相同（`docs/FPR-RESIDUE.md`）。
 
 步 1 先于一切规则代码：每种行先有语料与样本，再有规则（v2.30「考题先于阶梯」的同一条纪律）。步 5 / 6 与步 2–4 的冲突面隔离（不同模块），可并行。
 

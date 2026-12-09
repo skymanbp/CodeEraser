@@ -2468,8 +2468,8 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang.hs|3deecfb8d7add250|0": {
     "target": "../../../core/app/CE/Lang.hs",
-    "line": 166,
-    "end": 170,
+    "line": 168,
+    "end": 172,
     "text": ", (\"docdup.min_doc_tokens\", toJSON Doc.minDocTokens)"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common.hs|4bff64707e0d1aba|0": {
@@ -11597,14 +11597,14 @@
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/flow/mod.rs|d94b3f6a0ebc4477|0": {
     "target": "../../../cli/src/flow/mod.rs",
-    "line": 35,
-    "end": 45,
+    "line": 40,
+    "end": 50,
     "text": "/// The languages whose flow findings are judged, not advised, as a"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/flow/spec.rs|319494f634313359|0": {
     "target": "../../../cli/src/flow/spec.rs",
-    "line": 219,
-    "end": 222,
+    "line": 290,
+    "end": 293,
     "text": "/// The table of a language whose units the family lowers (§5.3): the"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/flow/wire.rs|82bc4f47b1bb25e9|0": {
@@ -11745,7 +11745,7 @@
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Cost.hs|49828cb959cf10bd|0": {
     "target": "../../../core/app/CE/Flow/Cost.hs",
-    "line": 51,
+    "line": 52,
     "text": "rowCap :: Integer"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Document.hs|2136c600ab188a42|0": {
@@ -11796,15 +11796,15 @@
     "line": 34,
     "text": "liveIn :: Unit -> Cfg -> IM.IntMap IS.IntSet"
   },
+  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Reach.hs|1d5ac77d9a9f518c|0": {
+    "target": "../../../core/app/CE/Flow/Reach.hs",
+    "line": 30,
+    "text": "runs :: (Int -> Bool) -> Int -> IS.IntSet -> [(Int, Int)]"
+  },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Reach.hs|892a15c653d7d74a|0": {
     "target": "../../../core/app/CE/Flow/Reach.hs",
-    "line": 15,
+    "line": 16,
     "text": "reachable :: Cfg -> IS.IntSet"
-  },
-  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Reach.hs|f59e0b8faf17ac37|0": {
-    "target": "../../../core/app/CE/Flow/Reach.hs",
-    "line": 26,
-    "text": "runs :: Int -> IS.IntSet -> [(Int, Int)]"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../core/app/CE/Flow/Tree.hs|894b4135ed34d7ba|0": {
     "target": "../../../core/app/CE/Flow/Tree.hs",
