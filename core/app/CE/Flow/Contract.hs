@@ -73,7 +73,7 @@ stmtShape = rowCheck "stmt" "malformed stmt (need [u,seq,parent,kind,flags,aux])
     [u, sq, parent, kind, flags, aux]
       | any (< 0) [u, sq, aux] || parent < -1 || kind < 0 || flags < 0 -> Just "negative stmt value"
       | kind > toInteger kindCeil -> Just "unknown kind"
-      | flags > stmtFlagCeil -> Just "flags outside five bits"
+      | flags > stmtFlagCeil -> Just "flags outside six bits"
     _ -> past row
 
 -- | [u, v, declSeq, flags]: declSeq may be −1 (a parameter).

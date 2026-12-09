@@ -220,6 +220,7 @@ data FlowSpec = FlowSpec
   , flJumpWords, flJumpOpaque :: Kinds
   , flJumpRepeats, flJumpSites, flMacroArgs :: Pairs
   , flMacroArgStatements :: Kinds
+  , flStatementExprs :: Pairs
   , flMacroParams :: Pairs
   , flMacroLocals :: Bool
   , flTemplateReads :: [(String, Kinds)]
@@ -229,6 +230,7 @@ data FlowSpec = FlowSpec
   , flExitReads :: Kinds
   , flIgnoredCatches, flIgnoredPrefixes :: Kinds
   , flIgnoredAnnotations :: Triples
+  , flValueYields, flValueFlow :: Triples
   }
   deriving stock (Eq, Generic)
   deriving (Blank, FromJSON, ToJSON) via Row 2 FlowSpec

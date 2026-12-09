@@ -123,8 +123,11 @@ impl Lowerer<'_> {
     }
 
     /// A node made now, placed later (a label the lowering of what
-    /// comes before it must already aim at).
+    /// comes before it must already aim at): it stands for no source
+    /// text of its own, so it is flagged SYNTHETIC.
     pub(super) fn detached(&mut self, kind: i64, at: Node<'_>, text: &str) -> usize {
-        self.synth(Some(usize::MAX), kind, at, text)
+        let n = self.synth(Some(usize::MAX), kind, at, text);
+        self.flag(n, super::build::SYNTHETIC);
+        n
     }
 }

@@ -63,6 +63,7 @@ flow2 =
   \  {kind = 'assignment_statement', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \  {kind = 'receive_statement', op = '=', left = 'left', right = 'right'},\n\
   \]\n\
+  \# No R13 rows: Go's assignment and `x++` are statements, no value flows on.\n\
   \update_kinds = [['inc_statement', '*'], ['dec_statement', '*']]\n\
   \conditional_ctx = [['binary_expression', 'right', ['&&', '||']]]\n\
   \capture_kinds = ['func_literal']\n\

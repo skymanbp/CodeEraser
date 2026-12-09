@@ -49,7 +49,8 @@ caseOf header body = Case name request (table '=') refusal
 
 -- | Kinds: 0 block 1 stmt 2 if 3 loop 4 switch 5 case 6 try 7 catch
 -- 8 finally 9 return 10 throw 11 break 12 continue 13 goto 14 label
--- 15 noreturn; stmt flags 1 else 2 infinite 4 fallthrough 8 dynamic;
+-- 15 noreturn; stmt flags 1 else 2 infinite 4 fallthrough 8 dynamic
+-- 16 empty 32 synthetic;
 -- var flags 1 param 2 captured 4 ignored 8 address; modes 0 read
 -- 1 write 2 readwrite; findings 0 unreachable 1 dead store 2 unused
 -- local 3 unused param. The findings kinds, one each:
@@ -91,7 +92,8 @@ judgmentsA =
   \= 0 2 0 1 0\n\
   \= 0 3 -1 0 -1\n"
 
--- | try / catch / finally, the loops and the switch.
+-- | try / catch / finally, the loops and the switch; the synthetic
+-- trim of an unreachable run.
 judgmentsB :: String
 judgmentsB =
   "# try, catch, finally: every body statement may reach the catch, so the read after the try is reachable and the store before the return live\n\
@@ -150,7 +152,22 @@ judgmentsB =
   \v 0 0 0 0\n\
   \x 0 0 0 1\n\
   \x 0 2 0 1\n\
-  \x 0 4 0 0\n"
+  \x 0 4 0 0\n\
+  \# a lone synthetic statement past a return is no finding\n\
+  \s 0 0 -1 9 0 0\n\
+  \s 0 1 -1 14 32 0\n\
+  \# an unreachable run is trimmed of synthetic statements at both ends\n\
+  \s 0 0 -1 9 0 0\n\
+  \s 0 1 -1 14 32 0\n\
+  \s 0 2 -1 1 0 0\n\
+  \s 0 3 -1 14 32 0\n\
+  \= 0 0 2 -1 2\n\
+  \# a synthetic statement inside an unreachable run stays inside it\n\
+  \s 0 0 -1 9 0 0\n\
+  \s 0 1 -1 1 0 0\n\
+  \s 0 2 -1 14 32 0\n\
+  \s 0 3 -1 1 0 0\n\
+  \= 0 0 1 -1 3\n"
 
 -- | continue, goto and label, the exemptions, the dynamic skip (the
 -- table's last case, which FlowProps also reads for its counts).

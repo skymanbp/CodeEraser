@@ -64,6 +64,10 @@ flow2 =
   \  {kind = 'augmented_assignment', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \  {kind = 'named_expression', left = 'name', right = 'value'},\n\
   \]\n\
+  \# R13: a named expression yields the value stored (assignment is a\n\
+  \# statement); an expression statement drops it.\n\
+  \value_yields = [['named_expression', '', 'always']]\n\
+  \value_flow = [['expression_statement', '*', 'drop'], ['parenthesized_expression', '*', 'pass']]\n\
   \conditional_ctx = [['boolean_operator', 'right', []], ['conditional_expression', '*', []]]\n\
   \default_arg_fields = [['default_parameter', 'value'], ['typed_default_parameter', 'value']]\n\
   \capture_kinds = ['lambda', 'class_definition', 'generator_expression']\n"

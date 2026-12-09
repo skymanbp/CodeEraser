@@ -32,8 +32,8 @@ rowShapes =
   \s 0 0 -2 1 0 0\n\
   \! stmt 0: unknown kind\n\
   \s 0 0 -1 16 0 0\n\
-  \! stmt 0: flags outside five bits\n\
-  \s 0 0 -1 1 32 0\n\
+  \! stmt 0: flags outside six bits\n\
+  \s 0 0 -1 1 64 0\n\
   \! var 0: malformed var (need [u,v,declSeq,flags])\n\
   \v 0 0 -1\n\
   \! var 0: negative var value\n\

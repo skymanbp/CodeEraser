@@ -42,6 +42,7 @@ flow =
   \yield_kinds = ['yield_statement']\n\
   \noreturn = ['System.exit']\n\
   \const_true = [['true', '']]\n\
+  \const_false = [['false', '']]\n\
   \int_kinds = ['decimal_integer_literal']\n\
   \params = [['formal_parameter', 'name'], ['spread_parameter', '@variable_declarator/name']]\n\
   \decls = [\n\
@@ -66,6 +67,13 @@ flow2 =
   \  {kind = 'assignment_expression', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \]\n\
   \update_kinds = [['update_expression', '*']]\n\
+  \# R13: an assignment and a prefix update yield the value stored; an\n\
+  \# expression statement or a for's init / update slot drops it.\n\
+  \value_yields = [['assignment_expression', '', 'always'], ['update_expression', '', 'prefix']]\n\
+  \value_flow = [\n\
+  \  ['expression_statement', '*', 'drop'], ['parenthesized_expression', '*', 'pass'],\n\
+  \  ['for_statement', 'init', 'drop'], ['for_statement', 'update', 'drop'],\n\
+  \]\n\
   \conditional_ctx = [\n\
   \  ['binary_expression', 'right', ['&&', '||']],\n\
   \  ['ternary_expression', 'consequence', []], ['ternary_expression', 'alternative', []],\n\

@@ -1,7 +1,8 @@
 //! The writes of one statement (plan v2.31 step 4 A2; §5.1 rule 9):
 //! assignment rows read their value before writing the target,
 //! updates read-write, macro and binder rows bind through the scope
-//! stack, and a member, index or deref target reads its base.
+//! stack, and a member, index or deref target reads its base. A store
+//! whose value flows on is read right after it (R13, value.rs).
 
 use super::build::{Lowerer, RW, WRITE};
 use super::rows::Mode;
@@ -41,25 +42,33 @@ impl Lowerer<'_> {
             Mode::ReadWrite => RW,
             Mode::Outer => return true,
         };
-        for l in self.at(node, &row.left, &others) {
-            self.target(l, mode);
-        }
+        let targets = self.at(node, &row.left, &others);
+        self.store(node, &targets, mode);
         true
     }
 
     pub(super) fn update(&mut self, node: Node<'_>) -> bool {
-        let Some((_, pos)) = self
-            .flow
-            .update_kinds
-            .iter()
-            .find(|(k, _)| k == node.kind())
-        else {
+        let Some(targets) = self.row_at(&self.flow.update_kinds, node) else {
             return false;
         };
-        for t in self.at(node, pos, &[]) {
-            self.target(t, RW);
-        }
+        self.store(node, &targets, RW);
         true
+    }
+
+    /// The nodes at the position a (kind, position) table gives `node`'s
+    /// kind, or None when no row names it.
+    fn row_at<'t>(&self, rows: &[(String, String)], node: Node<'t>) -> Option<Vec<Node<'t>>> {
+        let (_, pos) = rows.iter().find(|(k, _)| k == node.kind())?;
+        Some(self.at(node, pos, &[]))
+    }
+
+    /// The targets written, then the value stored read where `node`
+    /// hands it to a use (R13, value.rs).
+    fn store(&mut self, node: Node<'_>, targets: &[Node<'_>], mode: i64) {
+        for &t in targets {
+            self.target(t, mode);
+        }
+        self.stored_value(node, targets);
     }
 
     /// A macro call: every name in its arguments read, and every name
@@ -86,15 +95,9 @@ impl Lowerer<'_> {
     /// `instanceof T t`): the rest read, then the pattern's names
     /// declared and written here, in the branch scope when one is set.
     pub(super) fn binder(&mut self, node: Node<'_>, excl: &[usize]) -> bool {
-        let Some((_, pos)) = self
-            .flow
-            .pattern_binders
-            .iter()
-            .find(|(k, _)| k == node.kind())
-        else {
+        let Some(patterns) = self.row_at(&self.flow.pattern_binders, node) else {
             return false;
         };
-        let patterns = self.at(node, pos, &[]);
         let mut skip: Vec<usize> = patterns.iter().map(|n| n.id()).collect();
         skip.extend_from_slice(excl);
         for c in self.kids(node) {
@@ -117,22 +120,32 @@ impl Lowerer<'_> {
     /// first write declares), a pattern's names each, a member / index /
     /// deref target read.
     pub(super) fn target(&mut self, node: Node<'_>, mode: i64) {
+        let mut parts = Vec::new();
+        self.target_parts(node, &mut parts);
+        for (part, name) in parts {
+            if name {
+                self.name_target(part, mode);
+            } else {
+                self.walk(part, &[]);
+            }
+        }
+    }
+
+    /// A target's parts in source order: each name it writes (`true`:
+    /// itself, or a pattern's names but its name positions) and each
+    /// node it reads (`false`: a member, index or deref target).
+    pub(super) fn target_parts<'t>(&self, node: Node<'t>, out: &mut Vec<(Node<'t>, bool)>) {
         let f = self.flow;
         if self.is(&f.ident_kinds, node) || self.is(&f.pattern_idents, node) {
-            return self.name_target(node, mode);
-        }
-        if self.is(&f.pattern_kinds, node) {
+            out.push((node, true));
+        } else if self.is(&f.pattern_kinds, node) {
             let skip = self.name_positions(node);
-            for c in self
-                .kids(node)
-                .into_iter()
-                .filter(|c| !skip.contains(&c.id()))
-            {
-                self.target(c, mode);
-            }
-            return;
+            let kids = self.kids(node).into_iter();
+            kids.filter(|c| !skip.contains(&c.id()))
+                .for_each(|c| self.target_parts(c, out));
+        } else {
+            out.push((node, false));
         }
-        self.walk(node, &[]);
     }
 
     /// A name written: no local under a local-only scope or for a

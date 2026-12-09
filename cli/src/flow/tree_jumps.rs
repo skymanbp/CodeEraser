@@ -164,7 +164,7 @@ impl Lowerer<'_> {
         let t = self.nodes.len();
         self.nodes.push(super::build::TNode {
             kind: LABEL,
-            flags: 0,
+            flags: 1 << super::build::SYNTHETIC,
             parent: None,
             children: Vec::new(),
             aux: None,

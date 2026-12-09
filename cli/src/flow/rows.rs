@@ -88,6 +88,24 @@ choice! {
         /// FlowSpec::fallthrough_kinds kind (Go).
         Statement,
     }
+    /// Which stores of a row yield the value stored (R13, value.rs).
+    Order {
+        /// Every form of the row.
+        #[default]
+        Always,
+        /// The prefix form only: the operator before the operand.
+        Prefix,
+    }
+    /// What a parent does with a child's value at a position (R13).
+    Effect {
+        /// Drops it: nothing uses the stored value.
+        #[default]
+        Drop,
+        /// Hands it on to the parent's own position.
+        Pass,
+        /// Hands on the last child's, drops the others'.
+        Last,
+    }
 }
 
 /// When an arm is its switch's default, giving the switch its has_else
@@ -152,7 +170,8 @@ rows! {
         /// a variable declared before. Empty: the target declares in the
         /// loop — or, where a first write declares, is written.
         marker: Marks,
-        /// The body runs before the first check (do-while, repeat).
+        /// The body runs before the first check (do-while, repeat): R14
+        /// lowers the check after the body.
         body_first: bool,
         /// The condition exits the loop (Lua `until`): infinite on a
         /// FlowSpec::const_false literal (rule 5).

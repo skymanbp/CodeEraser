@@ -40,6 +40,7 @@ flow =
   \labels = [['labeled_statement', 'label', '*']]\n\
   \noreturn_attrs = [['type_qualifier', '_Noreturn'], ['attribute_specifier', 'noreturn'], ['attribute', 'noreturn']]\n\
   \const_true = [['true', '']]\n\
+  \const_false = [['false', '']]\n\
   \int_kinds = ['number_literal']\n\
   \dynamic_names = ['setjmp']\n\
   \dynamic_kinds = ['preproc_if', 'preproc_ifdef', 'preproc_elif', 'preproc_else', 'gnu_asm_expression']\n\
@@ -68,6 +69,16 @@ flow2 =
   \  {kind = 'assignment_expression', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \]\n\
   \update_kinds = [['update_expression', 'argument']]\n\
+  \# R13: an assignment and a prefix update yield the value stored; it is\n\
+  \# read after the write unless an expression statement, a comma's left\n\
+  \# operand or a for's init / update slot drops it.\n\
+  \value_yields = [['assignment_expression', '', 'always'], ['update_expression', '', 'prefix']]\n\
+  \value_flow = [\n\
+  \  ['expression_statement', '*', 'drop'], ['init_statement', '*', 'drop'],\n\
+  \  ['comma_expression', 'left', 'drop'], ['comma_expression', 'right', 'pass'],\n\
+  \  ['parenthesized_expression', '*', 'pass'],\n\
+  \  ['for_statement', 'initializer', 'drop'], ['for_statement', 'update', 'drop'],\n\
+  \]\n\
   \conditional_ctx = [\n\
   \  ['binary_expression', 'right', ['&&', '||', 'and', 'or']],\n\
   \  ['conditional_expression', 'consequence', []], ['conditional_expression', 'alternative', []],\n\
@@ -93,6 +104,9 @@ flow2 =
   \  'return_statement', 'break_statement', 'continue_statement', 'goto_statement',\n\
   \  'labeled_statement', 'for_range_loop', 'try_statement', 'throw_statement',\n\
   \]\n\
+  \# A GNU statement expression `({ ...; })` is statements in expression\n\
+  \# position: the unit holding one (outside nested units) is dynamic (R15).\n\
+  \statement_exprs = [['parenthesized_expression', '.']]\n\
   \# A macro's body may name a local of the unit naming the macro;\n\
   \# its own parameters are never one (R12).\n\
   \macro_params = [['preproc_function_def', 'parameters']]\n\

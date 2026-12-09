@@ -28,6 +28,7 @@ module CE.Flow.Cost (
   flagInfinite,
   flagFallthrough,
   flagDynamic,
+  flagSynthetic,
   stmtFlagCeil,
   varParam,
   varCaptured,
@@ -91,17 +92,21 @@ kindCeil = 15
 -- the next case; `flagDynamic` on any statement of a unit marks the
 -- unit as calling an evaluator by name (`eval`, `exec`, `load`…), and
 -- such a unit is not judged; `flagEmpty` records an empty branch or
--- body and changes nothing.
-flagElse, flagInfinite, flagFallthrough, flagDynamic, flagEmpty :: Int
+-- body and changes nothing; `flagSynthetic` marks a statement that
+-- stands for no source text of its own (a label the lowering makes,
+-- a post-test loop's exit or constant test): an unreachable run is
+-- trimmed of such statements at both ends (CE.Flow.Reach.runs).
+flagElse, flagInfinite, flagFallthrough, flagDynamic, flagEmpty, flagSynthetic :: Int
 flagElse = 0
 flagInfinite = 1
 flagFallthrough = 2
 flagDynamic = 3
 flagEmpty = 4
+flagSynthetic = flagEmpty + 1
 
--- | Flags above the five bits are refused by name.
+-- | Flags above the six bits are refused by name.
 stmtFlagCeil :: Integer
-stmtFlagCeil = 2 ^ (flagEmpty + 1) - 1
+stmtFlagCeil = 2 ^ (flagSynthetic + 1) - 1
 
 -- | Variable flag bits. A parameter is declared by the unit, at no
 -- statement (`declSeq` −1); a captured variable is read by a nested

@@ -51,4 +51,17 @@ flow2 =
   \  ['binary_operator', 'rhs', ['&&', '||']],\n\
   \  ['if_statement', 'consequence', []], ['if_statement', 'alternative', []],\n\
   \]\n\
-  \default_arg_fields = [['parameter', 'default']]\n"
+  \default_arg_fields = [['parameter', 'default']]\n\
+  \# R13: an assignment nested in an expression yields the value stored;\n\
+  \# one in statement position (a block's expression, a function's or a\n\
+  \# loop's body) is dropped, an if's branch hands it to the if.\n\
+  \value_yields = [\n\
+  \  ['binary_operator', '<-', 'always'], ['binary_operator', '=', 'always'],\n\
+  \  ['binary_operator', '->', 'always'],\n\
+  \]\n\
+  \value_flow = [\n\
+  \  ['braced_expression', 'body', 'drop'], ['function_definition', 'body', 'drop'],\n\
+  \  ['for_statement', 'body', 'drop'], ['while_statement', 'body', 'drop'],\n\
+  \  ['repeat_statement', 'body', 'drop'], ['parenthesized_expression', 'body', 'pass'],\n\
+  \  ['if_statement', 'consequence', 'pass'], ['if_statement', 'alternative', 'pass'],\n\
+  \]\n"

@@ -3,7 +3,8 @@
 //! argument zero times, twice or under a handler. A call whose argument
 //! is or holds a statement — which only a macro takes — makes its unit
 //! dynamic; a variable written or updated in a call's argument list is
-//! address-taken (access_write.rs reads `in_args`). Nested unit bodies
+//! address-taken (access_write.rs reads `in_args`). A GNU statement
+//! expression is read by the same test (R15). Nested unit bodies
 //! (a lambda, a local function) are not searched: their statements are
 //! theirs.
 
@@ -40,9 +41,15 @@ impl Lowerer<'_> {
 
     /// Entering a node: on a FlowSpec::macro_args call, a statement
     /// among its arguments makes the unit dynamic and the address-taken
-    /// mark goes on for its children. The mark to restore after them.
+    /// mark goes on for its children; at a FlowSpec::statement_exprs
+    /// position a statement (a GNU statement expression, R15) makes the
+    /// unit dynamic too. The mark to restore after them.
     pub(super) fn enter_call(&mut self, node: Node<'_>) -> bool {
         let was = self.in_args;
+        let exprs = self.rows_at(&self.flow.statement_exprs, node);
+        if exprs.iter().any(|e| self.holds_statement(*e)) {
+            self.dynamic_here();
+        }
         let lists = self.macro_arg_lists(node);
         if !lists.is_empty() {
             if lists.iter().any(|l| self.holds_statement(*l)) {

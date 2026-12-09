@@ -21,7 +21,7 @@ module CE.Flow (respond, unitFindings) where
 
 import CE.Flow.Cfg (cfg)
 import CE.Flow.Contract (FlowReq (..), offence, overCap)
-import CE.Flow.Cost (findDeadStore, findUnreachable, flagDynamic)
+import CE.Flow.Cost (findDeadStore, findUnreachable, flagDynamic, flagSynthetic)
 import CE.Flow.Document (judgedFinding)
 import CE.Flow.Live (deadStores, unused)
 import CE.Flow.Reach (reachable, runs)
@@ -66,7 +66,7 @@ unitFindings :: Unit -> [[Integer]]
 unitFindings u =
   map
     judgedOn
-    ( [[me, findUnreachable, toInteger a, -1, toInteger b] | (a, b) <- runs (IM.size (stmts u)) seen]
+    ( [[me, findUnreachable, toInteger a, -1, toInteger b] | (a, b) <- runs synthetic (IM.size (stmts u)) seen]
         <> [[me, findDeadStore, toInteger s, toInteger v, toInteger s] | (s, v) <- deadStores u g seen]
         <> [[me, kind, toInteger decl, toInteger v, toInteger decl] | (kind, v, decl) <- unused u seen]
     )
@@ -77,3 +77,4 @@ unitFindings u =
   me = toInteger (unitId u)
   g = cfg u
   seen = reachable g
+  synthetic s = maybe False (hasFlag flagSynthetic) (IM.lookup s (stmts u))

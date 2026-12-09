@@ -53,6 +53,7 @@ flow2 =
   \  {kind = 'assignment_expression', left = 'left', right = 'right'},\n\
   \  {kind = 'compound_assignment_expr', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \]\n\
+  \# No R13 rows: a Rust assignment has type (), no stored value flows on.\n\
   \conditional_ctx = [\n\
   \  ['binary_expression', 'right', ['&&', '||']],\n\
   \  ['if_expression', 'consequence', []], ['if_expression', 'alternative', []],\n\

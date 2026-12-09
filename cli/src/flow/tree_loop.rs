@@ -1,9 +1,12 @@
 //! Loops (plan v2.31 step 4 A2; §5.1 rules 2, 4, 5 and 8): the head's
 //! accesses on the loop node, the target on a synthetic first child
 //! (R10), the body, then the update label a C-style for's continues
-//! reach; a constant condition infinite.
+//! reach; a constant condition infinite; a post-test loop's test
+//! after its body (R14).
 
-use super::build::{BLOCK, EMPTY, INFINITE, LABEL, LOOP, Lowerer, R, STMT, WRITE};
+use super::build::{
+    BLOCK, BREAK, EMPTY, IF, INFINITE, LABEL, LOOP, Lowerer, R, STMT, SYNTHETIC, WRITE,
+};
 use super::rows::{Loop, Scope};
 use super::scope::Bind;
 use super::tree_jumps::FrameKind;
@@ -29,7 +32,8 @@ impl Lowerer<'_> {
 
     /// A loop (rules 2, 4, 5 and 8): the init before it in a scope
     /// wrapping both, the head on the loop node, the body, the update
-    /// label a C-style for's continues reach, Python's else after it.
+    /// label a C-style for's continues reach, Python's else after it;
+    /// a post-test loop's head is its test after the body (R14).
     pub(super) fn loop_(&mut self, node: Node<'_>, parent: Option<usize>) -> R {
         let Some((row, holder)) = self.loop_row(node) else {
             self.plain(node, parent);
@@ -51,7 +55,7 @@ impl Lowerer<'_> {
         self.open_frame(node, n, FrameKind::Loop);
         let elses = self.loop_labels(node, row, &updates);
         let (targets, iters) = (pick(self, &row.target), pick(self, &row.iter));
-        if self.infinite(row, &conds, &iters) {
+        if row.body_first || self.infinite(row, &conds, &iters) {
             self.flag(n, INFINITE);
         }
         let own = self.push_scope();
@@ -63,7 +67,10 @@ impl Lowerer<'_> {
         iters.iter().for_each(|i| self.walk(*i, &[]));
         self.loop_target(row, &targets, &iters, n);
         let bodies = self.at(node, &row.body, &[row.r#else.as_str()]);
-        self.loop_body(&bodies, n, node, row.body_first.then_some(&conds[..]))?;
+        match row.body_first {
+            true => self.post_test(&bodies, n, node, (row, &conds))?,
+            false => self.branch(&bodies, n, node)?,
+        }
         self.binder_scope = was;
         let frame = self.frames.last().expect("the loop's frame");
         if let Some(l) = frame.continue_to {
@@ -118,19 +125,25 @@ impl Lowerer<'_> {
         Ok(())
     }
 
-    /// The body, one child; a condition checked after it (do-while,
-    /// repeat) read on the loop node from inside the body's scope, where
-    /// Lua's `until` sees the body's locals.
-    fn loop_body(
+    /// A post-test loop (R14: do-while, repeat): the body runs first;
+    /// the loop node reads nothing and never leaves on its own (INFINITE);
+    /// after the body a synthetic continue label — a `continue` goes
+    /// there — holds the test, read from inside the body's scope, where
+    /// Lua's `until` sees the body's locals; its exit is a synthetic
+    /// break past the loop, so no path skips the body.
+    fn post_test(
         &mut self,
         bodies: &[Node<'_>],
         n: usize,
         node: Node<'_>,
-        after: Option<&[Node<'_>]>,
+        (row, conds): (&Loop, &[Node<'_>]),
     ) -> R {
-        let Some(conds) = after else {
-            return self.branch(bodies, n, node);
-        };
+        let at = conds.first().copied().unwrap_or(node);
+        let test = self.detached(LABEL, at, "<synthetic:continue>");
+        self.frames
+            .last_mut()
+            .expect("the loop's frame")
+            .continue_to = Some(test);
         let b = match bodies {
             [only] if self.is(&self.flow.block_kinds, *only) => self.add(Some(n), BLOCK, *only),
             _ => self.synth(Some(n), BLOCK, node, "<synthetic:block>"),
@@ -144,10 +157,52 @@ impl Lowerer<'_> {
         if self.nodes[b].children.is_empty() {
             self.flag(b, EMPTY);
         }
-        self.cur = Some(n);
-        conds.iter().for_each(|c| self.head(*c));
+        self.attach(Some(n), test);
+        self.test(row, conds, (n, test), at);
+        // placed here, after the body: the loop's own update step must not place it again
+        self.frames
+            .last_mut()
+            .expect("the loop's frame")
+            .continue_to = None;
         self.scopes.truncate(inner);
         Ok(())
+    }
+
+    /// The test of a post-test loop under its label: a condition that
+    /// always leaves (`while (0)`, `until true`) is the exit itself; one
+    /// that never leaves is a statement reading its names, holding no
+    /// exit; both stand for no code of their own (SYNTHETIC, so an
+    /// unreachable run never starts or ends at one). Any other condition
+    /// is an if with the condition's own text, real code, whose branch
+    /// is the exit.
+    fn test(&mut self, row: &Loop, conds: &[Node<'_>], (n, label): (usize, usize), at: Node<'_>) {
+        let zero = |me: &Self, leaf: Node<'_>| me.number_truth(leaf) == Some(false);
+        let leaves = conds.iter().any(|c| match row.until {
+            true => self.constant(*c, true),
+            false => self.constant(*c, false) || self.through_wrappers(*c, &zero),
+        });
+        if leaves {
+            self.exit(label, n, at);
+            return;
+        }
+        if conds.iter().any(|c| self.constant(*c, !row.until)) {
+            let t = self.synth(Some(label), STMT, at, "<synthetic:test>");
+            self.flag(t, SYNTHETIC);
+            self.cur = Some(t);
+            conds.iter().for_each(|c| self.head(*c));
+            return;
+        }
+        let t = self.add(Some(label), IF, at);
+        self.cur = Some(t);
+        conds.iter().for_each(|c| self.head(*c));
+        self.exit(t, n, at);
+    }
+
+    /// A post-test loop's exit: a synthetic break past loop `n`.
+    fn exit(&mut self, parent: usize, n: usize, at: Node<'_>) {
+        let exit = self.synth(Some(parent), BREAK, at, "<synthetic:exit>");
+        self.flag(exit, SYNTHETIC);
+        self.nodes[exit].aux = Some(n);
     }
 
     /// The loop's target, written each round (rule 8): declared where a
@@ -185,16 +240,24 @@ impl Lowerer<'_> {
     /// A literal a loop condition cannot change (rule 5): read through
     /// the condition wrappers, true or (for `until`) false.
     fn constant(&self, node: Node<'_>, truth: bool) -> bool {
-        if let Some((_, value, init)) = self
-            .flow
-            .cond_wrappers
-            .iter()
-            .find(|(k, _, _)| k == node.kind())
-        {
-            let inner = self.at(node, value, &[init.as_str()]);
-            return self.at(node, init, &[value.as_str()]).is_empty()
-                && matches!(inner[..], [one] if self.constant(one, truth));
-        }
+        self.through_wrappers(node, &|me: &Self, leaf: Node<'_>| me.literal(leaf, truth))
+    }
+
+    /// `test` of the condition's one leaf, read through the condition
+    /// wrappers (a parenthesis, a wrapper holding no init).
+    fn through_wrappers(&self, node: Node<'_>, test: &dyn Fn(&Self, Node<'_>) -> bool) -> bool {
+        let wrapper = (self.flow.cond_wrappers.iter()).find(|(k, _, _)| k == node.kind());
+        let Some((_, value, init)) = wrapper else {
+            return test(self, node);
+        };
+        let inner = self.at(node, value, &[init.as_str()]);
+        self.at(node, init, &[value.as_str()]).is_empty()
+            && matches!(inner[..], [one] if self.through_wrappers(one, test))
+    }
+
+    /// A true or false literal, or (true) a number literal number_truth
+    /// reads as true.
+    fn literal(&self, node: Node<'_>, truth: bool) -> bool {
         let table = if truth {
             &self.flow.const_true
         } else {
@@ -203,12 +266,16 @@ impl Lowerer<'_> {
         let literal = table
             .iter()
             .any(|(kind, tok)| super::at::fits(node, kind, tok));
-        let number = truth
-            && self.is(&self.flow.int_kinds, node)
-            && self
-                .text(node)
-                .chars()
-                .any(|c| c.is_ascii_digit() && c != '0');
-        literal || number
+        literal || (truth && self.number_truth(node) == Some(true))
+    }
+
+    /// A number literal's truth (rule 5), the one reading both tests use:
+    /// its whole text ASCII digits, true with one not `0`, false with
+    /// every one `0`; any other spelling (`1u`, `0x10`, `1.0`, `0e5`) is
+    /// neither and takes the general shape.
+    fn number_truth(&self, node: Node<'_>) -> Option<bool> {
+        let text = self.text(node);
+        let digits = !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
+        (digits && self.is(&self.flow.int_kinds, node)).then(|| text.bytes().any(|b| b != b'0'))
     }
 }

@@ -40,6 +40,7 @@ flow =
   \noreturn = ['process.exit']\n\
   \call_forms = [['new_expression', 'constructor']]\n\
   \const_true = [['true', '']]\n\
+  \const_false = [['false', '']]\n\
   \int_kinds = ['number']\n\
   \dynamic_names = ['eval', 'Function']\n\
   \dynamic_kinds = ['with_statement']\n\
@@ -67,6 +68,18 @@ flow2 =
   \  {kind = 'augmented_assignment_expression', left = 'left', right = 'right', mode = 'readwrite'},\n\
   \]\n\
   \update_kinds = [['update_expression', 'argument']]\n\
+  \# R13: an assignment, a compound assignment and a prefix update yield\n\
+  \# the value stored; an expression statement, a sequence's operands but\n\
+  \# the last and a for's init / increment slot drop it.\n\
+  \value_yields = [\n\
+  \  ['assignment_expression', '', 'always'], ['augmented_assignment_expression', '', 'always'],\n\
+  \  ['update_expression', '', 'prefix'],\n\
+  \]\n\
+  \value_flow = [\n\
+  \  ['expression_statement', '*', 'drop'], ['parenthesized_expression', '*', 'pass'],\n\
+  \  ['sequence_expression', '*', 'last'],\n\
+  \  ['for_statement', 'initializer', 'drop'], ['for_statement', 'increment', 'drop'],\n\
+  \]\n\
   \conditional_ctx = [\n\
   \  ['binary_expression', 'right', ['&&', '||', '??']],\n\
   \  ['ternary_expression', 'consequence', []], ['ternary_expression', 'alternative', []],\n\

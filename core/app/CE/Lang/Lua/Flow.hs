@@ -42,6 +42,7 @@ flow =
   \]\n\
   \member_write_bases = ['dot_index_expression', 'bracket_index_expression']\n\
   \assigns = [{kind = 'assignment_statement', left = '@variable_list', right = '@expression_list'}]\n\
+  \# No R13 rows: Lua has no assignment expression.\n\
   \conditional_ctx = [['binary_expression', 'right', ['and', 'or']]]\n\
   \# R8: a `<close>` local is address-taken — the scope's exit calls its\n\
   \# `__close`; `<const>` changes nothing.\n\

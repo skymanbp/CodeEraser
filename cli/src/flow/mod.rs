@@ -33,6 +33,7 @@ mod tree_jumps;
 mod tree_loop;
 mod tree_try;
 mod typed;
+mod value;
 pub mod wire;
 mod wire_batch;
 

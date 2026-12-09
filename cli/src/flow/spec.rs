@@ -101,7 +101,8 @@ rows! {
         /// Rule 5: (kind, token): a literal true — the kind itself, or the
         /// kind holding the token. A loop checking one is infinite.
         const_true: Pairs,
-        /// Rule 5: likewise false: Lua `repeat … until false` is infinite.
+        /// Rule 5: likewise false: Lua `repeat … until false` is infinite;
+        /// R14: a do-while on one runs its body once.
         const_false: Pairs,
         /// Rule 5: integer literals: A2 reads one whose digits are not all
         /// zero as true.
@@ -249,6 +250,8 @@ rows! {
         macro_args: Pairs,
         /// Rule 7 (R3): statement kinds only a macro takes as an argument.
         macro_arg_statements: Kinds,
+        /// Rule 7 (R15): (kind, position) holding a statement makes the unit dynamic.
+        statement_exprs: Pairs,
         /// Rule 9 (R2): (list kind, name kinds): a name of one of these
         /// kinds in such a list that resolves to a variable is read.
         template_reads: Vec<(String, Kinds)>,
@@ -277,6 +280,10 @@ rows! {
         /// as a string declares ignored locals (Java
         /// `@SuppressWarnings("unused")`).
         ignored_annotations: Vec<(String, String, String)>,
+        /// Rule 9 (R13): (kind, token, which forms): a store that yields the value stored.
+        value_yields: Vec<(String, String, super::rows::Order)>,
+        /// Rule 9 (R13): (parent, position, effect): where that value goes.
+        value_flow: Vec<(String, super::pos::Pos, super::rows::Effect)>,
     }
 }
 
