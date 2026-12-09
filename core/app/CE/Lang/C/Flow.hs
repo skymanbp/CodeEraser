@@ -17,6 +17,8 @@ flow =
   \# probe transcripts of flow.c and flow.cpp.\n\
   \block_kinds = ['compound_statement']\n\
   \wrapper_kinds = ['expression_statement', 'attributed_statement', 'init_statement']\n\
+  \# A lone `;` is an expression statement holding nothing (R11).\n\
+  \empty_bare = ['expression_statement']\n\
   \if = {cond = 'condition', then = 'consequence', else = 'alternative'}\n\
   \else_kinds = [['else_clause', '*']]\n\
   \cond_wrappers = [['parenthesized_expression', '*', ''], ['condition_clause', 'value', 'initializer']]\n\
@@ -74,7 +76,34 @@ flow2 =
   \head_reads = ['field_initializer_list']\n\
   \capture_kinds = ['lambda_expression', 'function_definition']\n\
   \address_ops = [['pointer_expression', '&']]\n\
-  \ref_binding_kinds = ['reference_declarator']\n"
+  \ref_binding_kinds = ['reference_declarator']\n\
+  \# Jump macros (the flow-macro lane, F1 / F2): a definition of the file\n\
+  \# whose body holds a jump word (the language's own row below) or names\n\
+  \# another jump macro of the file makes every unit invoking it dynamic.\n\
+  \# The body is the macro's raw text, read as tokens of this grammar.\n\
+  \jump_macros = [['preproc_function_def', 'name', 'value'], ['preproc_def', 'name', 'value']]\n\
+  \jump_sites = [['call_expression', 'function'], ['expression_statement', '@identifier']]\n\
+  \# Macro-shaped arguments (R3): a call whose argument is or holds a\n\
+  \# statement makes its unit dynamic; a variable written or updated in\n\
+  \# its argument list is address-taken. Nested unit bodies are not read.\n\
+  \macro_args = [['call_expression', 'arguments']]\n\
+  \macro_arg_statements = [\n\
+  \  'compound_statement', 'expression_statement', 'declaration', 'if_statement',\n\
+  \  'switch_statement', 'case_statement', 'while_statement', 'do_statement', 'for_statement',\n\
+  \  'return_statement', 'break_statement', 'continue_statement', 'goto_statement',\n\
+  \  'labeled_statement', 'for_range_loop', 'try_statement', 'throw_statement',\n\
+  \]\n\
+  \# A macro's body may name a local of the unit naming the macro;\n\
+  \# its own parameters are never one (R12).\n\
+  \macro_params = [['preproc_function_def', 'parameters']]\n\
+  \macro_locals = true\n"
+
+-- | C's own rows: its jump words and the token kinds a macro body's
+-- words are never read in. C++ states its own (CE.Lang.Cpp.Flow).
+cOnly :: String
+cOnly =
+  "jump_words = ['break', 'continue', 'return', 'goto']\n\
+  \jump_opaque = ['string_literal', 'char_literal', 'comment']\n"
 
 noreturn :: String
 noreturn =

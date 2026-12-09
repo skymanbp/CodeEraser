@@ -13,6 +13,7 @@ flow =
   \block_kinds = ['block']\n\
   \splice_kinds = ['statement_list']\n\
   \wrapper_kinds = ['expression_statement']\n\
+  \empty_kinds = ['empty_statement']\n\
   \if = {cond = 'condition', then = 'consequence', else = 'alternative', init = 'initializer'}\n\
   \loops = [\n\
   \  {kind = 'for_statement', header = '@for_clause', init = 'initializer', cond = 'condition', update = 'update', body = 'body'},\n\

@@ -78,15 +78,7 @@ impl Lowerer<'_> {
         };
         let values: Vec<Node<'_>> = crate::scan::ast::entries(list)
             .into_iter()
-            .flat_map(|e| {
-                let rows = self
-                    .flow
-                    .default_arg_fields
-                    .iter()
-                    .filter(|(k, _)| k == e.kind());
-                rows.flat_map(|(_, pos)| self.at(e, pos, &[]))
-                    .collect::<Vec<_>>()
-            })
+            .flat_map(|e| self.rows_at(&self.flow.default_arg_fields, e))
             .collect();
         if values.is_empty() {
             return;

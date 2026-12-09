@@ -7,7 +7,7 @@
 //! cannot take a legal shape is not sent: it is an `Unlowered` with its
 //! reason (rule 11).
 
-use super::build::Lowerer;
+use super::build::{File, Lowerer};
 /// A variable row's parameter flag bit and an access row's write mode
 /// (crate::cancel reads parameters and their reads off the tables).
 pub(crate) use super::build::{PARAM, WRITE};
@@ -101,9 +101,14 @@ pub fn lower_tree(tree: &tree_sitter::Tree, text: &str, lang: Lang) -> Option<Lo
     };
     let (root, src) = (tree.root_node(), text.as_bytes());
     let scan = crate::scan::spec::spec(lang);
-    let doomed = noreturn_in_file(root, src, flow);
+    let (jumps, bodies) = super::jumps::macros_in_file(root, src, lang, flow);
+    let file = File {
+        doomed: noreturn_in_file(root, src, flow),
+        jumps,
+        bodies,
+    };
     for (nth, unit) in functions::extract(root, src, scan).into_iter().enumerate() {
-        let lowered = Lowerer::run(unit.node, src, flow, scan, &doomed);
+        let lowered = Lowerer::run(unit.node, src, flow, scan, &file);
         let (start, end) = (unit.start_line as u32, unit.end_line as u32);
         match lowered.and_then(|done| finish(done, nth, unit.name.clone(), start, end)) {
             Ok(u) => out.units.push(u),

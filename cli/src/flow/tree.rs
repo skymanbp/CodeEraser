@@ -29,9 +29,7 @@ impl Lowerer<'_> {
     fn stmt_inner(&mut self, node: Node<'_>, parent: Option<usize>) -> R {
         let f = self.flow;
         let k = node.kind();
-        let skip = [&f.empty_kinds, &f.fallthrough_kinds]
-            .iter()
-            .any(|ks| self.is(ks, node));
+        let skip = self.spells_nothing(node) || self.is(&f.fallthrough_kinds, node);
         if skip || self.scan.comment_kinds.contains(&k) {
             return Ok(());
         }

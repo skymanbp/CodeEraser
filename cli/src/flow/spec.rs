@@ -33,6 +33,10 @@ rows! {
         /// Rule 5: kinds that spell nothing: a loop part of one is absent
         /// (TypeScript `for (;;)` holds empty statements there).
         empty_kinds: Kinds,
+        /// Rule 5 (R11): kinds that spell nothing when they hold no named
+        /// child (C's lone `;` is an expression statement): skipped as a
+        /// statement, never reported unreachable.
+        empty_bare: Kinds,
         /// Rule 2: where an if keeps its parts (the kinds are LangSpec's).
         /// A2 gives it then [+ else], one child each.
         r#if: If,
@@ -213,6 +217,66 @@ rows! {
         /// Rule 10: names that are never variables: a write to one is
         /// dropped (Go `_`).
         discard_names: Names,
+        /// Rule 7 (F1, jumps.rs): (kind, name, body) of a macro
+        /// definition; one whose body holds a jump_words token, or names
+        /// another such macro of the file, is a jump macro of the file. A
+        /// body that is one leaf (C's raw text) is read as this grammar's
+        /// tokens.
+        jump_macros: Triples,
+        /// Rule 10 (R12): (kind, parameters) of a macro definition: its
+        /// own parameter names, never a local of the unit naming it.
+        macro_params: Pairs,
+        /// Rule 10 (R12): a body token of a macro the unit names that
+        /// spells a variable of the unit makes it address-taken (C, C++).
+        macro_locals: bool,
+        /// Rule 7 (F1): the jump tokens a macro body is read for.
+        jump_words: Kinds,
+        /// Rule 7 (F1): kinds a macro body's tokens are never read in
+        /// (strings, characters, comments).
+        jump_opaque: Kinds,
+        /// Rule 7 (F1): (kind, close): a `?` under a node of this kind
+        /// right after its `close` token — a separator between allowed —
+        /// repeats a group (Rust `$( … )?`), no try operator.
+        jump_repeats: Pairs,
+        /// Rule 7 (F2): (kind, name): where a node of this kind invokes
+        /// the macro named there; a unit invoking a jump macro of its
+        /// file is dynamic.
+        jump_sites: Pairs,
+        /// Rule 7 (R3, macro_args.rs): (call kind, arguments): an argument
+        /// that is or holds a macro_arg_statements node makes the unit
+        /// dynamic; a variable written or updated in the list is
+        /// address-taken (one file cannot tell a macro from a function).
+        macro_args: Pairs,
+        /// Rule 7 (R3): statement kinds only a macro takes as an argument.
+        macro_arg_statements: Kinds,
+        /// Rule 9 (R2): (list kind, name kinds): a name of one of these
+        /// kinds in such a list that resolves to a variable is read.
+        template_reads: Vec<(String, Kinds)>,
+        /// Rule 9 (R6): expression kinds that repeat their reads, as an
+        /// expression loop does (C++ pack expansions).
+        expression_loops: Kinds,
+        /// Rule 10 (R5, typed.rs): the declarations whose names are judged;
+        /// every other variable is address-taken. Empty: every one judged.
+        scalars: super::typed::Scalars,
+        /// Rule 10 (R8): (kind, word): a binder followed by a node of this
+        /// kind spelling the word is address-taken (Lua `<close>`).
+        taken_attributes: Pairs,
+        /// Rule 9 (R9d, reads.rs): unit kinds whose parameters are read
+        /// when the body completes (a Java compact constructor assigns
+        /// them to the record's fields).
+        exit_reads: Kinds,
+        /// Rule 10 (R9a): catch kinds whose binding is a name the
+        /// language requires (Java): ignored.
+        ignored_catches: Kinds,
+        /// Rule 10 (R9b): name prefixes that mark a local as ignored
+        /// (Java `unused`, `ignored`): exempt from unused_local only,
+        /// as a leading `_` is in every language.
+        ignored_prefixes: Kinds,
+        /// Rule 10 (R9c): (annotation kind, name, word): a declaration
+        /// carrying such an annotation whose arguments spell the word
+        /// as a string declares ignored locals (Java
+        /// `@SuppressWarnings("unused")`).
+        ignored_annotations: Vec<(String, String, String)>,
     }
 }
 

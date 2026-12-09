@@ -246,7 +246,7 @@ impl Lowerer<'_> {
                     self.at(item, &row.init, &others),
                 )
             }
-            false => (vec![item], Vec::new()),
+            false => (self.bare_item(item), Vec::new()),
         };
         for i in &inits {
             self.walk(*i, &[]);

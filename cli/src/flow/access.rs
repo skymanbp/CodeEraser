@@ -9,6 +9,7 @@
 
 use super::access_write::braced;
 use super::build::{ADDRESS, Lowerer, READ, WRITE};
+use crate::scan::ast::{children, preorder};
 use crate::scan::functions;
 use tree_sitter::Node;
 
@@ -94,12 +95,20 @@ impl Lowerer<'_> {
         if node.is_error() || node.is_missing() || self.is(&f.dynamic_kinds, node) {
             self.dynamic_here();
         }
+        if self.jump_invoked(node) {
+            self.dynamic_here();
+        }
+        self.template_reads(node);
         if functions::is_unit_node(node, self.src, self.scan) || self.is(&f.capture_kinds, node) {
             self.capture(node);
             return true;
         }
         if self.whole_name_position(node) {
             self.type_reads(node);
+            preorder(node, |_| true, children)
+                .into_iter()
+                .skip(1)
+                .for_each(|n| self.template_reads(n));
             return true;
         }
         if let Some(name) = self.callee(node) {
@@ -141,8 +150,10 @@ impl Lowerer<'_> {
             self.address_mark(node);
         }
         let start = self.cur.map_or(0, |c| self.nodes[c].uses.len());
+        let was = self.enter_call(node);
         self.walk_kids(node, excl);
-        if f.loops.iter().any(|l| l.kind == k) {
+        self.in_args = was;
+        if f.loops.iter().any(|l| l.kind == k) || self.is(&f.expression_loops, node) {
             self.reread_from(start);
         }
     }
@@ -203,6 +214,20 @@ impl Lowerer<'_> {
                 && let Some(v) = self.resolve(&self.text(n))
             {
                 self.vars[v].flags |= 1 << ADDRESS;
+            }
+        }
+    }
+
+    /// A FlowSpec::template_reads list: every name of its kinds under it
+    /// that resolves to a variable is read (R2: `tail<n>(x)` reads n).
+    pub(super) fn template_reads(&mut self, node: Node<'_>) {
+        let Some((_, names)) = (self.flow.template_reads.iter()).find(|(k, _)| k == node.kind())
+        else {
+            return;
+        };
+        for n in preorder(node, |_| true, children) {
+            if names.iter().any(|k| k == n.kind()) {
+                self.read_name(&self.text(n));
             }
         }
     }

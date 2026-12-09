@@ -12,6 +12,7 @@ flow =
   \# against the pinned grammar by the unit legs.\n\
   \block_kinds = ['block']\n\
   \wrapper_kinds = ['expression_statement', 'unsafe_block']\n\
+  \empty_kinds = ['empty_statement']\n\
   \if = {cond = 'condition', then = 'consequence', else = 'alternative'}\n\
   \else_kinds = [['else_clause', '*']]\n\
   \loops = [\n\
@@ -58,4 +59,12 @@ flow2 =
   \  ['match_expression', 'body', []],\n\
   \]\n\
   \capture_kinds = ['async_block']\n\
-  \address_ops = [['reference_expression', '@mutable_specifier']]\n"
+  \address_ops = [['reference_expression', '@mutable_specifier']]\n\
+  \# Jump macros (F1 / F2): a `macro_rules!` of the file whose transcriber\n\
+  \# holds a jump word; a `?` right after a `$( … )` group (a separator\n\
+  \# between allowed) repeats, any other `?` is the try operator.\n\
+  \jump_macros = [['macro_definition', 'name', '@macro_rule/right']]\n\
+  \jump_words = ['break', 'continue', 'return', '?']\n\
+  \jump_opaque = ['string_literal', 'raw_string_literal', 'char_literal', 'line_comment', 'block_comment']\n\
+  \jump_repeats = [['token_repetition', ')']]\n\
+  \jump_sites = [['macro_invocation', 'macro']]\n"

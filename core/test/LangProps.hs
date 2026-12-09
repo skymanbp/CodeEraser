@@ -36,7 +36,7 @@ battery =
     , "the slot sets are disjoint and the name pairs single"
     , "flow name tables are plain and single"
     , "every flow table has containers, exits and names; the C family's for"
-    , "flow tables answer the judged code languages; C and C++ part on noreturn alone"
+    , "flow tables answer the judged code languages; C and C++ part on noreturn, jump words and C++-only rows"
     , "the digest is a function of the data"
     , "tables/1 answers the package and the hello's digest"
     , "tables/1 refuses a key beyond the envelope by name"
@@ -133,9 +133,23 @@ dispatch =
   all (\t -> isJust (ltFlow t) == (ltName t `notElem` ["markdown", "haskell", "html"])) allTables
     && flowOf "typescript" == flowOf "tsx"
     && fmap flNoreturn c /= fmap flNoreturn cpp
-    && fmap (\f -> f {flNoreturn = []}) c == fmap (\f -> f {flNoreturn = []}) cpp
+    && maybe False cOnly c
+    && (fmap blank c == (as <$> c <*> cpp))
  where
   (c, cpp) = (flowOf "c", flowOf "cpp")
+  -- the C++-only rows (flow-macro lane R2, R5, R6) never reach C
+  cOnly f = null (flTemplateReads f) && null (flExpressionLoops f) && null (scTypes (flScalars f))
+  blank f = f {flNoreturn = []}
+  -- C++ with C's own jump words and opaque kinds and C's empty C++-only rows
+  as f g =
+    blank
+      g
+        { flJumpWords = flJumpWords f
+        , flJumpOpaque = flJumpOpaque f
+        , flTemplateReads = flTemplateReads f
+        , flExpressionLoops = flExpressionLoops f
+        , flScalars = flScalars f
+        }
 
 -- | Same data, same number twice; one name changed, another number.
 digest :: Bool

@@ -114,12 +114,11 @@ go =
 c :: String
 c =
   "[cancel]\n\
-  \# `NULL` and `nullptr` parse as one `null` kind; a lone `;` is an\n\
-  \# expression_statement with nothing in it. The raiser is C++'s\n\
+  \# `NULL` and `nullptr` parse as one `null` kind. The raiser is C++'s\n\
   \# throw: C has no raise statement, so in a C file that row never\n\
   \# meets a node.\n\
   \stub_statements = [\n\
-  \  ['empty', 'expression_statement', '-', ''], ['empty', 'compound_statement', '-', ''],\n\
+  \  ['empty', 'compound_statement', '-', ''],\n\
   \  ['silent', 'return_statement', '-', ''], ['silent', 'return_statement', 'null', ''],\n\
   \  ['raiser', 'throw_statement', '', ''],\n\
   \  ['const', 'return_statement', 'number_literal', ''], ['const', 'return_statement', 'string_literal', ''],\n\

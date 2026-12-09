@@ -17,7 +17,10 @@ mod build;
 mod capture;
 mod finish;
 mod format;
+mod ignored;
+mod jumps;
 pub mod lower;
+mod macro_args;
 mod params;
 pub mod pos;
 mod reads;
@@ -29,6 +32,7 @@ mod tree_arms;
 mod tree_jumps;
 mod tree_loop;
 mod tree_try;
+mod typed;
 pub mod wire;
 mod wire_batch;
 

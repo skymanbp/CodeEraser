@@ -31,6 +31,8 @@ flow =
   \  {kind = 'try_with_resources_statement', body = 'body', resources = 'resources/@resource'},\n\
   \]\n\
   \catches = [{kind = 'catch_clause', param = '@catch_formal_parameter/name', body = 'body'}]\n\
+  \# A catch parameter is a name Java requires: ignored (R9a).\n\
+  \ignored_catches = ['catch_clause']\n\
   \finally_kinds = [['finally_clause', '@block']]\n\
   \return_kinds = ['return_statement']\n\
   \throw_kinds = ['throw_statement']\n\
@@ -69,4 +71,9 @@ flow2 =
   \  ['ternary_expression', 'consequence', []], ['ternary_expression', 'alternative', []],\n\
   \  ['switch_expression', 'body', []],\n\
   \]\n\
-  \capture_kinds = ['lambda_expression', 'class_body']\n"
+  \capture_kinds = ['lambda_expression', 'class_body']\n\
+  \# A local named or annotated to be unused is ignored (R9b, R9c).\n\
+  \ignored_prefixes = ['unused', 'ignored']\n\
+  \ignored_annotations = [['annotation', 'SuppressWarnings', 'unused']]\n\
+  \# A compact constructor assigns its components when it completes (R9d).\n\
+  \exit_reads = ['compact_constructor_declaration']\n"

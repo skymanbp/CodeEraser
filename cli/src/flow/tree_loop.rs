@@ -1,9 +1,9 @@
 //! Loops (plan v2.31 step 4 A2; §5.1 rules 2, 4, 5 and 8): the head's
-//! accesses on the loop node, the body as its one child, then the
-//! update label a C-style for's continues reach; the loop target
-//! written or declared each round; a constant condition infinite.
+//! accesses on the loop node, the target on a synthetic first child
+//! (R10), the body, then the update label a C-style for's continues
+//! reach; a constant condition infinite.
 
-use super::build::{BLOCK, EMPTY, INFINITE, LABEL, LOOP, Lowerer, R, WRITE};
+use super::build::{BLOCK, EMPTY, INFINITE, LABEL, LOOP, Lowerer, R, STMT, WRITE};
 use super::rows::{Loop, Scope};
 use super::scope::Bind;
 use super::tree_jumps::FrameKind;
@@ -40,7 +40,7 @@ impl Lowerer<'_> {
             let found = me.at(holder, pos, &head);
             found
                 .into_iter()
-                .filter(|n| !me.is(&me.flow.empty_kinds, *n))
+                .filter(|n| !me.spells_nothing(*n))
                 .collect::<Vec<_>>()
         };
         let conds = pick(self, &row.cond);
@@ -61,7 +61,7 @@ impl Lowerer<'_> {
             conds.iter().for_each(|c| self.head(*c));
         }
         iters.iter().for_each(|i| self.walk(*i, &[]));
-        self.loop_target(row, &targets, &iters);
+        self.loop_target(row, &targets, &iters, n);
         let bodies = self.at(node, &row.body, &[row.r#else.as_str()]);
         self.loop_body(&bodies, n, node, row.body_first.then_some(&conds[..]))?;
         self.binder_scope = was;
@@ -151,11 +151,16 @@ impl Lowerer<'_> {
     }
 
     /// The loop's target, written each round (rule 8): declared where a
-    /// marker token says so or the row declares, else written.
-    fn loop_target(&mut self, row: &Loop, targets: &[Node<'_>], iters: &[Node<'_>]) {
+    /// marker token says so or the row declares, else written — on a
+    /// synthetic first child of the loop (R10), so a round that does not
+    /// run leaves the target as it was: the loop's own node, which the
+    /// exit path passes too, holds only the head's reads.
+    fn loop_target(&mut self, row: &Loop, targets: &[Node<'_>], iters: &[Node<'_>], n: usize) {
         let Some(holder) = targets.first().and_then(|t| t.parent()) else {
             return;
         };
+        let t = self.synth(Some(n), STMT, holder, "<synthetic:target>");
+        self.cur = Some(t);
         let marked = row
             .marker
             .iter()

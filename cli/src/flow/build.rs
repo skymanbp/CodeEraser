@@ -59,6 +59,15 @@ pub(super) struct Var {
     pub at: (u32, u32),
 }
 
+/// What a file holds for every unit in it, read once (finish.rs,
+/// jumps.rs): the callees it declares noreturn, its jump macros, its
+/// macros' bodies (R12).
+pub(crate) struct File {
+    pub doomed: HashSet<String>,
+    pub jumps: HashSet<String>,
+    pub bodies: super::jumps::Bodies,
+}
+
 /// A binding found in the first run, declared up front in the second:
 /// (name, declaring node, place).
 pub(super) type Early = (String, usize, (u32, u32));
@@ -69,6 +78,10 @@ pub(super) struct Lowerer<'s> {
     pub scan: &'static LangSpec,
     /// Callee names this file declares noreturn (§5.1 rule 3).
     pub doomed: &'s HashSet<String>,
+    /// The file's jump macros (jumps.rs, F1).
+    pub jumps: &'s HashSet<String>,
+    /// The file's macro bodies (jumps.rs, R12).
+    pub macro_bodies: &'s super::jumps::Bodies,
     pub nodes: Vec<TNode>,
     pub roots: Vec<usize>,
     pub vars: Vec<Var>,
@@ -86,6 +99,9 @@ pub(super) struct Lowerer<'s> {
     pub cur: Option<usize>,
     /// The walker is in a conditional position (rule 9).
     pub cond: bool,
+    /// The walker is in a FlowSpec::macro_args list (R3): a name written
+    /// there is address-taken.
+    pub in_args: bool,
     /// The walker is in a scope whose bindings are not the unit's.
     pub local_only: bool,
     /// Where pattern binders declare (a branch's own scope).
@@ -101,14 +117,16 @@ impl<'s> Lowerer<'s> {
         src: &'s [u8],
         flow: &'static FlowSpec,
         scan: &'static LangSpec,
-        doomed: &'s HashSet<String>,
+        file: &'s File,
         early: Vec<Early>,
     ) -> Self {
         Self {
             src,
             flow,
             scan,
-            doomed,
+            doomed: &file.doomed,
+            jumps: &file.jumps,
+            macro_bodies: &file.bodies,
             nodes: Vec::new(),
             roots: Vec::new(),
             vars: Vec::new(),
@@ -122,6 +140,7 @@ impl<'s> Lowerer<'s> {
             found: Vec::new(),
             cur: None,
             cond: false,
+            in_args: false,
             local_only: false,
             binder_scope: None,
             stmt_scope: 0,
@@ -135,14 +154,14 @@ impl<'s> Lowerer<'s> {
         src: &'s [u8],
         flow: &'static FlowSpec,
         scan: &'static LangSpec,
-        doomed: &'s HashSet<String>,
+        file: &'s File,
     ) -> Result<Self, String> {
-        let mut first = Self::new(src, flow, scan, doomed, Vec::new());
+        let mut first = Self::new(src, flow, scan, file, Vec::new());
         first.unit(unit)?;
         if first.found.is_empty() {
             return Ok(first);
         }
-        let mut second = Self::new(src, flow, scan, doomed, std::mem::take(&mut first.found));
+        let mut second = Self::new(src, flow, scan, file, std::mem::take(&mut first.found));
         second.unit(unit)?;
         Ok(second)
     }
@@ -172,11 +191,15 @@ impl<'s> Lowerer<'s> {
                 self.walk(expr, &[]);
             }
         }
+        self.exit_reads(unit);
         if unit.has_error() && !self.nodes.iter().any(|n| n.flags >> DYNAMIC & 1 == 1) {
             let at = self.roots.first().copied();
             let n = at.unwrap_or_else(|| self.synth(None, STMT, unit, "<synthetic:error>"));
             self.flag(n, DYNAMIC);
         }
+        self.typed_taken(unit);
+        self.ignored_marks(unit);
+        self.macro_taken(unit);
         self.resolve_gotos()
     }
 

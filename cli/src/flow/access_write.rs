@@ -152,6 +152,9 @@ impl Lowerer<'_> {
         };
         if let Some(v) = v {
             self.access(v, mode);
+            if self.in_args {
+                self.vars[v].flags |= 1 << super::build::ADDRESS;
+            }
         }
     }
 }

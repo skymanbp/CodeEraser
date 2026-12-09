@@ -30,7 +30,11 @@ impl Lowerer<'_> {
                 self.at(kid, &catch.value, &others)
                     .into_iter()
                     .for_each(|v| self.walk(v, &ids));
+                let before = self.vars.len();
                 params.iter().for_each(|p| self.bind_or_write(*p));
+                if self.is(&f.ignored_catches, kid) {
+                    self.ignore_from(before);
+                }
                 self.part(&self.at(kid, &catch.body, &others), Some(k), kid)?;
                 self.scopes.truncate(inner);
             } else if let Some((_, body)) = f.finally_kinds.iter().find(|(k, _)| k == kid.kind()) {

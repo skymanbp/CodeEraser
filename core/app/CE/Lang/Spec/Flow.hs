@@ -21,6 +21,7 @@ module CE.Lang.Spec.Flow
   , Loop (..)
   , Macro (..)
   , Mode (..)
+  , Scalars (..)
   , Scope (..)
   , Switch (..)
   , Try (..)
@@ -149,9 +150,26 @@ data Macro = Macro {mcKind, mcName, mcArgs :: Pos, mcStrings :: Kinds}
   deriving stock (Eq, Generic)
   deriving (Blank, FromJSON, ToJSON) via Row 2 Macro
 
+-- | Which C++ locals and parameters the lowering judges (ruling R5 of
+-- the flow-macro lane): a declaration that shows a scalar type — a
+-- `types` kind, a `std::` spelling of a `std` name, any type under a
+-- `pointers` declarator, a `placeholder` with a `literals` initializer;
+-- a binder under a `never` kind is never judged. `type` and `value` are
+-- the holder's type and the declarator's initializer.
+data Scalars = Scalars
+  { scTypes :: Kinds
+  , scStd :: Kinds
+  , scPointers :: Kinds
+  , scPlaceholder :: Pairs
+  , scLiterals, scNever :: Kinds
+  , scType, scValue :: Pos
+  }
+  deriving stock (Eq, Generic)
+  deriving (Blank, FromJSON, ToJSON) via Row 2 Scalars
+
 -- | One language's flow table: the §5.3 rows as its grammar spells them.
 data FlowSpec = FlowSpec
-  { flBlockKinds, flSpliceKinds, flWrapperKinds, flEmptyKinds :: Kinds
+  { flBlockKinds, flSpliceKinds, flWrapperKinds, flEmptyKinds, flEmptyBare :: Kinds
   , flIf :: If
   , flElifKinds :: Kinds
   , flElseKinds :: Pairs
@@ -198,6 +216,19 @@ data FlowSpec = FlowSpec
   , flForwardCaptures :: Bool
   , flAddressOps :: Pairs
   , flRefBindingKinds, flDiscardNames :: Kinds
+  , flJumpMacros :: Triples
+  , flJumpWords, flJumpOpaque :: Kinds
+  , flJumpRepeats, flJumpSites, flMacroArgs :: Pairs
+  , flMacroArgStatements :: Kinds
+  , flMacroParams :: Pairs
+  , flMacroLocals :: Bool
+  , flTemplateReads :: [(String, Kinds)]
+  , flExpressionLoops :: Kinds
+  , flScalars :: Scalars
+  , flTakenAttributes :: Pairs
+  , flExitReads :: Kinds
+  , flIgnoredCatches, flIgnoredPrefixes :: Kinds
+  , flIgnoredAnnotations :: Triples
   }
   deriving stock (Eq, Generic)
   deriving (Blank, FromJSON, ToJSON) via Row 2 FlowSpec

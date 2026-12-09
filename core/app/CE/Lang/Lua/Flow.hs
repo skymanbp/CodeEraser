@@ -14,6 +14,7 @@ flow =
   \# `repeat … until` condition exits the loop (§5.1 rule 5).\n\
   \block_kinds = ['block']\n\
   \wrapper_kinds = ['do_statement']\n\
+  \empty_kinds = ['empty_statement']\n\
   \if = {cond = 'condition', then = 'consequence', else = 'alternative'}\n\
   \elif_kinds = ['elseif_statement']\n\
   \else_kinds = [['else_statement', 'body']]\n\
@@ -41,4 +42,7 @@ flow =
   \]\n\
   \member_write_bases = ['dot_index_expression', 'bracket_index_expression']\n\
   \assigns = [{kind = 'assignment_statement', left = '@variable_list', right = '@expression_list'}]\n\
-  \conditional_ctx = [['binary_expression', 'right', ['and', 'or']]]\n"
+  \conditional_ctx = [['binary_expression', 'right', ['and', 'or']]]\n\
+  \# R8: a `<close>` local is address-taken — the scope's exit calls its\n\
+  \# `__close`; `<const>` changes nothing.\n\
+  \taken_attributes = [['attribute', 'close']]\n"

@@ -26,6 +26,7 @@ import qualified CE.Lang.Common.PathForms as PathForms
 import qualified CE.Lang.Common.Prose as Prose
 import qualified CE.Lang.Common.Protocol as Protocol
 import qualified CE.Lang.Cpp as Cpp
+import qualified CE.Lang.Cpp.Flow as CppF
 import qualified CE.Lang.Go as Go
 import qualified CE.Lang.Go.Flow as GoF
 import qualified CE.Lang.Haskell as Hs
@@ -58,7 +59,8 @@ import Data.Maybe (fromMaybe)
 -- | The judged languages' tables, in wire-code order. TSX reads
 -- TypeScript's document with its own slot piece; C++ reads C's with its
 -- overloads, three `std::` names before C's noreturn list closes, and
--- its own slot piece — the way the measuring side spliced its texts.
+-- its own slot piece — the way the measuring side spliced its texts —
+-- and each its own jump words; C++ alone its R2, R5 and R6 rows.
 allTables :: [LangTables]
 allTables = map (decoded "language") (scripted <> compiled)
 
@@ -80,8 +82,8 @@ scripted =
 -- | C through R.
 compiled :: [String]
 compiled =
-  [ C.name <> cScan <> CF.flow <> CF.flow2 <> CF.noreturn <> CF.close <> Cancel.c <> Shapes.c <> C.shared <> C.only
-  , Cpp.name <> cScan <> Cpp.overloads <> CF.flow <> CF.flow2 <> CF.noreturn <> Cpp.std
+  [ C.name <> cScan <> CF.flow <> CF.flow2 <> CF.cOnly <> CF.noreturn <> CF.close <> Cancel.c <> Shapes.c <> C.shared <> C.only
+  , Cpp.name <> cScan <> Cpp.overloads <> CF.flow <> CF.flow2 <> CppF.flow <> CF.noreturn <> Cpp.std
       <> CF.close <> Cancel.c <> Shapes.c <> C.shared <> Cpp.only
   , Lua.top <> Lua.scan <> Lua.scan2 <> Lua.scan3 <> LuaF.flow <> Cancel.lua <> Shapes.lua <> Lua.slot
   , Java.top <> Java.scan <> Java.scan2 <> Java.scan3 <> JavaF.flow <> JavaF.flow2 <> Cancel.java <> Shapes.java <> Java.slot
