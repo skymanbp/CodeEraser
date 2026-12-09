@@ -107,11 +107,18 @@ function probe(dir, rel, content, lang = "en") {
  *  empirical pin, not a structural one: anything that canonicalises the
  *  path (macOS /var -> /private/var, a Windows short name) would leak a
  *  per-run mkdtemp directory straight into a byte-gated artefact, and
- *  the macOS leg that would catch it only runs on a tag. */
+ *  the macOS leg, which runs on every push, is the one to catch it.
+ *  A path scrubbed to `<work>` is then printed in the demo's own
+ *  spelling, the forward slashes its envelopes write: the hook reads a
+ *  target with the platform's separators, so on Windows the rest of
+ *  that one path comes back with back slashes. The path is `<work>` and
+ *  the characters after it up to the first whitespace or quote; no
+ *  other back slash in the text is touched. */
 function normalize(text, dir) {
   const real = fs.realpathSync.native(dir);
   let out = text;
   for (const form of new Set([dir, slashed(dir), real, slashed(real)])) out = out.split(form).join("<work>");
+  out = out.replace(/<work>[^\s"'`]*/g, slashed);
   return out.replace(/\r\n/g, "\n").trimEnd();
 }
 

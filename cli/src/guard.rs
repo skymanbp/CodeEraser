@@ -49,14 +49,20 @@ pub fn run_hook() -> ExitCode {
 /// family's own, and the project that owns the TARGET judges it
 /// (root::judging_root): a nested project with a gate of its own, its
 /// own config and index; one without is nobody's here, and the hook
-/// stays inert. None = not this family's event.
+/// stays inert. None = not this family's event. The target gets its
+/// one reading here (root::target) and every leg reads that one: a
+/// path spelled differently from the root (`..`, letter case, a linked
+/// ancestor) is the same file to all of them (plan v2.36 step 7).
 fn write_event(event: &str) -> Option<(Envelope, PathBuf)> {
-    let (env, root) =
+    let (mut env, root) =
         crate::hookio::gated_envelope(event, |e: &Envelope| (&e.hook_event_name, &e.cwd))?;
     if !matches!(env.tool_name.as_str(), "Write" | "Edit") {
         return None;
     }
-    let root = crate::root::judging_root(&root, Path::new(&env.tool_input.file_path))?;
+    let raw = Path::new(&env.tool_input.file_path);
+    let target = crate::root::target(&root, Path::new(&env.cwd), raw);
+    env.tool_input.file_path = target.to_string_lossy().into_owned();
+    let root = crate::root::judging_root(&root, &target)?;
     Some((env, root))
 }
 

@@ -314,8 +314,8 @@ The pin is the formula, the row is the reading.
 
 | corpus | U (listed − terms) | language | declared (exported) | unmentioned (exported) | survival | collision-saved / unmentioned | of by-other |
 |---|---|---|---|---|---|---|---|
-| self @ this commit | 2122 (2425 − 23 pattern-ignored − 3 oversize − 12 early-NUL − 265 signed) | haskell | 8409 (1873) | 1318 (3) | 15.7 % | 195 / 1318 = 14.8 % | 195 / 7091 |
-| | | rust | 4165 (2268) | 378 (2) | 9.1 % | 6 / 378 = 1.6 % | 6 / 3749 |
+| self @ this commit | 2125 (2428 − 23 pattern-ignored − 3 oversize − 12 early-NUL − 265 signed) | haskell | 8409 (1873) | 1317 (3) | 15.7 % | 195 / 1317 = 14.8 % | 195 / 7092 |
+| | | rust | 4167 (2269) | 379 (2) | 9.1 % | 6 / 379 = 1.6 % | 6 / 3750 |
 | | | python | 17 (17) | 0 (0) | 0.0 % | 0 / 0 | 0 / 17 |
 | | | typescript | 5 (5) | 0 (0) | 0.0 % | 0 / 0 | 0 / 5 |
 | cobra adbc881 | 65 (66 − 1 early-NUL) | go | 613 (481) | 403 (313) | 65.7 % | 4 / 403 = 1.0 % | 4 / 200 |

@@ -117,6 +117,51 @@ pub fn judging_root(session: &Path, target: &Path) -> Option<PathBuf> {
     }
 }
 
+/// The target of a write as every leg of the hook reads it (plan v2.36
+/// step 7). The envelope's `raw` path is read against its `cwd` and
+/// absolutized the way the root itself is. When the disk puts that path
+/// under `session`, the answer is the root as the root is spelled
+/// followed by the rest of the path as the disk spells it: the scope
+/// judges the on-disk spelling, so `rel_str`, the class tables, the
+/// nested-project lookup and the warn keys must read that same one,
+/// whatever `..`, letter case or linked directory the envelope wrote. A
+/// path the disk does not put under the root comes back absolutized,
+/// nothing more (outside the project: the scope says so). An empty
+/// `raw` stays empty: a malformed envelope gets no target it never
+/// named.
+pub fn target(session: &Path, cwd: &Path, raw: &Path) -> PathBuf {
+    if raw.as_os_str().is_empty() {
+        return PathBuf::new();
+    }
+    let joined = cwd.join(raw);
+    let full = std::path::absolute(&joined).unwrap_or(joined);
+    let under = canonical_reach(&full)
+        .zip(canonical_reach(session))
+        .and_then(|(f, s)| f.strip_prefix(&s).map(Path::to_path_buf).ok());
+    match under {
+        Some(rest) if rest.as_os_str().is_empty() => session.to_path_buf(),
+        Some(rest) => session.join(rest),
+        None => full,
+    }
+}
+
+/// The canonical form of `p` as far as the disk knows it: its nearest
+/// existing ancestor canonicalized, the part that does not exist yet
+/// appended as written. None = not even the first component resolves.
+/// The rule is `scan::walk`'s private `canon`, spelled as an iteration;
+/// the hook-target battery pins that the two agree.
+fn canonical_reach(p: &Path) -> Option<PathBuf> {
+    p.ancestors().find_map(|anc| {
+        let real = anc.canonicalize().ok()?;
+        let rest = p.strip_prefix(anc).ok()?;
+        Some(if rest.as_os_str().is_empty() {
+            real
+        } else {
+            real.join(rest)
+        })
+    })
+}
+
 /// Create `dir`, a directory inside a project's `.ce/`, and leave in
 /// that `.ce/` a `.gitignore` of `*` whenever it has none (v2.35 G9,
 /// P-A5): the state directory holds the index, the observe feed and the
