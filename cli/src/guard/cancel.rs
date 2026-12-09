@@ -1,7 +1,9 @@
-//! The PreToolUse leg of the cancel class (plan v2.36 step 5): this
-//! edit's (on-disk, applied) pair measured for code it left disabled —
-//! kind 0 `commented`, kind 4 `shell` (cli/src/cancel) — judged over the
-//! daemon's core link (cancel/1) and recorded. The class is OFF unless
+//! The PreToolUse leg of the cancel class (plan v2.36 steps 5 and 6):
+//! this edit's (on-disk, applied) pair measured for code it left
+//! disabled — kinds 0 `commented` through 4 `shell` (cli/src/cancel),
+//! ways (u) and (d) reading the flow leg's own judgment of the two sides
+//! (guard/flow.rs `sides`) — judged over the daemon's core link
+//! (cancel/1) and recorded. The class is OFF unless
 //! `[cancel] tier` is declared: then the leg returns before it reads the
 //! file or parses anything. Declared, a `cancel` line lands when the
 //! edit has a candidate, carrying the hook's decision as `applied`; the
@@ -10,10 +12,11 @@
 //! measurement was whole. No core = a degraded line, never a decision.
 
 use super::envelope::Envelope;
+use super::flow::Sides;
 use super::speech::{Fence, Said};
+use crate::cancel::flowed;
 use crate::cancel::leg::{self, Findings, Pair};
 use crate::cancel::wire::{self, Judged};
-use crate::cancel::{KIND_COMMENTED, KIND_SHELL};
 use crate::config::Config;
 use crate::daemon::client;
 use crate::daemon::proto::Request;
@@ -22,14 +25,15 @@ use std::path::Path;
 /// Measure and judge one Write/Edit; None when the class is off or the
 /// edit has no candidate. Scope is the budget rule's (a judged
 /// language, inside the config's walk), the text the hook's one
-/// applied text.
+/// applied text, the flow judgment the flow leg's (None: it asked none).
 pub(super) fn observe(
     root: &Path,
     env: &Envelope,
-    cfg: Option<&Config>,
-    fence: Fence,
+    cfg: Option<&(Config, Fence)>,
     applied: &str,
+    flow: Option<&Sides>,
 ) -> Option<Pending> {
+    let (cfg, fence) = cfg.map_or((None, Fence::None), |(c, f)| (Some(c), *f));
     let (tier, budget) = leg::armed(cfg)?;
     let (lang, before) = env.judged_pair(root, cfg)?;
     let rel = crate::scan::walk::rel_str(root, Path::new(&env.tool_input.file_path));
@@ -39,7 +43,14 @@ pub(super) fn observe(
         before: &before,
         after: applied,
     };
-    let f = leg::measure(&[pair]);
+    let found = flow.map(|s| {
+        let pair = |(before, after): &(_, _)| flowed::Findings {
+            before: Vec::clone(before),
+            after: Vec::clone(after),
+        };
+        s.found.as_ref().map(pair).map_err(String::clone)
+    });
+    let f = leg::measure(&[pair], vec![found]);
     if f.measured.rows.is_empty() {
         return None;
     }
@@ -50,16 +61,35 @@ pub(super) fn observe(
     line["mode"] = serde_json::json!(tier);
     let speak = match &judged {
         Ok(j) if tier != "observe" && f.measured.degraded == 0 && j.over => {
-            spoken(&f, j, tier, budget, fence)
+            let said = spoken(&f, j, tier, budget, fence);
+            let flowed = [
+                crate::cancel::switched::KIND,
+                crate::cancel::overridden::KIND,
+            ];
+            let lines = f
+                .places(j)
+                .filter(|p| !said.is_empty() && flowed.contains(&p.kind));
+            Speech {
+                lines: lines.map(|p| p.line).collect(),
+                said,
+            }
         }
-        _ => Vec::new(),
+        _ => Speech::default(),
     };
     Some(Pending { line, speak })
 }
 
 /// What the leg leaves for the hook (guard.rs `Pending`): the class's
-/// sentences at its tier, one per kind with sites.
-pub(super) type Pending = super::Pending<Vec<(&'static str, Said)>>;
+/// sentences at its tier, one per kind with sites, and the lines its
+/// kind 1 and 2 sites stand on when it speaks (the flow sentence leaves
+/// those lines to it, guard/flow.rs `Pending::spoken`).
+pub(super) type Pending = super::Pending<Speech>;
+
+#[derive(Default)]
+pub(super) struct Speech {
+    pub said: Vec<(&'static str, Said)>,
+    pub lines: Vec<usize>,
+}
 
 /// One sentence per kind with sites, at the class's tier (`over` is
 /// only ever true under a declared budget, knob 0).
@@ -73,7 +103,7 @@ fn spoken(
     let Some(budget) = budget else {
         return Vec::new();
     };
-    [(KIND_COMMENTED, j.commented), (KIND_SHELL, j.shell)]
+    j.by_kind()
         .into_iter()
         .filter(|&(_, sites)| sites > 0)
         .map(|(kind, sites)| {

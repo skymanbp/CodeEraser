@@ -44,17 +44,18 @@ enum Way {
     Leader,
 }
 
-/// The kind-0 rows of one file pair; a bounded (degraded) diff yields
-/// none and is counted.
-pub fn rows(before: &Side<'_>, after: &Side<'_>, lang: Lang, near: &mut Measured) -> Vec<Row> {
-    let (changed, degraded) = crate::fourclass::changed(before.text, after.text);
-    if degraded {
-        near.degraded += 1;
-        return Vec::new();
-    }
-    let kept = changed.kept(before.lines.len(), after.lines.len());
+/// The kind-0 rows of one file pair over the pair's one line diff
+/// (crate::cancel::delta; a bounded diff reaches no kind).
+pub fn rows(
+    before: &Side<'_>,
+    after: &Side<'_>,
+    lang: Lang,
+    delta: &super::delta::Delta,
+    near: &mut Measured,
+) -> Vec<Row> {
+    let (changed, kept) = (&delta.changed, &delta.kept);
     let mut corr: Vec<Option<(usize, Way)>> = vec![None; after.lines.len()];
-    for &(b, a) in &kept {
+    for &(b, a) in kept {
         if before.roles.is_code(b - 1) && after.roles.is_inert(a - 1) {
             corr[a - 1] = Some((b - 1, Way::Wrapped));
         }
@@ -64,7 +65,7 @@ pub fn rows(before: &Side<'_>, after: &Side<'_>, lang: Lang, near: &mut Measured
         after,
         lang,
     };
-    pair.leader_matches(&changed, &Hunks::new(&kept, before, after), &mut corr, near);
+    pair.leader_matches(changed, &delta.hunks, &mut corr, near);
     runs(before, after, &corr)
 }
 
@@ -75,41 +76,8 @@ struct Pair<'s, 'a> {
     lang: Lang,
 }
 
-/// The hunk of each changed line: the number of unchanged non-blank
-/// lines before it on its own side (a hunk ends at one).
-struct Hunks {
-    before: Vec<usize>,
-    after: Vec<usize>,
-}
-
-impl Hunks {
-    fn new(kept: &[(usize, usize)], before: &Side<'_>, after: &Side<'_>) -> Hunks {
-        let fences: Vec<(usize, usize)> = kept
-            .iter()
-            .copied()
-            .filter(|&(b, _)| !before.roles.blank[b - 1])
-            .collect();
-        // both sides of the kept pairs ascend, so one sweep per side
-        let count = |n: usize, side: fn(&(usize, usize)) -> usize| -> Vec<usize> {
-            let mut passed = 0;
-            (1..=n)
-                .map(|l| {
-                    while passed < fences.len() && side(&fences[passed]) < l {
-                        passed += 1;
-                    }
-                    passed
-                })
-                .collect()
-        };
-        Hunks {
-            before: count(before.lines.len(), |f| f.0),
-            after: count(after.lines.len(), |f| f.1),
-        }
-    }
-}
-
 /// Whitespace folded: split on whitespace, joined with one space.
-fn fold(text: &str) -> String {
+pub(super) fn fold(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -134,7 +102,7 @@ impl Pair<'_, '_> {
     fn leader_matches(
         &self,
         changed: &crate::fourclass::ChangedLines,
-        hunks: &Hunks,
+        hunks: &super::delta::Hunks,
         corr: &mut [Option<(usize, Way)>],
         near: &mut Measured,
     ) {

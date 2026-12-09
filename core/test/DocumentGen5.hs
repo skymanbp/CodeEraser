@@ -5,8 +5,9 @@
 -- the three faces, every leg present or absent, judged or degraded,
 -- whole or partial, with or without instructed sites (plan v2.36
 -- step 3: guard rule 6, the audit's `instructed` row), and the cancel
--- class's fixed requests (plan v2.36 step 5: guard rule 7 per kind, the
--- audit's `cancel` row blocking, observed and degraded); drawn by the
+-- class's fixed requests (plan v2.36 steps 5 and 6: guard rule 7 per
+-- kind, all five, the audit's `cancel` row blocking with every kind's
+-- reason, observed and degraded); drawn by the
 -- flow reference's generator, as
 -- DocumentGen and DocumentGen4 draw the document families'.
 module DocumentGen5 (requests5) where
@@ -18,7 +19,7 @@ import ReferenceFlowGen (G, rand)
 
 requests5 :: String -> [Value]
 requests5 fam
-  | fam == "guard" = seededBy 6151 29 guard <> [cancelSaid k | k <- [0, 4]]
+  | fam == "guard" = seededBy 6151 29 guard <> [cancelSaid k | k <- [0 .. 4]]
   | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2]
 
 -- | A guard request whose cancel rule speaks for kind `k`, two sites
@@ -33,16 +34,17 @@ cancelSaid k =
     Nothing
 
 -- | A precommit request whose cancel leg is judged and blocks under
--- deny (`v` 0, both kinds' reasons), is judged under observe and
+-- deny (`v` 0, every kind's reason), is judged under observe and
 -- partial (1), or degraded (2).
 cancelled :: Integer -> Value
 cancelled v =
-  staged 1 2 [("tomb", []), ("places", []), ("cancel", [row]), ("cancel_places", [[0, 2, 0], [1, 5, 4]])]
+  staged 1 2 [("tomb", []), ("places", []), ("cancel", [row]), ("cancel_places", shown)]
  where
+  shown = [[0, 2, 0], [1, 5, 4], [0, 7, 1], [1, 9, 2], [0, 11, 3]]
   row = case v of
-    0 -> [1, 2, 1, 1, 0, 3, 1, 0, 0]
-    1 -> [1, 2, 1, 1, 0, 0, 1, 1, 0]
-    _ -> [2, 0, 0, 0, 0, 3, 0, 0, 0]
+    0 -> [1, 5, 1, 1, 1, 1, 1, 0, 3, 1, 0, 0]
+    1 -> [1, 2, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
+    _ -> [2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]
 
 -- | A commitmsg request whose instructed sites warn, one per kind (1
 -- remove, 2 avoid, 3 both): a judged leg under the deny tier, whole,

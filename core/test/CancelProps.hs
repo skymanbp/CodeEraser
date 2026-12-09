@@ -2,14 +2,22 @@
 -- (.:)/(.=) need OverloadedStrings (Key's IsString instance).
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The cancel family's battery (plan v2.36 step 5): each kind's floor
+-- | The cancel family's battery (plan v2.36 steps 5 and 6): each kind's floor
 -- against its truth table, a mixed request's sites and per-kind counts,
 -- the budget boundary and its absence, the degraded face, and the
 -- refusal table — every contract the core states, by name.
 module CancelProps (battery) where
 
 import CE.Cancel (respond)
-import CE.Cancel.Cost (cancelRowCap, commentedMinLine, commentedMinTokens, isSite, shellMinTokens)
+import CE.Cancel.Cost (
+  cancelRowCap,
+  commentedMinLine,
+  commentedMinTokens,
+  inverseMinTokens,
+  isSite,
+  shellMinTokens,
+  switchedMinTokens,
+ )
 import Data.Aeson
 import WireHarness (fieldsOf, refusedBy, rowsRequest, runLegs, setKey)
 
@@ -28,12 +36,13 @@ battery =
   runLegs
     [ "commented rows meet both floors"
     , "shell body rows meet their floor, parameter rows their contract"
+    , "switched, overridden and inverse rows meet their floors"
     , "a mixed request names its sites and counts each kind"
     , "without a budget there is no condition; the boundary is strict"
     , "an over-cap request degrades to an empty table, condition unevaluated"
     , "every refusal names its offender"
     ]
-    [commentedFloors, shellFloors, mixed, budgets, degradedFace, refusals]
+    [commentedFloors, shellFloors, stepSixFloors, mixed, budgets, degradedFace, refusals]
 
 commentedFloors :: Bool
 commentedFloors =
@@ -47,14 +56,31 @@ shellFloors =
     && map isSite (rowsOf "4,8,2,1,0 4,7,2,1,0 4,30,5,0,4 4,1,1,1,2 4,5,1,1,3 4,0,1,1,2")
       == [True, False, True, True, False, False]
 
+-- | Kind 1 needs a kept line and its floor; kind 2 a kept statement or
+-- unit and a later one, a replaced definition also the shell floor;
+-- kind 3 an added half.
+stepSixFloors :: Bool
+stepSixFloors =
+  (switchedMinTokens, inverseMinTokens) == (2, 1)
+    && map isSite (rowsOf "1,2,1,0,0 1,1,1,0,0 1,9,3,2,1 2,3,1,1,0 2,3,1,0,0 2,8,1,1,1 2,7,1,1,1")
+      == [True, False, True, True, False, True, False]
+    && map isSite (rowsOf "3,1,1,1,0 3,1,2,0,0 3,4,0,2,1 3,0,1,1,1")
+      == [True, False, True, False]
+
+-- | Every kind's count is keyed by its name, zeros kept.
+counted :: Int -> [Int] -> Value
+counted rows ns = object (("rows" .= rows) : zipWith (.=) ["commented", "switched", "overridden", "inverse", "shell"] ns)
+
 mixed :: Bool
 mixed =
   fieldsOf respond (budget 1 (req (rowsOf "0,9,2,0,4 4,3,2,1,0 4,2,1,1,2 0,2,1,0,2"))) ["sites", "counts", "over"]
     == Just
       [ Just (toJSON [0, 2 :: Integer])
-      , Just (object ["rows" .= (4 :: Int), "commented" .= (1 :: Int), "shell" .= (1 :: Int)])
+      , Just (counted 4 [1, 0, 0, 0, 1])
       , Just (Bool True)
       ]
+    && fieldsOf respond (req (rowsOf "1,4,2,0,0 2,9,1,1,1 3,2,1,1,1 4,9,2,1,0")) ["sites", "counts"]
+      == Just [Just (toJSON [0, 1, 2, 3 :: Integer]), Just (counted 4 [0, 1, 1, 1, 1])]
 
 budgets :: Bool
 budgets =
@@ -77,7 +103,7 @@ degradedFace = fieldsOf respond (budget 0 (req past)) keys == Just (map Just ans
     [ Bool True
     , "cancel_too_large"
     , toJSON ([] :: [Integer])
-    , object ["rows" .= length past, "commented" .= zero, "shell" .= zero]
+    , counted (length past) (replicate 5 zero)
     , Bool False
     ]
 
@@ -94,8 +120,10 @@ refusals = all refused (lines table)
   request ws = req (rowsOf (unwords ws))
   trim = dropWhile (== ' ')
   table =
-    "1,9,2,0,4 | row 0: kind 1 is not judged by cancel/1 (kinds 0 and 4)\n\
-    \0,9,2,0,4 3,9,2,0,4 | row 1: kind 3 is not judged by cancel/1\n\
+    "1,9,0,0,0 | row 0: a switched row holds no kept line\n\
+    \1,9,1,0,2 | row 0: extra outside 0..1\n\
+    \0,9,2,0,4 2,9,2,1,0 | row 1: an overridden row has old = 1\n\
+    \3,9,1,0,1 | row 0: an inverse row has old + new = 2\n\
     \5,9,2,0,4 | row 0: kind outside 0..4\n\
     \0,9,-2,0,4 | row 0: negative count\n\
     \0,9,0,0,4 | row 0: a commented row matches no line\n\

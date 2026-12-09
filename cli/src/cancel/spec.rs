@@ -1,8 +1,9 @@
-//! The cancel family's per-language tables (plan v2.36 step 5): each
-//! language's `[cancel]` table in CE.Lang.Cancel, read off `tables/1`
-//! (crate::tables), a misspelt key refused by name when the package is
-//! read. They are not flow rules, so they live apart from the flow
-//! tables; what each row means is documented at the data.
+//! The cancel family's per-language tables (plan v2.36 steps 5 and 6):
+//! each language's `[cancel]` table in CE.Lang.Cancel and
+//! CE.Lang.CancelShapes, read off `tables/1` (crate::tables), a misspelt
+//! key refused by name when the package is read. They are not flow
+//! rules, so they live apart from the flow tables; what each row means
+//! is documented at the data.
 
 use crate::flow::pos::Pos;
 use crate::scan::lang::Lang;
@@ -21,6 +22,44 @@ pub struct CancelSpec {
     /// Kind 4: `(holder kind, position, word)` on a unit's
     /// ancestor-or-self chain — a signature a contract fixes.
     pub fixed_signature: Vec<(String, Pos, String)>,
+    /// Kind 1: `(node kind, text)`, '' = any text — a literally false
+    /// condition.
+    pub false_literals: Vec<(String, String)>,
+    /// Kind 1: wrappers read through to their one named child.
+    pub groups: Vec<String>,
+    /// Kind 1: `(node kind, left, right, operator)` — a conjunction.
+    pub conjunctions: Vec<(String, String, String, String)>,
+    /// Kind 1: `(node kind, condition field, body field)` — a guard.
+    pub guards: Vec<(String, String, String)>,
+    /// Kind 1 way (u): a call-shaped statement may be a macro that
+    /// jumps, so a run is read only right after a jump statement.
+    pub jump_before_run: bool,
+    /// Kind 2: a later definition of a name replaces the earlier one.
+    pub redefinition: bool,
+    /// Kind 4 way (h): a unit holding one of these node kinds as a child
+    /// (a C++ member initializer list) is not read.
+    pub initializers: Vec<String>,
+    /// Kind 2 way (n): the statement lists a definition and its
+    /// redefinition are both members of.
+    pub lists: Vec<String>,
+    /// Kind 2 way (n): the wrapper a decorated definition stands in.
+    pub decorators: Vec<String>,
+    /// Kind 3: `(node kind, left, right, plus, minus)` — a sum.
+    pub additive: Vec<(String, String, String, String, String)>,
+    /// Kind 3 way (a): the leaf kinds that are names.
+    pub name_leaves: Vec<String>,
+    /// Kind 3 way (a): the call node kinds.
+    pub call_nodes: Vec<String>,
+    /// Kind 3 way (a): operands the language never evaluates.
+    pub unevaluated: Vec<String>,
+    /// Kind 3: `(statement kind, call kind, function field, member kind,
+    /// receiver field, method field)` — a method call statement.
+    pub calls: Vec<(String, String, String, String, String, String)>,
+    /// Kind 3: `(statement kind, node kind, left, right, plus operator,
+    /// minus operator)` — an augmented assignment statement.
+    pub augmented: Vec<(String, String, String, String, String, String)>,
+    /// Kind 3: `(first method, second method, arguments)`.
+    pub inverse: Vec<(String, String, String)>,
 }
 
 /// The table of a language the package gives one; None for the rest.

@@ -2468,8 +2468,8 @@
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang.hs|3deecfb8d7add250|0": {
     "target": "../../../core/app/CE/Lang.hs",
-    "line": 165,
-    "end": 169,
+    "line": 166,
+    "end": 170,
     "text": ", (\"docdup.min_doc_tokens\", toJSON Doc.minDocTokens)"
   },
   "docs/reference/methodology/03-documentation-duplication-shingling-minhash.md|../../../core/app/CE/Lang/Common.hs|4bff64707e0d1aba|0": {
@@ -7979,8 +7979,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|36288e5d5436f6eb|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 246,
-    "end": 263,
+    "line": 249,
+    "end": 266,
     "text": "/// Decision JSON on stdout — the exact shape proven by cc-enforcer's"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|42113203b8445fa4|0": {
@@ -8002,13 +8002,13 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|5c21d22558ace789|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 194,
-    "end": 232,
+    "line": 197,
+    "end": 235,
     "text": "fn emit_reasons<'a>("
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|75ba8e43bbd2ba6d|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 254,
+    "line": 257,
     "text": "_ => return, // observe: log only, no output"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|87ded68f86fe8c06|0": {
@@ -8019,8 +8019,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|936605a46cb5f869|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 235,
-    "end": 239,
+    "line": 238,
+    "end": 242,
     "text": "/// §4.4 B4: every injected reason rides the warn token budget (the"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|a858072dafe20007|0": {
@@ -8049,8 +8049,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|e3cae5ea62eb7092|0": {
     "target": "../../../cli/src/guard.rs",
-    "line": 226,
-    "end": 230,
+    "line": 229,
+    "end": 233,
     "text": "if let Some(e) = broken {"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard/applied.rs|6298d87129a8d01b|0": {
@@ -8263,24 +8263,24 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|0b512b5851758714|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 132,
-    "end": 134,
+    "line": 133,
+    "end": 135,
     "text": "/// 0.2.0 adds `session_id`: without it the D2-2 session count and"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 135,
+    "line": 136,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|b3476063b36213f7|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 125,
-    "end": 128,
+    "line": 126,
+    "end": 129,
     "text": "/// 0.5.0 adds the `zone` event (plan v2.6 §A observe leg): a write"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|cfd91ad7337d1de8|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 130,
+    "line": 131,
     "text": "/// 0.4.0 adds the `budget` event (§4.2 step-2 per-rule firing records)."
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|d75b50f93e41b875|0": {
@@ -8291,8 +8291,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|e5b511dd8f8b1e7f|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 120,
-    "end": 123,
+    "line": 121,
+    "end": 124,
     "text": "/// 0.6.0 adds the OPTIONAL `zone_tier` key on `zone` events (plan"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/scan/metrics/size.rs|25669c62dfd1af89|0": {
@@ -9652,13 +9652,13 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio/schema.rs|1b5f156f192673ed|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 86,
-    "end": 105,
+    "line": 87,
+    "end": 106,
     "text": "/// 0.9.0 (plan v2.27): the `tombstone` object is judged over the wire"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 135,
+    "line": 136,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/scan/leader.rs|2ab298161ab968f8|0": {
@@ -10035,14 +10035,14 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|48467bfcd25f0ee9|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
-    "line": 138,
-    "end": 161,
+    "line": 140,
+    "end": 163,
     "text": "subject = say (case face of 1 -> \"subject_precommit\"; 2 -> \"subject_commitmsg\"; _ -> \"subject_stop\") []"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|cab90d6db3ee8009|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
-    "line": 89,
-    "end": 110,
+    "line": 91,
+    "end": 112,
     "text": "-- | The leg blocks: judged, deny tier, the core's `over`, a whole"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Lang/Common/Prose.hs|4c151cb1ff97b241|0": {
@@ -10203,7 +10203,7 @@
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 135,
+    "line": 136,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/main_similar.rs|42203d6f2fb5a593|0": {
@@ -11562,10 +11562,10 @@
     "line": 42,
     "text": "async function loadQuery(rules) {"
   },
-  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/audit/flow.rs|3e4d07aceeaab9e5|0": {
+  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/audit/flow.rs|7a14547e28d5ec97|0": {
     "target": "../../../cli/src/audit/flow.rs",
-    "line": 17,
-    "text": "pub(super) fn leg(loaded: &[Loaded], link: Option<&mut Link>) -> Option<Value> {"
+    "line": 25,
+    "text": "pub(super) fn leg(loaded: &[Loaded], link: Option<&mut Link>) -> (Option<Value>, Afters) {"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/config/flow.rs|f397172dd3730c2c|0": {
     "target": "../../../cli/src/config/flow.rs",
@@ -11644,16 +11644,16 @@
     "line": 62,
     "text": "pub fn place(file: &Lowered, nth: usize, f: &Finding) -> Option<Placed> {"
   },
+  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/guard/flow.rs|1b3ebf6392d8eab2|0": {
+    "target": "../../../cli/src/guard/flow.rs",
+    "line": 81,
+    "text": "pub(super) fn sides("
+  },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/guard/flow.rs|2769a375712004d8|0": {
     "target": "../../../cli/src/guard/flow.rs",
-    "line": 135,
-    "end": 139,
+    "line": 183,
+    "end": 187,
     "text": "type Key = (String, u8, String);"
-  },
-  "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/guard/flow.rs|3497d79604d5c931|0": {
-    "target": "../../../cli/src/guard/flow.rs",
-    "line": 36,
-    "text": "pub(super) fn observe("
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/guard/flow.rs|e147c520a5b04e8a|0": {
     "target": "../../../cli/src/guard/flow.rs",
@@ -11663,7 +11663,7 @@
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/guard/flow.rs|fa6f16b5ef67d183|0": {
     "target": "../../../cli/src/guard/flow.rs",
-    "line": 125,
+    "line": 173,
     "text": "fn tier(cfg: Option<&Config>) -> &'static str {"
   },
   "docs/reference/methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md|../../../cli/src/main_judge.rs|50350e88ad9ffccd|0": {

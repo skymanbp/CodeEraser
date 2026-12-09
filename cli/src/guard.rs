@@ -162,19 +162,22 @@ impl Tiered {
         let Some(a) = applied else {
             return Self::default();
         };
+        // one flow judgment per side, read by the flow leg and the
+        // cancel leg alike (plan v2.36 step 6)
+        let sides = flow::sides(root, env, c, &a.text);
         Self {
             tomb: tombstone::observe(root, env, c, fence, &a.text),
-            flow: flow::observe(root, env, c, &a.text),
-            cancel: cancel::observe(root, env, c, fence, &a.text),
+            flow: sides.as_ref().and_then(|s| flow::observe(env, c, s)),
+            cancel: cancel::observe(root, env, cfg, &a.text, sides.as_ref()),
         }
     }
 
     fn spoken(&mut self) -> impl Iterator<Item = (&'static str, Said)> {
         let tomb = self.tomb.as_mut().and_then(|p| p.speak.take());
         let cancel = self.cancel.as_mut().map(|p| std::mem::take(&mut p.speak));
-        tomb.into_iter()
-            .chain(self.flow.as_mut().and_then(|p| p.speak.take()))
-            .chain(cancel.into_iter().flatten())
+        let cancel = cancel.unwrap_or_default();
+        let flow = self.flow.as_mut().and_then(|p| p.spoken(&cancel.lines));
+        tomb.into_iter().chain(flow).chain(cancel.said)
     }
 }
 

@@ -161,9 +161,10 @@ vetoed r = case (familyOf r, replyObjWith respond r) of
   tomb = case ints (path ["rows", "tomb"] r) of
     [[1, _, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
     _ -> False
-  -- the cancel leg (plan v2.36 step 5) blocks as the tombstone leg does
+  -- the cancel leg (plan v2.36 steps 5 and 6: a count per kind) blocks
+  -- as the tombstone leg does
   cancel = case ints (path ["rows", "cancel"] r) of
-    [[1, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
+    [[1, _, _, _, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
     _ -> False
   dups = fact "mode" == 3 && case ints (path ["rows", "dups"] r) of
     [[_, 1]] -> True

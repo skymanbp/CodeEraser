@@ -17,6 +17,7 @@
 -- blocks under the guard's deny mode on its fail bit.
 module CE.Audit.Document (doc) where
 
+import qualified CE.Cancel as Cancel
 import CE.Document.Contract
 import CE.Document.Read (Say, spoken)
 import CE.Text
@@ -43,9 +44,10 @@ doc = spoken T.catalogue lines' (const blocked) (docFamily "audit" "" statement 
 -- kinds (1 remove, 2 avoid, 3 both; 0 with no site), overInstructed];
 -- `cancel` (plan v2.36 step 5, optional: the class is off unless
 -- declared) the cancel leg [state (1 judged, 2 degraded:
--- `cancel_error`), sites, commented, shell, budget, tier, over, unread
--- pairs, bounded pairs] with the shown `cancel_places` [i, line, kind
--- (0 commented, 4 shell)], whose files ride the `places` range.
+-- `cancel_error`), sites, then the site count of each kind in CE.Cancel's
+-- kindNames order (commented, switched, overridden, inverse, shell),
+-- budget, tier, over, unread pairs, bounded pairs] with the shown
+-- `cancel_places` [i, line, kind], whose files ride the `places` range.
 statement :: String
 statement =
   "range blocks\nrange places\nrange errors\n\
@@ -54,7 +56,7 @@ statement =
   \rows net 1 judged -\nrows dups 2 judged - -\nrows blocks 6 judged blocks - - - - -\n\
   \rows tomb 10 judged - - - - - - - - - -\nrows places 3 judged places - -\n\
   \rows instructed 3 judged - - -\noptional instructed\n\
-  \rows cancel 9 judged - - - - - - - - -\nrows cancel_places 3 judged places - -\n\
+  \rows cancel 12 judged - - - - - - - - - - - -\nrows cancel_places 3 judged places - -\n\
   \optional cancel cancel_places\nref cancel_error\n\
   \ref block_a blocks\nref block_b blocks\nref place_file places\nref error errors\nref mount\nref message\n"
 
@@ -73,9 +75,9 @@ checked req =
     , codes req "instructed" 1 0 3
     , codes req "instructed" 2 0 1
     , codes req "cancel" 0 1 2
-    , codes req "cancel" 5 0 3
-    , codes req "cancel" 6 0 1
-    , asum [Just "cancel_places: not a cancel kind" | [_, _, k] <- rows req "cancel_places", k /= 0, k /= 4]
+    , codes req "cancel" 8 0 3
+    , codes req "cancel" 9 0 1
+    , asum [Just "cancel_places: not a cancel kind" | [_, _, k] <- rows req "cancel_places", k `notElem` map fst Cancel.kindNames]
     , case rows req "tomb" of
         [2 : _] | range req "errors" < 1 -> Just "tomb: degraded without an error"
         _ -> Nothing
@@ -97,7 +99,7 @@ tombBlocks req = case tomb req of
 -- tier, the core's `over`, a whole measurement.
 cancelBlocks :: DocReq -> Bool
 cancelBlocks req = case rows req "cancel" of
-  [[1, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
+  [[1, _, _, _, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
   _ -> False
 
 dupBlocks :: DocReq -> Bool
@@ -172,10 +174,12 @@ cancelShown say req ks = join "; " [say "cancel_place" [R (ref "place_file" [i])
 -- each under the face's `subject`.
 cancelReasons :: Say -> DocReq -> Piece -> [Piece]
 cancelReasons say req subject = case rows req "cancel" of
-  [[_, _, commented, shell, budget, _, _, _, _]]
-    | cancelBlocks req ->
-        [say "cancel_reason_commented" [P subject, N commented, N budget, P (cancelShown say req [0])] | commented > 0]
-          <> [say "cancel_reason_shell" [P subject, N shell, N budget, P (cancelShown say req [4])] | shell > 0]
+  [_ : _ : rest]
+    | cancelBlocks req, (counts, budget : _) <- splitAt 5 rest ->
+        [ say ("cancel_reason_" <> name) [P subject, N n, N budget, P (cancelShown say req [k])]
+        | ((k, name), n) <- zip Cancel.kindNames counts
+        , n > 0
+        ]
   _ -> []
 
 -- | The git-hook faces' cancel summary: the degraded line, or the sites
@@ -183,10 +187,10 @@ cancelReasons say req subject = case rows req "cancel" of
 cancelSummary :: Say -> DocReq -> Fill -> [Piece]
 cancelSummary say req faceWord = case rows req "cancel" of
   [2 : _] -> [say "cancel_degraded" [faceWord, R (ref "cancel_error" [])]]
-  [[1, sites, commented, shell, _, tier, _, unread, bounded]]
+  [[1, sites, c0, c1, c2, c3, c4, _, tier, _, unread, bounded]]
     | sites > 0 ->
         [ join "" $
-            say "cancel_sites" [faceWord, N sites, N commented, N shell, P (cancelShown say req [0, 4]), W (tierWord tier)]
+            say "cancel_sites" (faceWord : map N [sites, c0, c1, c2, c3, c4] <> [P (cancelShown say req (map fst Cancel.kindNames)), W (tierWord tier)])
               : [say "incomplete" [P (say "unread" [N unread, N bounded])] | unread + bounded > 0]
         ]
   _ -> []

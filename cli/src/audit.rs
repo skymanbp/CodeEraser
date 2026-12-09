@@ -197,11 +197,13 @@ fn text_legs(
         .as_ref()
         .filter(|_| set.event == "stop_audit")
         .and_then(|(loaded, _)| similar::leg(root, loaded, link.as_deref_mut()));
-    let flow = texts
-        .as_ref()
-        .and_then(|(loaded, _)| flow::leg(loaded, link.as_deref_mut()));
+    // one flow judgment of each after side, read by the flow leg's
+    // counts and the cancel leg alike (plan v2.36 step 6)
+    let (flow, afters) = texts.as_ref().map_or((None, Vec::new()), |(loaded, _)| {
+        flow::leg(loaded, link.as_deref_mut())
+    });
     let changed = !set.changed.is_empty();
-    let cancel = cancel::leg(changed, texts.as_ref(), cfg, link);
+    let cancel = cancel::leg(changed, texts.as_ref(), cfg, (link, afters));
     TextLegs {
         tomb,
         similar,

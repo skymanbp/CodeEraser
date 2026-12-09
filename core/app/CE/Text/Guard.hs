@@ -4,8 +4,8 @@
 -- continuation there drops the next line's leading space), the
 -- duplicate probe's match list (cli/src/guard/probe.rs `reason`) and
 -- the tombstone place (cli/src/tombstone/mod.rs `Row::place`); the
--- cancel class's two sentences (plan v2.36 step 5), one per kind, each
--- teaching the move that leaves nothing disabled behind.
+-- cancel class's five sentences (plan v2.36 steps 5 and 6), one per
+-- kind, each teaching the move that leaves nothing disabled behind.
 module CE.Text.Guard (catalogue) where
 
 import CE.Text (Catalogue, table)
@@ -23,6 +23,9 @@ catalogue =
     \tombstone_over\tce: this write leaves {} tombstone site(s), past the `[tombstone] budget` of {}: {}. A removed name must not survive as an absence label or an argument from absence — drop the label, or say what replaced it.\tce：这次写入留下 {} 处墓碑残留，越过 `[tombstone] budget` 的 {}：{}。被删的名字不该以「无 X」标签或缺席论证的形式留下——去掉标签，或写清替代物。\n\
     \tombstone_instructed\tce: this write leaves {} place(s) that write back a name you were asked in this session to {}: {}. Delete the sentence; do not write that the name is gone. If the name should stay, ask the user to mention it plainly in their next message (that revokes the instruction), or set `[tombstone] instructions = false`.\tce：这次写入留下 {} 处写回了本会话里要求{}的名字：{}。请删去这句话，不要写「这个名字已经没有了」。若这个名字应当保留，请让用户在下一条消息里直接提到它（这会撤销那条指令），或设置 `[tombstone] instructions = false`。\n\
     \cancel_commented\tce: this write leaves {} commented-out run(s) of code, past the `[cancel] budget` of {}: {}. Delete the code instead of commenting it out; git keeps the old version.\tce：这次写入留下 {} 段被注释掉的代码，越过 `[cancel] budget` 的 {}：{}。请直接删掉这段代码，不要把它注释掉；旧版本 git 里都有。\n\
+    \cancel_switched\tce: this write leaves {} branch(es) switched off by a condition that is always false, or code after a jump that never runs, past the `[cancel] budget` of {}: {}. Delete the code that can no longer run instead of leaving it switched off; git keeps the old version.\tce：这次写入留下 {} 处被恒假条件关掉的分支、或跳转之后永远执行不到的代码，越过 `[cancel] budget` 的 {}：{}。请直接删掉这段执行不到的代码，不要留着把它关掉；旧版本 git 里都有。\n\
+    \cancel_overridden\tce: this write leaves {} write(s) or definition(s) that a later one overrides before anything reads them, past the `[cancel] budget` of {}: {}. Delete the first write or definition instead of overriding it.\tce：这次写入留下 {} 处在被读取之前就被后一次写入或定义覆盖掉的写入或定义，越过 `[cancel] budget` 的 {}：{}。请删掉前一次写入或定义，不要再用后一次去覆盖它。\n\
+    \cancel_inverse\tce: this write leaves {} pair(s) where one half undoes the other (a term added and subtracted, a call followed by its inverse), past the `[cancel] budget` of {}: {}. Delete both halves of the pair instead of undoing one with the other.\tce：这次写入留下 {} 对互相抵消的操作（同一项加了又减、一次调用紧跟着它的逆操作），越过 `[cancel] budget` 的 {}：{}。请把这一对的两半都删掉，不要用一半去抵消另一半。\n\
     \cancel_shell\tce: this write leaves {} unit(s) that keep their signature but no longer do their work, past the `[cancel] budget` of {}: {}. Delete the unit and its callers, or keep its body; do not leave a signature that does nothing.\tce：这次写入留下 {} 个只剩签名、不再做原来那件事的单元，越过 `[cancel] budget` 的 {}：{}。请删掉这个单元和它的调用方，或保留它的函数体；不要留下一个什么也不做的签名。\n\
     \cancel_place\t{}:{}\n\
     \instructed_remove\tremove\t删除\n\

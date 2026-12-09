@@ -7,10 +7,11 @@
 /// evaluation-set raw material, so its shape is a contract, pinned
 /// by contracts/fixtures/observe-feed/feed.golden.json).
 ///
-/// 0.16.0 (plan v2.36 step 5) adds the `cancel` event, the cancel
-/// class's PreToolUse line — `rows`, `judged` (`sites` as `file:line
-/// kind`, `commented`, `shell`, `over`) or `judged.degraded`,
-/// `degraded_pairs` / `unparsed` when any, `mode`, `file`, `applied` —
+/// 0.16.0 (plan v2.36 steps 5 and 6) adds the `cancel` event, the
+/// cancel class's PreToolUse line — `rows`, `judged` (`sites` as
+/// `file:line kind`, the counts `commented`, `switched`, `overridden`,
+/// `inverse`, `shell`, `over`) or `judged.degraded`, `degraded_pairs` /
+/// `unparsed` / `flow_unread` when any, `mode`, `file`, `applied` —
 /// and the audit lines' `cancel` object of the same shape (plus
 /// `unread_pairs`); both only once `[cancel] tier` is declared, so a
 /// repository without the table writes the lines it wrote at 0.15.0.

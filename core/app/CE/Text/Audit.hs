@@ -5,7 +5,7 @@
 -- `incomplete_note`, `sites_line`, the incomplete count),
 -- cli/src/audit/precommit.rs (`staged_summary`, not a git repo) and
 -- cli/src/audit/commitmsg.rs (the unreadable message); and the cancel
--- class's lines (plan v2.36 step 5): one reason per kind, each teaching
+-- class's lines (plan v2.36 steps 5 and 6): one reason per kind, each teaching
 -- the move that leaves nothing disabled behind, its summary and its
 -- degraded line. A `\` line continuation there drops the next line's
 -- leading space.
@@ -23,8 +23,11 @@ catalogue =
     \mount\t{}: {}\n\
     \tomb_reason\t{} leave {} tombstone site(s), past the `[tombstone] budget` of {}: {} — a removed name must not survive as an absence label or an argument from absence; drop the label, or say what replaced it.\t{}留下 {} 处墓碑残留，越过 `[tombstone] budget` 的 {}：{} — 被删的名字不该以「无 X」标签或缺席论证留下；去掉标签，或写清替代物。\n\
     \cancel_reason_commented\t{} leave {} commented-out run(s) of code, past the `[cancel] budget` of {}: {} — delete the code instead of commenting it out; git keeps the old version.\t{}留下 {} 段被注释掉的代码，越过 `[cancel] budget` 的 {}：{} — 请直接删掉这段代码，不要把它注释掉；旧版本 git 里都有。\n\
+    \cancel_reason_switched\t{} leave {} branch(es) switched off by a condition that is always false, or code after a jump that never runs, past the `[cancel] budget` of {}: {} — delete the code that can no longer run instead of leaving it switched off; git keeps the old version.\t{}留下 {} 处被恒假条件关掉的分支、或跳转之后永远执行不到的代码，越过 `[cancel] budget` 的 {}：{} — 请直接删掉这段执行不到的代码，不要留着把它关掉；旧版本 git 里都有。\n\
+    \cancel_reason_overridden\t{} leave {} write(s) or definition(s) that a later one overrides before anything reads them, past the `[cancel] budget` of {}: {} — delete the first write or definition instead of overriding it.\t{}留下 {} 处在被读取之前就被后一次写入或定义覆盖掉的写入或定义，越过 `[cancel] budget` 的 {}：{} — 请删掉前一次写入或定义，不要再用后一次去覆盖它。\n\
+    \cancel_reason_inverse\t{} leave {} pair(s) where one half undoes the other (a term added and subtracted, a call followed by its inverse), past the `[cancel] budget` of {}: {} — delete both halves of the pair instead of undoing one with the other.\t{}留下 {} 对互相抵消的操作（同一项加了又减、一次调用紧跟着它的逆操作），越过 `[cancel] budget` 的 {}：{} — 请把这一对的两半都删掉，不要用一半去抵消另一半。\n\
     \cancel_reason_shell\t{} leave {} unit(s) that keep their signature but no longer do their work, past the `[cancel] budget` of {}: {} — delete the unit and its callers, or keep its body; do not leave a signature that does nothing.\t{}留下 {} 个只剩签名、不再做原来那件事的单元，越过 `[cancel] budget` 的 {}：{} — 请删掉这个单元和它的调用方，或保留它的函数体；不要留下一个什么也不做的签名。\n\
-    \cancel_sites\tce {}: {} cancel site(s) — {} commented / {} shell: {} (tier {}; see .ce/observe.ndjson)\tce {}：{} 处禁用残留 — 注释掉 {} / 空壳 {}：{}（档位 {}；详见 .ce/observe.ndjson）\n\
+    \cancel_sites\tce {}: {} cancel site(s) — {} commented / {} switched / {} overridden / {} inverse / {} shell: {} (tier {}; see .ce/observe.ndjson)\tce {}：{} 处禁用残留 — 注释掉 {} / 恒假开关 {} / 覆盖 {} / 抵消 {} / 空壳 {}：{}（档位 {}；详见 .ce/observe.ndjson）\n\
     \cancel_degraded\tce {}: cancel verdict unavailable (DEGRADED: {})\tce {}：禁用残留判决不可用（已降级：{}）\n\
     \cancel_place\t{}:{}\n\
     \subject_stop\tce audit: this session's edits\tce audit：本会话的编辑\n\

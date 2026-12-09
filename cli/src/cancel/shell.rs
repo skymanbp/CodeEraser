@@ -10,13 +10,18 @@
 //! or statements.
 //! - (h) hollowed body: after, zero statements or one stub; before,
 //!   neither. A body that became one returned constant is the near miss
-//!   `const`.
+//!   `const`. A unit that carries a member initializer list after the
+//!   change (the cancel table's `initializers`) is not read: its work
+//!   stands in the list (ruling L2 of step 6, near miss `initialized`);
+//!   nor a raiser stub whose folded text the before body already held:
+//!   the change removed what stood around the raise (ruling L3,
+//!   `raiser_kept`).
 //! - (p) underscore parameter: crate::cancel::params.
 
 use super::spec::CancelSpec;
 use super::stub::{self, Class};
 use super::{KIND_SHELL, Measured, Row};
-use crate::flow::lower::Unit;
+use crate::flow::lower::{Lowered, Unit};
 use crate::scan::lang::Lang;
 use tree_sitter::Node;
 
@@ -43,6 +48,18 @@ impl<'t> Units<'t> {
     /// table.
     pub fn of(tree: &'t tree_sitter::Tree, text: &'t str, lang: Lang) -> Option<Units<'t>> {
         let lowered = crate::flow::lower::lower_tree(tree, text, lang)?;
+        Some(Units::lowered(tree, text, lang, lowered))
+    }
+
+    /// The units of one parsed side over a lowering of the same text
+    /// the caller already made (one lowering per side, shared with the
+    /// flow judgment: crate::cancel::measure_with).
+    pub fn lowered(
+        tree: &'t tree_sitter::Tree,
+        text: &'t str,
+        lang: Lang,
+        lowered: Lowered,
+    ) -> Units<'t> {
         let (root, src) = (tree.root_node(), text.as_bytes());
         let found = crate::scan::functions::extract(root, src, crate::scan::spec::spec(lang));
         let spans = found
@@ -74,7 +91,7 @@ impl<'t> Units<'t> {
                 lowered,
             })
             .collect();
-        Some(Units { src, root, units })
+        Units { src, root, units }
     }
 }
 
@@ -150,6 +167,9 @@ impl Pair<'_, '_> {
             }
             return None;
         }
+        if self.excused(&after, near) {
+            return None;
+        }
         let mut row = Row::new(KIND_SHELL, self.a.start_line);
         row.tokens = tokens;
         row.old = before.len() as u32;
@@ -162,10 +182,43 @@ impl Pair<'_, '_> {
     }
 }
 
+impl Pair<'_, '_> {
+    /// Rulings L2 and L3 of step 6: a hollow after body that is not
+    /// read, counted in `near`.
+    fn excused(&self, after: &[Option<Class>], near: &mut Measured) -> bool {
+        let kids = crate::scan::ast::children(self.a.node);
+        if kids
+            .iter()
+            .any(|k| self.table.initializers.iter().any(|i| i == k.kind()))
+        {
+            near.initialized += 1;
+            return true;
+        }
+        if after != [Some(Class::Raiser)] {
+            return false;
+        }
+        let spans = statements(self.after, self.a, self.la, self.lang).unwrap_or_default();
+        let held = match (spans.first(), self.b.node.child_by_field_name("body")) {
+            (Some(&(s, e)), Some(body)) => held(body, self.before.src, &self.after.src[s..e]),
+            _ => false,
+        };
+        near.raiser_kept += usize::from(held);
+        held
+    }
+}
+
+/// Some node under `body` has the folded text of `stmt`.
+fn held(body: Node<'_>, src: &[u8], stmt: &[u8]) -> bool {
+    let want = super::commented::fold(&String::from_utf8_lossy(stmt));
+    let all = crate::scan::ast::preorder(body, |_| true, crate::scan::ast::children);
+    all.into_iter()
+        .any(|n| super::commented::fold(crate::scan::ast::text(n, src)) == want)
+}
+
 /// A body's code leaves less its own brackets and separators (the
 /// anonymous leaves directly under the body node): what the body held,
 /// alike in every grammar.
-fn body_tokens(body: Node<'_>, lang: Lang) -> u32 {
+pub(super) fn body_tokens(body: Node<'_>, lang: Lang) -> u32 {
     let brackets = crate::scan::ast::children(body)
         .into_iter()
         .filter(|c| c.child_count() == 0 && !c.is_named())
@@ -193,16 +246,28 @@ pub(super) fn classes(
     lang: Lang,
     table: &CancelSpec,
 ) -> Option<Vec<Option<Class>>> {
+    let spans = statements(side, view, unit, lang)?;
+    let of = |bytes| stub::class(side.root, bytes, side.src, table);
+    Some(spans.into_iter().map(of).collect())
+}
+
+/// The byte spans of the unit body's top-level statements (as
+/// `classes` reads them); None when the unit has no body field.
+fn statements(
+    side: &Units<'_>,
+    view: &View<'_>,
+    unit: &Unit,
+    lang: Lang,
+) -> Option<Vec<(usize, usize)>> {
     let body = view.node.child_by_field_name("body")?;
     let inside = |&(s, e): &(usize, usize)| body.start_byte() <= s && e <= body.end_byte();
     let roots = unit.stmts.iter().zip(&unit.legend.stmt_bytes);
-    let statements = roots
+    let spans = roots
         .filter(|(row, bytes)| row[1] == -1 && inside(bytes))
         .map(|(_, &bytes)| bytes)
         .filter(|&bytes| !inert(side.root, bytes, lang))
-        .map(|bytes| stub::class(side.root, bytes, side.src, table))
         .collect();
-    Some(statements)
+    Some(spans)
 }
 
 /// A root statement whose node is an inert string.

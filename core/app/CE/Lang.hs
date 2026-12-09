@@ -13,6 +13,7 @@ module CE.Lang (allTables, digestOf, languages, pack, segmentKinds, siteKinds) w
 import qualified CE.Docdup.Cost as Doc
 import qualified CE.Lang.C as C
 import qualified CE.Lang.Cancel as Cancel
+import qualified CE.Lang.CancelShapes as Shapes
 import qualified CE.Lang.C.Flow as CF
 import qualified CE.Lang.Common as Common
 import qualified CE.Lang.Common.Boot1 as Boot1
@@ -64,27 +65,27 @@ allTables = map (decoded "language") (scripted <> compiled)
 -- | Python through HTML.
 scripted :: [String]
 scripted =
-  [ Py.top <> Py.scan <> Py.scan2 <> PyF.flow <> PyF.flow2 <> Cancel.python <> Py.slot
+  [ Py.top <> Py.scan <> Py.scan2 <> PyF.flow <> PyF.flow2 <> Cancel.python <> Shapes.python <> Py.slot
   , Ts.name <> typescript <> Ts.only
   , Tsx.name <> typescript <> Tsx.only
-  , Rs.top <> Rs.scan <> Rs.scan2 <> RsF.flow <> RsF.flow2 <> Cancel.rust <> Rs.slot
-  , Go.top <> Go.scan <> Go.scan2 <> GoF.flow <> GoF.flow2 <> Cancel.go <> Go.slot
+  , Rs.top <> Rs.scan <> Rs.scan2 <> RsF.flow <> RsF.flow2 <> Cancel.rust <> Shapes.rust <> Rs.slot
+  , Go.top <> Go.scan <> Go.scan2 <> GoF.flow <> GoF.flow2 <> Cancel.go <> Shapes.go <> Go.slot
   , Md.top <> Md.scan
   , Hs.top <> Hs.scan <> Hs.scan2 <> Hs.scan3 <> Hs.slot <> Hs.slot2
   , Html.top <> Md.scan <> Html.scan
   ]
  where
-  typescript = Ts.top <> Ts.scan <> Ts.scan2 <> TsF.flow <> TsF.flow2 <> Cancel.typescript <> Ts.shared
+  typescript = Ts.top <> Ts.scan <> Ts.scan2 <> TsF.flow <> TsF.flow2 <> Cancel.typescript <> Shapes.typescript <> Ts.shared
 
 -- | C through R.
 compiled :: [String]
 compiled =
-  [ C.name <> cScan <> CF.flow <> CF.flow2 <> CF.noreturn <> CF.close <> Cancel.c <> C.shared <> C.only
+  [ C.name <> cScan <> CF.flow <> CF.flow2 <> CF.noreturn <> CF.close <> Cancel.c <> Shapes.c <> C.shared <> C.only
   , Cpp.name <> cScan <> Cpp.overloads <> CF.flow <> CF.flow2 <> CF.noreturn <> Cpp.std
-      <> CF.close <> Cancel.c <> C.shared <> Cpp.only
-  , Lua.top <> Lua.scan <> Lua.scan2 <> Lua.scan3 <> LuaF.flow <> Cancel.lua <> Lua.slot
-  , Java.top <> Java.scan <> Java.scan2 <> Java.scan3 <> JavaF.flow <> JavaF.flow2 <> Cancel.java <> Java.slot
-  , R.top <> R.scan <> R.scan2 <> RF.flow <> RF.flow2 <> Cancel.r <> R.slot
+      <> CF.close <> Cancel.c <> Shapes.c <> C.shared <> Cpp.only
+  , Lua.top <> Lua.scan <> Lua.scan2 <> Lua.scan3 <> LuaF.flow <> Cancel.lua <> Shapes.lua <> Lua.slot
+  , Java.top <> Java.scan <> Java.scan2 <> Java.scan3 <> JavaF.flow <> JavaF.flow2 <> Cancel.java <> Shapes.java <> Java.slot
+  , R.top <> R.scan <> R.scan2 <> RF.flow <> RF.flow2 <> Cancel.r <> Shapes.r <> R.slot
   ]
  where
   cScan = C.top <> C.scan <> C.scan2 <> C.scan3

@@ -19,7 +19,7 @@ pub(super) fn chain(anchor: &str) -> &str {
 }
 
 /// The named units of one side grouped by (key, chain), in order.
-fn groups<'u>(side: &'u Units<'_>) -> BTreeMap<(&'u str, &'u str), Vec<usize>> {
+pub(super) fn groups<'u>(side: &'u Units<'_>) -> BTreeMap<(&'u str, &'u str), Vec<usize>> {
     let mut out: BTreeMap<(&str, &str), Vec<usize>> = BTreeMap::new();
     for (i, v) in side.units.iter().enumerate().filter(|(_, v)| v.named) {
         out.entry((v.key.as_str(), chain(&v.anchor)))

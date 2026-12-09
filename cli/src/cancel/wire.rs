@@ -26,8 +26,25 @@ pub type WireRow = [u64; 5];
 pub struct Judged {
     pub sites: Vec<usize>,
     pub commented: usize,
+    pub switched: usize,
+    pub overridden: usize,
+    pub inverse: usize,
     pub shell: usize,
     pub over: bool,
+}
+
+impl Judged {
+    /// Each kind's code and its site count, in kind order (CE.Cancel's
+    /// `kindNames`).
+    pub fn by_kind(&self) -> [(u8, usize); 5] {
+        [
+            (KIND_COMMENTED, self.commented),
+            (super::switched::KIND, self.switched),
+            (super::overridden::KIND, self.overridden),
+            (super::inverse::KIND, self.inverse),
+            (KIND_SHELL, self.shell),
+        ]
+    }
 }
 
 /// The wire rows, in the measurement's order (row index is identity).
@@ -59,11 +76,14 @@ pub fn consume(reply: &Value, sent: &[WireRow]) -> Result<Judged, String> {
     };
     let judged = Judged {
         commented: judged::count(reply, "commented")?,
+        switched: judged::count(reply, "switched")?,
+        overridden: judged::count(reply, "overridden")?,
+        inverse: judged::count(reply, "inverse")?,
         shell: judged::count(reply, "shell")?,
         over: judged::flag(reply, "over")?,
         sites: Vec::new(),
     };
-    if (judged.commented, judged.shell) != (of(KIND_COMMENTED), of(KIND_SHELL)) {
+    if judged.by_kind().iter().any(|&(kind, n)| n != of(kind)) {
         return Err("wire skew: the per-kind counts disagree with the site table".into());
     }
     Ok(Judged { sites, ..judged })

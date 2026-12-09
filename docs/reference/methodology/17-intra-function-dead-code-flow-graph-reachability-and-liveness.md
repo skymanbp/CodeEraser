@@ -147,16 +147,16 @@ The PreToolUse leg lowers both sides of one write — the file on disk and the f
 would produce — judges each over the daemon's core link (the additive `flow` request of daemon protocol 2.2.0,
 now 2.3.0, carrying the four tables exactly as `flow::wire::body` assembles them), places the
 findings through each side's legend and subtracts
-([flow.rs:1-12](../../../cli/src/guard/flow.rs#L1), [flow.rs:36](../../../cli/src/guard/flow.rs#L36),
+([flow.rs:1-12](../../../cli/src/guard/flow.rs#L1), [flow.rs:81](../../../cli/src/guard/flow.rs#L81),
 [proto.rs:42](../../../cli/src/daemon/proto.rs#L42)). The subtraction is the guard's usual
 novelty, applied to findings: a multiset difference keyed on (unit name, kind, variable name),
 the line left out so a finding the edit merely moves is not this write's doing
-([flow.rs:135-139](../../../cli/src/guard/flow.rs#L135)). The class's condition is a
+([flow.rs:183-187](../../../cli/src/guard/flow.rs#L183)). The class's condition is a
 novel finding the core judged — a non-advisory kind in a judged language, the finding row's sixth column — and the feed's `novel` counts those
 kinds only: an unused parameter the write brings shows in `kinds`, never in `novel`. The class
 speaks at its own tier,
 `[flow] tier`, shipped at observe, and never on a degraded side — a side the daemon could not
-judge is named in the line, never a decision ([flow.rs:125](../../../cli/src/guard/flow.rs#L125),
+judge is named in the line, never a decision ([flow.rs:173](../../../cli/src/guard/flow.rs#L173),
 [flow.rs:20-25](../../../cli/src/config/flow.rs#L20)). Each side is one question to the daemon, so
 a side the core refuses, even for one unit, is degraded whole and named in the line: the
 drop-and-ask-again of §1 is the batch road `ce flow` walks, and the hook keeps a write's cost to
@@ -167,7 +167,7 @@ before and after counts, the novel count, the kinds and whether the language is 
 
 The Stop audit, the git pre-commit and the commit-msg hooks carry a `flow` object on their line —
 files with units, units, findings, per-kind counts and the judged count — over the audit's own
-core link ([flow.rs:17](../../../cli/src/audit/flow.rs#L17)). That leg never blocks at any tier:
+core link ([flow.rs:25](../../../cli/src/audit/flow.rs#L25)). That leg never blocks at any tier:
 the changeset's findings are recorded, and the site list is `ce flow`'s.
 
 ### 8. Gates

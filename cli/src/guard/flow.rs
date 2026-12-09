@@ -10,6 +10,8 @@
 //! default observe) and never on a degraded side. A `flow` line lands
 //! when the after side has a finding or a side could not be judged
 //! (no core, a daemon without the family: named, never a decision).
+//! Each side is judged once (`sides`); the cancel leg reads the same
+//! judgment (guard/cancel.rs, plan v2.36 step 6).
 
 use super::envelope::Envelope;
 use super::speech::Said;
@@ -23,51 +25,97 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-/// What the leg leaves for the hook: the feed line, and the class's
-/// reason at its own tier when the condition holds.
+/// What the leg leaves for the hook: the feed line, the class's reason
+/// at its own tier when the condition holds, and the novel findings it
+/// was built from (`spoken`).
 pub(super) struct Pending {
     pub line: Value,
     pub speak: Option<(&'static str, Said)>,
+    novel: Vec<Placed>,
 }
 
-/// Measure and judge one Write/Edit: a judged language with a flow
-/// table, inside the config's walk, whose applied text parses into at
-/// least one unit. A new file's before side is empty.
-pub(super) fn observe(
+impl Pending {
+    /// The reason as said beside the cancel class (plan v2.36 step 6):
+    /// a novel finding on a line where the cancel class speaks for a
+    /// kind 1 or 2 site is that class's to say, so the sentence keeps
+    /// the other findings and is not said when none is left. The feed
+    /// line keeps every finding.
+    pub(super) fn spoken(&mut self, cancelled: &[usize]) -> Option<(&'static str, Said)> {
+        let (tier, said) = self.speak.take()?;
+        let Said::FlowNovel { file, .. } = &said else {
+            return Some((tier, said));
+        };
+        if cancelled.is_empty() {
+            return Some((tier, said));
+        }
+        let at = |p: &&Placed| !cancelled.contains(&(p.line as usize));
+        let kept: Vec<&Placed> = self.novel.iter().filter(at).collect();
+        sentence(file, &kept).map(|s| (tier, s))
+    }
+}
+
+/// The class's reason over novel findings: the first one named and the
+/// count, when the core judged at least one of them.
+fn sentence(file: &str, novel: &[&Placed]) -> Option<Said> {
+    let first = novel.first().filter(|_| novel.iter().any(|p| p.judged))?;
+    Some(Said::FlowNovel {
+        file: file.to_owned(),
+        novel: novel.len(),
+        unit: first.unit.clone(),
+        kind: first.kind,
+        line: first.line,
+    })
+}
+
+/// One Write/Edit's two sides, each judged once over the daemon: the
+/// after side's lowering and the placed findings of both, or the first
+/// side's named reason there are none.
+pub(super) struct Sides {
+    pub after: Lowered,
+    pub found: Result<(Vec<Placed>, Vec<Placed>), String>,
+}
+
+/// Lower and judge one Write/Edit: a judged language with a flow table,
+/// inside the config's walk, whose applied text parses into at least
+/// one unit. A new file's before side is empty.
+pub(super) fn sides(
     root: &Path,
     env: &Envelope,
     cfg: Option<&Config>,
     applied: &str,
-) -> Option<Pending> {
+) -> Option<Sides> {
     let (lang, before_text) = env.judged_pair(root, cfg)?;
     let after = lower_file(applied, lang)?;
     if after.units.is_empty() {
         return None;
     }
     let before = lower_file(&before_text, lang)?;
-    let (flow, novel) = match (placed(root, &before), placed(root, &after)) {
-        (Ok(_), Ok(a)) if a.is_empty() => return None,
-        (Ok(b), Ok(a)) => measured(&b, &a, &after),
-        (Err(why), _) | (_, Err(why)) => (degraded(&after, &why), Vec::new()),
+    let found = match (placed(root, &before), placed(root, &after)) {
+        (Ok(b), Ok(a)) => Ok((b, a)),
+        (Err(why), _) | (_, Err(why)) => Err(why),
+    };
+    Some(Sides { after, found })
+}
+
+/// The flow class over the write's judged sides.
+pub(super) fn observe(env: &Envelope, cfg: Option<&Config>, s: &Sides) -> Option<Pending> {
+    let (flow, novel) = match &s.found {
+        Ok((_, a)) if a.is_empty() => return None,
+        Ok((b, a)) => measured(b, a, &s.after),
+        Err(why) => (degraded(&s.after, why), Vec::new()),
     };
     let tier = tier(cfg);
     let file = &env.tool_input.file_path;
     // the condition: a novel finding the core judged (its bit, 9.0.0:
     // a judged language and a kind that is not advisory), at a tier
     // that speaks
-    let armed = tier != FLOW_DEFAULT && novel.iter().any(|p| p.judged);
-    let speak = novel.first().filter(|_| armed).map(|first| {
-        let said = Said::FlowNovel {
-            file: file.clone(),
-            novel: novel.len(),
-            unit: first.unit.clone(),
-            kind: first.kind,
-            line: first.line,
-        };
-        (tier, said)
-    });
+    let refs: Vec<&Placed> = novel.iter().collect();
+    let speak = (tier != FLOW_DEFAULT)
+        .then(|| sentence(file, &refs))
+        .flatten()
+        .map(|s| (tier, s));
     let line = json!({ "event": "flow", "file": file, "mode": tier, "flow": flow });
-    Some(Pending { line, speak })
+    Some(Pending { line, speak, novel })
 }
 
 /// The feed object over two judged sides, and the write's novel

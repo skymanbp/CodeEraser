@@ -1,17 +1,23 @@
 //! The Stop / precommit / commitmsg leg of the cancel class (plan v2.36
-//! step 5): the changeset's pairs — the same git batch the tombstone leg
-//! reads (tombstone::loaded) — measured for code left disabled (kind 0
-//! `commented`, kind 4 `shell`), judged over the audit's core link
-//! (cancel/1), and the `cancel` object the audit's feed line carries.
+//! steps 5 and 6): the changeset's pairs — the same git batch the
+//! tombstone leg reads (tombstone::loaded) — measured for code left
+//! disabled (kinds 0 `commented` through 4 `shell`), ways (u) and (d)
+//! reading the flow leg's judgment of each after side (audit/flow.rs)
+//! and one request for the before sides of those pairs, judged over the
+//! audit's core link (cancel/1), and the `cancel` object the audit's
+//! feed line carries.
 //! OFF unless `[cancel] tier` is declared: then the leg returns before it
 //! reads a text. The decision reads two bits — the class's tier and the
 //! core's `over` — and blocks only when both say so over a whole
 //! measurement; no core = a degraded object, never a block.
 
-use crate::cancel::leg::{self, Findings, Pair, Place};
+use super::flow::{Afters, per_file};
+use crate::cancel::flowed;
+use crate::cancel::leg::{self, Findings, Flow, Pair, Place};
 use crate::cancel::wire::{self, Judged};
 use crate::config::Config;
 use crate::corelink::Link;
+use crate::flow::lower::{Lowered, lower_file};
 use crate::tombstone::texts::Loaded;
 
 /// The leg's outcome for one audit event.
@@ -39,23 +45,24 @@ impl Leg {
     }
 
     /// The leg's row in the audit document (CE.Audit.Document): [state
-    /// (1 judged, 2 degraded), sites, commented, shell, budget, tier,
-    /// over, unread, bounded].
-    pub fn row(&self) -> [usize; 9] {
+    /// (1 judged, 2 degraded), sites, each kind's sites in kind order,
+    /// budget, tier, over, unread, bounded].
+    pub fn row(&self) -> [usize; 12] {
         let tier = crate::config::TIERS.iter().position(|t| *t == self.tier);
         let j = self.judged.as_ref().ok();
-        let count = |f: fn(&Judged) -> usize| j.map_or(0, f);
-        [
-            if j.is_some() { 1 } else { 2 },
-            count(|j| j.sites.len()),
-            count(|j| j.commented),
-            count(|j| j.shell),
+        let kinds = j.map_or([0; 5], |j| j.by_kind().map(|(_, n)| n));
+        let mut row = [0; 12];
+        row[0] = if j.is_some() { 1 } else { 2 };
+        row[1] = j.map_or(0, |j| j.sites.len());
+        row[2..7].copy_from_slice(&kinds);
+        row[7..].copy_from_slice(&[
             self.budget.map_or(0, |b| b as usize),
             tier.unwrap_or(0),
-            count(|j| usize::from(j.over)),
+            j.map_or(0, |j| usize::from(j.over)),
             self.unread,
             self.bounded,
-        ]
+        ]);
+        row
     }
 }
 
@@ -66,7 +73,7 @@ pub(super) fn leg(
     changed: bool,
     texts: Option<&(Vec<Loaded>, usize)>,
     cfg: Option<&Config>,
-    link: Option<&mut Link>,
+    (mut link, afters): (Option<&mut Link>, Afters),
 ) -> Option<Leg> {
     let (tier, budget) = leg::armed(cfg)?;
     let (loaded, unread) = match (changed, texts) {
@@ -83,7 +90,8 @@ pub(super) fn leg(
             after: &l.after,
         })
         .collect();
-    let f = leg::measure(&pairs);
+    let flows = flows(loaded, afters, link.as_deref_mut());
+    let f = leg::measure(&pairs, flows);
     let judged = judge(&f, budget, link);
     let mut feed = f.feed_json(&judged);
     if unread > 0 {
@@ -104,6 +112,44 @@ pub(super) fn leg(
     })
 }
 
+/// Each pair's flow judgment: the flow leg's after side and, for the
+/// pairs it judged, their before sides asked together in one request
+/// (the before side's reason first, as crate::cancel::measure_with
+/// reads it). The pairs and the after sides are walked together: a
+/// pair with no after side, or an after side with no pair, reads none.
+fn flows(loaded: &[Loaded], afters: Afters, link: Option<&mut Link>) -> Vec<Flow> {
+    let pairs: Vec<_> = loaded.iter().zip(afters).collect();
+    let asked = pairs.iter().filter(|(_, a)| a.is_some());
+    let befores: Vec<Lowered> = asked.map(|(l, _)| lowered(l)).collect();
+    let verdict = match link {
+        Some(l) if !befores.is_empty() => crate::flow::wire::judge(l, &befores),
+        _ => Err("core unavailable".to_owned()),
+    };
+    let mut before = per_file(&befores, &verdict).into_iter();
+    let pair = |b: Result<_, String>, a: Result<_, String>| {
+        Ok(flowed::Findings {
+            before: b?,
+            after: a?,
+        })
+    };
+    pairs
+        .into_iter()
+        .map(|(_, a)| {
+            let a = a?;
+            Some(pair(before.next()?, a))
+        })
+        .collect()
+}
+
+/// A before side's lowering: a side that does not parse has no unit.
+fn lowered(l: &Loaded) -> Lowered {
+    lower_file(&l.before, l.lang).unwrap_or(Lowered {
+        lang: l.lang,
+        units: Vec::new(),
+        unlowered: Vec::new(),
+    })
+}
+
 fn judge(f: &Findings, budget: Option<u32>, link: Option<&mut Link>) -> Result<Judged, String> {
     match (f.measured.rows.is_empty(), link) {
         (true, _) => Ok(Judged::default()),
@@ -111,3 +157,7 @@ fn judge(f: &Findings, budget: Option<u32>, link: Option<&mut Link>) -> Result<J
         (false, None) => Err("core unavailable".into()),
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/audit/cancel.rs"]
+mod tests;

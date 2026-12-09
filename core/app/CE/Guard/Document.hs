@@ -16,6 +16,7 @@ module CE.Guard.Document (doc) where
 import CE.Document.Contract
 import CE.Document.Read (Say, spoken)
 import qualified CE.Flow.Document as Flow
+import qualified CE.Cancel as Cancel
 import CE.Text
 import qualified CE.Text.Guard as T
 import CE.Tombstone (kindNames)
@@ -40,7 +41,7 @@ doc = spoken T.catalogue lines' (\_ _ -> False) (docFamily "guard" "" statement 
 -- match row is [k, start, end, tokens], a place row [i, line, kind].
 -- The cancel class (plan v2.36 step 5) speaks through two optional
 -- tables, after every `say` line (the hook gathers it last): a
--- `cancel_say` row per kind with sites [kind (0 commented, 4 shell),
+-- `cancel_say` row per kind with sites [kind (CE.Cancel's kindNames),
 -- sites, budget, fence, first cancel place, cancel places shown], a
 -- `cancel_places` row [i, line] whose file rides the `places` range and
 -- the `place_file` class — a request without the class is the request
@@ -79,7 +80,7 @@ checked req =
     fenced fence = named "not a fence" (if fence < 0 || fence > 2 then Just (show fence) else Nothing)
   cancelRow i r = case r of
     [k, _, _, fence, a, n]
-      | k /= 0 && k /= 4 -> Just (label "cancel_say" i <> "not a cancel kind " <> show k)
+      | k `notElem` map fst Cancel.kindNames -> Just (label "cancel_say" i <> "not a cancel kind " <> show k)
       | fence < 0 || fence > 2 -> Just (label "cancel_say" i <> "not a fence " <> show fence)
       | a < 0 || n < 0 || a + n > toInteger (length (rows req "cancel_places")) -> Just (label "cancel_say" i <> "out of range cancel_places")
     _ -> Nothing
@@ -110,7 +111,7 @@ lines' say _ req = map (line 0 . sentence) (rows req "say") <> map (line 0 . can
     [6, sites, k, a, n, _, _] -> say "tombstone_instructed" [N sites, P (say (instructedWord k) []), P (places a n)]
     _ -> plain ""
   cancelled r = case r of
-    [k, sites, budget, fence, a, n] -> join "" [say (if k == 0 then "cancel_commented" else "cancel_shell") [N sites, N budget, P (cancelPlaces a n)], note fence]
+    [k, sites, budget, fence, a, n] -> join "" [say ("cancel_" <> nameOf (map snd Cancel.kindNames) k) [N sites, N budget, P (cancelPlaces a n)], note fence]
     _ -> plain ""
   overBudget k f ls cap b n = case k of
     0 -> say "over_budget_cross" [file f, N b, N ls, N cap, n]

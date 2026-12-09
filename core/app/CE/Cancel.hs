@@ -2,7 +2,7 @@
 -- (.:)/(.=) need OverloadedStrings (Key's IsString instance).
 {-# LANGUAGE OverloadedStrings #-}
 
--- | cancel.request handler (plan v2.36 step 5): the cancel family —
+-- | cancel.request handler (plan v2.36 steps 5 and 6): the cancel family —
 -- code a change left in place but disabled. Rust measures every
 -- candidate a changeset wrote and sends one row per candidate,
 -- `[kind, tokens, old, new, extra]` (CE.Cancel.Cost names each kind's
@@ -25,7 +25,13 @@ import qualified Data.ByteString.Char8 as B8
 -- | The judged kinds by name, as a site names its kind and as the
 -- reply's per-kind counts are keyed.
 kindNames :: [(Integer, String)]
-kindNames = [(kindCommented, "commented"), (kindShell, "shell")]
+kindNames =
+  [ (kindCommented, "commented")
+  , (kindSwitched, "switched")
+  , (kindOverridden, "overridden")
+  , (kindInverse, "inverse")
+  , (kindShell, "shell")
+  ]
 
 respond :: Respond
 respond = budgeted F.cancel cancelRowCap (const rowShape) degraded judged
@@ -39,11 +45,33 @@ rowChecks :: [Integer] -> Maybe String
 rowChecks row = case row of
   [kind, tokens, old, new, extra]
     | kind < 0 || kind > kindShell -> Just "kind outside 0..4"
-    | kind `notElem` acceptedKinds -> Just ("kind " <> show kind <> " is not judged by cancel/1 (kinds 0 and 4)")
     | any (< 0) [tokens, old, new, extra] -> Just "negative count"
     | kind == kindCommented -> commented tokens old new extra
-    | otherwise -> shell old new extra
+    | kind == kindShell -> shell old new extra
+    | extra > 1 -> Just "extra outside 0..1"
+    | kind == kindSwitched -> switched old
+    | kind == kindOverridden -> overridden old
+    | otherwise -> inverse old new
   _ -> Nothing
+
+-- | A switch turns off at least one kept code line.
+switched :: Integer -> Maybe String
+switched old
+  | old == 0 = Just "a switched row holds no kept line"
+  | otherwise = Nothing
+
+-- | An overridden row names one kept statement or unit.
+overridden :: Integer -> Maybe String
+overridden old
+  | old /= 1 = Just "an overridden row has old = 1"
+  | otherwise = Nothing
+
+-- | An inverse row is a pair: its two halves stand on kept or added
+-- lines.
+inverse :: Integer -> Integer -> Maybe String
+inverse old new
+  | old + new /= 2 = Just "an inverse row has old + new = 2"
+  | otherwise = Nothing
 
 -- | A commented run matches at least one line, and no line of it holds
 -- more tokens than the run.

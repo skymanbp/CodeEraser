@@ -1,10 +1,11 @@
 -- | The cancel family's per-language tables (plan v2.36 step 5; design
 -- booklet docs/reference/residue-track.md §5), one `[cancel]` table in
 -- each language document (CE.Lang names the order): `inert_string`
--- (kind 0's inert lines), `stub_statements` and `fixed_signature`
--- (kind 4). They are not flow rules and stay out of the flow tables;
--- every row is proven on its grammar by a unit leg
--- (cli/tests/unit/cancel/rows.rs). C++ reads C's table.
+-- (kind 0's inert lines), `stub_statements`, `fixed_signature` and
+-- `initializers` (kind 4). They are not flow rules and stay out of the
+-- flow tables; every row is proven on its grammar by a unit leg
+-- (cli/tests/unit/cancel/rows.rs; `initializers` in shell.rs). C++
+-- reads C's table.
 --
 -- A stub statement is `[class, node kind, operand, head]`, read on a
 -- body's top-level statement as the lowering left it (a wrapper
@@ -18,7 +19,9 @@
 -- `[holder kind, position, word]`, the holder on the unit's
 -- ancestor-or-self chain below the next unit; the position's node, its
 -- `@` and qualifier dropped, spells the word ('' = any); a position ''
--- asks for the word as a direct child token.
+-- asks for the word as a direct child token. An initializer is a node
+-- kind: a unit holding one as a child after the change is not read as
+-- hollowed (ruling L2 of step 6), its work standing in that node.
 module CE.Lang.Cancel (python, typescript, rust, go, c, lua, java, r) where
 
 -- | Python.
@@ -128,7 +131,10 @@ c =
   \fixed_signature = [\n\
   \  ['function_definition', 'declarator/@virtual_specifier|declarator/declarator/@virtual_specifier', ''],\n\
   \  ['function_definition', '', 'virtual'],\n\
-  \]\n"
+  \]\n\
+  \# A C++ constructor's member initializer list does the constructor's\n\
+  \# work; C has none, so in a C file the row never meets a node.\n\
+  \initializers = ['field_initializer_list']\n"
 
 -- | Lua.
 lua :: String
