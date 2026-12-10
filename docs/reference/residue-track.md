@@ -236,8 +236,8 @@ feed 行（`ce.observe/0.15.0`，事件 `instruct`；只在读到框、保全句
 | 5 | `cancel/1`：kind 0（注释掉）与 kind 4（空壳） | 回放、仲裁、读数 | 4ef2fb0f、3c4542d3 |
 | 6 | `cancel/1`：kind 1 / 2（接 flow 腿）与 kind 3（互逆） | 回放、仲裁、读数 | 1de09093 |
 | 7 | 出声：墓碑出厂 deny、各新行按记录定档、Stop 小结、Stop 重复块的 novel 度量 | 各行 / 各 kind 的出厂值与记录册逐行相符的门 | 前置车道 flow 降表 01fe58ac … 03fa027d；ef9de475（写入钩子只读一次目标路径）、8495f3dd（cancel 第 4、5 切片）、4745f1ab（出厂档位与 Stop 的话）、ad97c87a（重复块的 novel 度量） |
-| 8 | 全量文档：方法学册 14 改、新册 20、README 双语、官网、plugin README、ce-toml、CHANGELOG | 文档门 | |
-| 9 | 发版 1.11.0 | 标准发版链 | |
+| 8 | 全量文档：方法学册 14 改、新册 20、README 双语、官网、plugin README、ce-toml、CHANGELOG | 文档门 | 78f4470e |
+| 9 | 发版 1.11.0 | 标准发版链 | 83fc9d51（版本号）、9b604dac（pin，tag v1.11.0，2026-12-10 发布） |
 
 步 6 读出一处 flow 自己的误报：一个同文件里定义的宏，宏体里有 `break`，flow 把它之后的代码判为执行不到。后续的 flow 车道修掉了它：调用同一文件里体内含跳转的宏的单元，flow 不判（`docs/reference/analysis-track.md` §5.1 第 12 条 F1 / F2）；同一车道按逐条读出的误报加了另外的降表规则（同节第 12–17 条），c、cpp、java、lua、rust 的 flow 考题出了新代、十份 flow 精度册重生成（`docs/EVAL-SET-FLOW.md`），cancel 五种 kind 在三份留出切片上的 20 个站点前后逐字节相同（`docs/FPR-RESIDUE.md`）。
 
