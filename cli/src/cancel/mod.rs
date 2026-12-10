@@ -94,8 +94,9 @@ impl Row {
 /// first reason): ways (u) and (d) measured nothing there; earlier
 /// definitions used before the name is bound again (`redefined_used`)
 /// and stores the before side already found unread (`store_unread`); sums of
-/// exactly the cancelling pair (`bare_difference`), hollow units carrying a
-/// member initializer list (`initialized`) and raiser stubs the before body
+/// exactly the cancelling pair (`bare_difference`), hollow constructors
+/// (`constructor`), statement-free bodies holding a comment that is no
+/// kind-0 candidate (`explained`) and raiser stubs the before body
 /// already held (`raiser_kept`). A kind 1-3
 /// candidate at, holding or under a parse error counts in `unparsed`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -122,7 +123,8 @@ pub struct Measured {
     pub unevaluated: usize,
     pub pair_apart: usize,
     pub bare_difference: usize,
-    pub initialized: usize,
+    pub constructor: usize,
+    pub explained: usize,
     pub raiser_kept: usize,
     pub flow_unread: usize,
     pub flow_why: Option<String>,
@@ -223,6 +225,7 @@ impl Sides<'_> {
         let (Some(bu), Some(au)) = (bu, au) else {
             return;
         };
+        // after kind 0: way (h) reads kind 0's candidates in `out.rows`
         let rows = shell::rows(bu, au, lang, out);
         out.rows.extend(rows);
         let (Some(delta), Some(table)) = (&delta, spec::spec(lang)) else {

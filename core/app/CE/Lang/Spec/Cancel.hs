@@ -15,13 +15,13 @@ import GHC.Generics (Generic)
 -- | Kind 0's inert strings (`[parent kind, node kind]`: a string
 -- literal that is a whole statement), kind 4's stub statements
 -- (`[class, node kind, operand, head]`) and its fixed signatures
--- (`[holder kind, position, word]`) and the node kinds that excuse a
--- hollow unit (`initializers`); kinds 1-3's shapes.
+-- (`[holder kind, position, word]`) and its constructors (`[unit kind,
+-- position, word]`); kinds 1-3's shapes.
 data CancelSpec = CancelSpec
   { caInertString :: [(String, String)]
   , caStubStatements :: [(String, String, String, String)]
   , caFixedSignature :: [(String, String, String)]
-  , caInitializers :: [String]
+  , caConstructors :: [(String, String, String)]
   , caFalseLiterals :: [(String, String)]
   , caGroups :: [String]
   , caConjunctions :: [(String, String, String, String)]

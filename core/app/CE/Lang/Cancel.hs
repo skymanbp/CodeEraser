@@ -2,9 +2,9 @@
 -- booklet docs/reference/residue-track.md §5), one `[cancel]` table in
 -- each language document (CE.Lang names the order): `inert_string`
 -- (kind 0's inert lines), `stub_statements`, `fixed_signature` and
--- `initializers` (kind 4). They are not flow rules and stay out of the
+-- `constructors` (kind 4). They are not flow rules and stay out of the
 -- flow tables; every row is proven on its grammar by a unit leg
--- (cli/tests/unit/cancel/rows.rs; `initializers` in shell.rs). C++
+-- (cli/tests/unit/cancel/rows.rs; `constructors` in shell.rs). C++
 -- reads C's table.
 --
 -- A stub statement is `[class, node kind, operand, head]`, read on a
@@ -19,9 +19,14 @@
 -- `[holder kind, position, word]`, the holder on the unit's
 -- ancestor-or-self chain below the next unit; the position's node, its
 -- `@` and qualifier dropped, spells the word ('' = any); a position ''
--- asks for the word as a direct child token. An initializer is a node
--- kind: a unit holding one as a child after the change is not read as
--- hollowed (ruling L2 of step 6), its work standing in that node.
+-- asks for the word as a direct child token. A constructor is
+-- `[unit kind, position, word]` read the same way on the unit itself
+-- ('.' is the unit), with one symbolic word: '=class' is the unit's
+-- own class's name, the unit named for the class that holds it (in
+-- the class body or qualified `K::K`). A hollow constructor is not
+-- read (ruling L4 of step 7): its work moved to the declarations or
+-- went with a removed member, and the empty body says the type can be
+-- built that way.
 module CE.Lang.Cancel (python, typescript, rust, go, c, lua, java, r) where
 
 -- | Python.
@@ -47,7 +52,8 @@ python =
   \fixed_signature = [\n\
   \  ['decorated_definition', '@decorator', 'override'],\n\
   \  ['decorated_definition', '@decorator', 'abstractmethod'],\n\
-  \]\n"
+  \]\n\
+  \constructors = [['function_definition', 'name', '__init__']]\n"
 
 -- | TypeScript.
 typescript :: String
@@ -71,7 +77,8 @@ typescript =
   \  ['class_declaration', '@class_heritage/@implements_clause', ''],\n\
   \  ['abstract_class_declaration', '@class_heritage/@implements_clause', ''],\n\
   \  ['class', '@class_heritage/@implements_clause', ''],\n\
-  \]\n"
+  \]\n\
+  \constructors = [['method_definition', 'name', 'constructor']]\n"
 
 -- | Rust.
 rust :: String
@@ -131,9 +138,11 @@ c =
   \  ['function_definition', 'declarator/@virtual_specifier|declarator/declarator/@virtual_specifier', ''],\n\
   \  ['function_definition', '', 'virtual'],\n\
   \]\n\
-  \# A C++ constructor's member initializer list does the constructor's\n\
-  \# work; C has none, so in a C file the row never meets a node.\n\
-  \initializers = ['field_initializer_list']\n"
+  \# A C++ constructor is the definition named for its own class: only\n\
+  \# a constructor may bear that name, so the name alone tells it, with\n\
+  \# or without a `type` field (a macro before it reads as one). C has\n\
+  \# no classes, so in a C file the row never meets a node.\n\
+  \constructors = [['function_definition', '.', '=class']]\n"
 
 -- | Lua.
 lua :: String
@@ -164,7 +173,8 @@ java =
   \fixed_signature = [\n\
   \  ['method_declaration', '@modifiers/@marker_annotation', 'Override'],\n\
   \  ['method_declaration', '@modifiers/@annotation', 'Override'],\n\
-  \]\n"
+  \]\n\
+  \constructors = [['constructor_declaration', '.', ''], ['compact_constructor_declaration', '.', '']]\n"
 
 -- | R.
 r :: String

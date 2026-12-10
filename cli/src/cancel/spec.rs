@@ -36,9 +36,10 @@ pub struct CancelSpec {
     pub jump_before_run: bool,
     /// Kind 2: a later definition of a name replaces the earlier one.
     pub redefinition: bool,
-    /// Kind 4 way (h): a unit holding one of these node kinds as a child
-    /// (a C++ member initializer list) is not read.
-    pub initializers: Vec<String>,
+    /// Kind 4 way (h): `(unit kind, position, word)` — a constructor,
+    /// not read when hollow; the word `=class` is the unit's own class's
+    /// name (crate::cancel::stub::constructor).
+    pub constructors: Vec<(String, Pos, String)>,
     /// Kind 2 way (n): the statement lists a definition and its
     /// redefinition are both members of.
     pub lists: Vec<String>,

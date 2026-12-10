@@ -35,6 +35,23 @@
           "oldest": "f79b4568ae2cffc0eed033ff9029f4f637bc28bd",
           "commits": 400,
           "events": 400
+        },
+        {
+          "slice": 4,
+          "newest": "fd5165168453349263faa026fa3ff6ce5fad9441",
+          "oldest": "3ccbae84d2be8e2978a65bcea15b3fffba7664f5",
+          "commits": 400,
+          "events": 400
+        },
+        {
+          "slice": 5,
+          "newest": "255d59ed5e2743b97626eff57444f44defc39270",
+          "oldest": "8830901a9cbb2bf12120d9a205966496095cc3f2",
+          "commits": 400,
+          "events": 400,
+          "kinds": [
+            4
+          ]
         }
       ]
     },
@@ -64,6 +81,23 @@
           "oldest": "a4d42c44f40c4e6cfb048c41a952da87b5963872",
           "commits": 400,
           "events": 400
+        },
+        {
+          "slice": 4,
+          "newest": "ddd8a54230ed47c7315b8569ef28958b62fde3bd",
+          "oldest": "dee0dbf07f9a992160ad105ec830941b07e69370",
+          "commits": 400,
+          "events": 400
+        },
+        {
+          "slice": 5,
+          "newest": "2fabb43b93ed6b9efbae9a429bf20ec56e13dc30",
+          "oldest": "3e762fdf5c35878e72ea2e8668efe15840e8e240",
+          "commits": 400,
+          "events": 400,
+          "kinds": [
+            4
+          ]
         }
       ]
     },
@@ -93,6 +127,23 @@
           "oldest": "83e5a4937cf13ab9b94a7bb12ce2fefa168752ed",
           "commits": 400,
           "events": 400
+        },
+        {
+          "slice": 4,
+          "newest": "392f29e859c198ad489f790f494352e13c1473de",
+          "oldest": "52288d712730a50f13fc6c2bf07d339642d06846",
+          "commits": 400,
+          "events": 400
+        },
+        {
+          "slice": 5,
+          "newest": "4be9767a283af799188056a89c0af839140b4689",
+          "oldest": "7e360b95e7aca387bca775f1fa80d52c707ccefe",
+          "commits": 400,
+          "events": 400,
+          "kinds": [
+            4
+          ]
         }
       ]
     },
@@ -122,6 +173,23 @@
           "oldest": "4b19e960871d512ffb733f016facda7cb35050d1",
           "commits": 400,
           "events": 400
+        },
+        {
+          "slice": 4,
+          "newest": "927b11f650e7b60fa92f37dd6d6ba663250f7bd9",
+          "oldest": "9f05a4850ea650ee5381af953960b3682e3563c4",
+          "commits": 400,
+          "events": 400
+        },
+        {
+          "slice": 5,
+          "newest": "8f3f740a1356b1a5236778b130f91a5ef20e4d1d",
+          "oldest": "0ee1494093763b872de3c4e74575ff8e1aa122bd",
+          "commits": 400,
+          "events": 400,
+          "kinds": [
+            4
+          ]
         }
       ]
     },
@@ -173,6 +241,23 @@
           "oldest": "ba1023e1e45d7bd6edffa43d06c9613d3b84de8f",
           "commits": 400,
           "events": 400
+        },
+        {
+          "slice": 4,
+          "newest": "5e73075ef5300fdec03f6c4685750788108b00f4",
+          "oldest": "f728708ce9ab1fe92ca1a1cf4af7a913081630f0",
+          "commits": 400,
+          "events": 400
+        },
+        {
+          "slice": 5,
+          "newest": "4a77cc810058303955aca705e881a357c7ca2842",
+          "oldest": "9d1e619ff359b6e609b02f01e36952e603104bc6",
+          "commits": 316,
+          "events": 315,
+          "kinds": [
+            4
+          ]
         }
       ]
     }
@@ -432,7 +517,8 @@
           "kind": 4,
           "way": "h",
           "verdict": "false",
-          "ruling": "initialized"
+          "ruling": "constructor",
+          "note": "caught by ruling I of step 6 (a member initializer list), taken into ruling L4 of step 7"
         },
         {
           "corpus": "gson",
@@ -518,6 +604,666 @@
           "verdict": "true"
         }
       ]
+    },
+    {
+      "slice": 4,
+      "tag": "h4",
+      "instrument_sha256_prefix": "81f6627ac56391ff",
+      "sites": [
+        {
+          "corpus": "fmt",
+          "commit": "16cec4f5913ef4c5c734290cd0d1eda39cf36bd0",
+          "path": "include/fmt/ranges.h",
+          "line": 561,
+          "kind": 4,
+          "way": "h",
+          "verdict": "false",
+          "ruling": "constructor"
+        },
+        {
+          "corpus": "fmt",
+          "commit": "4331abed26bb3bbbfb80957ec9a8c015b5d00a8b",
+          "path": "test/format-test.cc",
+          "line": 1565,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "1794182a560588973c6ec131e9c24bd39508433d",
+          "path": "gson/src/main/java/com/google/gson/GsonBuilder.java",
+          "line": 93,
+          "kind": 4,
+          "way": "h",
+          "verdict": "false",
+          "ruling": "constructor"
+        },
+        {
+          "corpus": "gson",
+          "commit": "423d18feb562949841f90b2b3cdc75d8f49c7fc1",
+          "path": "gson/src/test/java/com/google/gson/JsonPrimitiveTest.java",
+          "line": 233,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "b90b43ea474cd32f1aa6d68aeb4fbe19e1e7ca9d",
+          "path": "gson/src/main/java/com/google/gson/internal/bind/ReflectiveTypeAdapterFactory.java",
+          "line": 198,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/JsonDeserializationContext.java",
+          "line": 39,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/JsonDeserializationContext.java",
+          "line": 44,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/JsonDeserializationContext.java",
+          "line": 65,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/JsonSerializationContext.java",
+          "line": 60,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/MapAsArrayTypeAdapter.java",
+          "line": 92,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "25c6ae177b1ca56db7f3c29eb574bdd032a06165",
+          "path": "gson/src/main/java/com/google/gson/MapAsArrayTypeAdapter.java",
+          "line": 98,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "gson",
+          "commit": "61b9a2cb17731f337b9acda7a77a9361baa25a72",
+          "path": "gson/src/main/java/com/google/gson/JsonObject.java",
+          "line": 44,
+          "kind": 4,
+          "way": "h",
+          "verdict": "false",
+          "ruling": "constructor"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "d7aa0a039eee3b74275d4f579fee7afa93335668",
+          "path": "src/luarocks/cfg.lua",
+          "line": 551,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/add.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/admin_remove.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/build.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/build/builtin.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/build/cmake.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/build/command.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/build/make.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/cache.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/cfg.lua",
+          "line": 16,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/command_line.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/deps.lua",
+          "line": 14,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/dir.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/doc.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/download.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/cvs.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/git.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/git_file.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/git_http.lua",
+          "line": 10,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/hg.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/sscm.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fetch/svn.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fs.lua",
+          "line": 10,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fs/unix.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fs/unix/tools.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fs/win32.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/fs/win32/tools.lua",
+          "line": 5,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/help.lua",
+          "line": 7,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/index.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/install.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/lint.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/list.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/loader.lua",
+          "line": 13,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/make.lua",
+          "line": 6,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/make_manifest.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/manif.lua",
+          "line": 5,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/manif_core.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/new_version.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/pack.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/path.lua",
+          "line": 5,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/persist.lua",
+          "line": 6,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/purge.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/refresh_cache.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/remove.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/repos.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/search.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/show.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/tools/patch.lua",
+          "line": 11,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/tools/tar.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/tools/zip.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/type_check.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/unpack.lua",
+          "line": 4,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/util.lua",
+          "line": 7,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/validate.lua",
+          "line": 3,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "58b7f5d8531e054217bb6d425c04d76f699b6adf",
+          "path": "src/luarocks/write_rockspec.lua",
+          "line": 2,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        },
+        {
+          "corpus": "luarocks",
+          "commit": "dfce4837addfe258566b6e48dd28a9e7c72bbf62",
+          "path": "src/luarocks/cfg.lua",
+          "line": 469,
+          "kind": 0,
+          "way": "",
+          "verdict": "true"
+        }
+      ]
+    },
+    {
+      "slice": 5,
+      "tag": "h5",
+      "kinds": [
+        4
+      ],
+      "instrument_sha256_prefix": "6c458a38c71708d9",
+      "sites": [
+        {
+          "corpus": "fmt",
+          "commit": "5d55375a8a6aabf39528bdf48f7b3ded5ef4e9bb",
+          "path": "test/scan-test.cc",
+          "line": 96,
+          "kind": 4,
+          "way": "h",
+          "verdict": "true"
+        },
+        {
+          "corpus": "fmt",
+          "commit": "5d55375a8a6aabf39528bdf48f7b3ded5ef4e9bb",
+          "path": "test/scan.h",
+          "line": 215,
+          "kind": 4,
+          "way": "h",
+          "verdict": "false",
+          "ruling": "explained"
+        }
+      ]
     }
   ],
   "definition_after": {
@@ -532,46 +1278,61 @@
       3
     ],
     "shell": [
-      3
+      3,
+      4,
+      5
     ]
   },
   "rereads": [
     {
       "slice": 1,
-      "tag": "h1d",
+      "tag": "l5b1",
       "sites": 8
     },
     {
       "slice": 2,
-      "tag": "h2c",
+      "tag": "l5b2",
       "sites": 2
     },
     {
       "slice": 3,
-      "tag": "h3b",
+      "tag": "l5b3",
       "sites": 10
+    },
+    {
+      "slice": 4,
+      "tag": "l5b4",
+      "sites": 66
+    },
+    {
+      "slice": 5,
+      "tag": "l5b5",
+      "sites": 1,
+      "kinds": [
+        4
+      ]
     }
   ],
   "record": {
     "commented": {
-      "sites": 13,
-      "true": 13,
-      "events": 6647
+      "sites": 73,
+      "true": 73,
+      "events": 8647
     },
     "switched": {
       "sites": 0,
       "true": 0,
-      "events": 4214
+      "events": 6214
     },
     "overridden": {
       "sites": 1,
       "true": 1,
-      "events": 2000
+      "events": 4000
     },
     "inverse": {
       "sites": 0,
       "true": 0,
-      "events": 0
+      "events": 2000
     },
     "shell": {
       "sites": 0,

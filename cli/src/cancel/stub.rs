@@ -136,6 +136,64 @@ pub fn fixed(unit: Node<'_>, src: &[u8], lang: Lang, table: &CancelSpec) -> bool
     })
 }
 
+/// The symbolic word of a `constructors` row: the unit's own class's
+/// name.
+const OWN_CLASS: &str = "=class";
+
+/// Whether `unit` is a constructor (ruling L4 of step 7): a
+/// `constructors` row's unit kind with the word at its position on the
+/// unit itself, the word `=class` asking that the unit be named for its
+/// own class (`own_class`).
+pub fn constructor(unit: Node<'_>, src: &[u8], lang: Lang, table: &CancelSpec) -> bool {
+    let comments = crate::scan::spec::spec(lang).comment_kinds;
+    table.constructors.iter().any(|(kind, pos, word)| {
+        unit.kind() == kind
+            && match word.as_str() {
+                OWN_CLASS => own_class(unit, src),
+                _ => holds(unit, pos, word, src, comments),
+            }
+    })
+}
+
+/// A C++ definition named for the class that holds it: its name's base
+/// is the last segment of its owner — the enclosing class / struct /
+/// union in the class body, the qualifier out of it (`K::K`), template
+/// arguments dropped — as crate::scan::declarator::identity spells
+/// them. A destructor's `~` and a conversion operator's `operator`
+/// spell other names; only a constructor may bear its class's.
+fn own_class(unit: Node<'_>, src: &[u8]) -> bool {
+    crate::scan::declarator::identity(unit, src).is_some_and(|(owner, base)| {
+        owner.is_some_and(|o| o.rsplit("::").next() == Some(base.as_str()))
+    })
+}
+
+/// Ruling L3 of step 6: some node under `body` has the folded text of
+/// `stmt` (the one raiser left after the change).
+pub fn held(body: Node<'_>, src: &[u8], stmt: &[u8]) -> bool {
+    let want = super::commented::fold(&String::from_utf8_lossy(stmt));
+    let all = crate::scan::ast::preorder(body, |_| true, crate::scan::ast::children);
+    all.into_iter()
+        .any(|n| super::commented::fold(crate::scan::ast::text(n, src)) == want)
+}
+
+/// Ruling L5 of step 7: a unit whose body holds a comment that none of
+/// the change's kind-0 candidates (their after lines, `commented`)
+/// stands in: the author saying why the body is empty. A candidate
+/// inside the unit's span means the comment is the old body, and the
+/// unit is read. The caller asks only of a body with no statement.
+pub fn explained(unit: Node<'_>, lang: Lang, commented: &[usize]) -> bool {
+    let Some(body) = unit.child_by_field_name("body") else {
+        return false;
+    };
+    let span = unit.start_position().row + 1..=unit.end_position().row + 1;
+    if commented.iter().any(|line| span.contains(line)) {
+        return false;
+    }
+    let comments = crate::scan::spec::spec(lang).comment_kinds;
+    let all = crate::scan::ast::preorder(body, |_| true, crate::scan::ast::children);
+    all.into_iter().any(|n| comments.contains(&n.kind()))
+}
+
 /// A holder shows the word: at the position (a node spelling it, or any
 /// node for an empty word), or as a direct child token (position '').
 fn holds(holder: Node<'_>, pos: &str, word: &str, src: &[u8], comments: &[&str]) -> bool {

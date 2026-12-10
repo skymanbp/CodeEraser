@@ -10,17 +10,22 @@
 //! or statements.
 //! - (h) hollowed body: after, zero statements or one stub; before,
 //!   neither. A body that became one returned constant is the near miss
-//!   `const`. A unit that carries a member initializer list after the
-//!   change (the cancel table's `initializers`) is not read: its work
-//!   stands in the list (ruling L2 of step 6, near miss `initialized`);
-//!   nor a raiser stub whose folded text the before body already held:
+//!   `const`. A constructor (the cancel table's `constructors`) is not
+//!   read: its work moved to the declarations or went with a removed
+//!   member, and the empty body says the type can be built that way
+//!   (ruling L4 of step 7, near miss `constructor`; it takes in step
+//!   6's member initializer list); nor a body with no statement that
+//!   holds a comment which is no kind-0 candidate of the same change:
+//!   the author says why it is empty (ruling L5 of step 7, near miss
+//!   `explained`); nor a raiser stub whose folded text the before body
+//!   already held:
 //!   the change removed what stood around the raise (ruling L3,
 //!   `raiser_kept`).
 //! - (p) underscore parameter: crate::cancel::params.
 
 use super::spec::CancelSpec;
 use super::stub::{self, Class};
-use super::{KIND_SHELL, Measured, Row};
+use super::{KIND_COMMENTED, KIND_SHELL, Measured, Row};
 use crate::flow::lower::{Lowered, Unit};
 use crate::scan::lang::Lang;
 use tree_sitter::Node;
@@ -98,11 +103,19 @@ impl<'t> Units<'t> {
 /// The kind-4 rows of one file pair: every pair of units (pairing.rs)
 /// whose text changed, both parsed and lowered; a pair with a parse
 /// error inside either unit counts toward `unparsed` (measure folds it
-/// to the pair).
+/// to the pair). Kind 0 is measured first (crate::cancel::Sides): its
+/// candidates already stand in `near.rows`, and ruling L5 reads their
+/// after lines.
 pub fn rows(before: &Units<'_>, after: &Units<'_>, lang: Lang, near: &mut Measured) -> Vec<Row> {
     let Some(table) = super::spec::spec(lang) else {
         return Vec::new();
     };
+    let commented: Vec<usize> = near
+        .rows
+        .iter()
+        .filter(|r| r.kind == KIND_COMMENTED)
+        .map(|r| r.line)
+        .collect();
     let mut out = Vec::new();
     for (b, a) in super::pairing::pairs(before, after) {
         let (b, a) = (&before.units[b], &after.units[a]);
@@ -125,6 +138,7 @@ pub fn rows(before: &Units<'_>, after: &Units<'_>, lang: Lang, near: &mut Measur
                 la,
                 lang,
                 table,
+                commented: &commented,
             };
             out.extend(pair.hollowed(near));
             out.extend(super::params::rows(&pair, near));
@@ -145,6 +159,8 @@ pub struct Pair<'p, 't> {
     pub la: &'p Unit,
     pub lang: Lang,
     pub table: &'p CancelSpec,
+    /// The after lines of the pair's kind-0 candidates (ruling L5).
+    pub commented: &'p [usize],
 }
 
 impl Pair<'_, '_> {
@@ -183,36 +199,31 @@ impl Pair<'_, '_> {
 }
 
 impl Pair<'_, '_> {
-    /// Rulings L2 and L3 of step 6: a hollow after body that is not
-    /// read, counted in `near`.
+    /// Rulings L4 and L5 of step 7 and L3 of step 6: a hollow after body
+    /// that is not read, counted in `near`.
     fn excused(&self, after: &[Option<Class>], near: &mut Measured) -> bool {
-        let kids = crate::scan::ast::children(self.a.node);
-        if kids
-            .iter()
-            .any(|k| self.table.initializers.iter().any(|i| i == k.kind()))
-        {
-            near.initialized += 1;
-            return true;
-        }
+        let (unit, lang) = (self.a.node, self.lang);
+        let made = stub::constructor(unit, self.after.src, lang, self.table);
+        let explained = !made && after.is_empty() && stub::explained(unit, lang, self.commented);
+        near.constructor += usize::from(made);
+        near.explained += usize::from(explained);
+        made || explained || self.raiser_kept(after, near)
+    }
+
+    /// Ruling L3 of step 6: the one raiser left is a raise the before body
+    /// already held.
+    fn raiser_kept(&self, after: &[Option<Class>], near: &mut Measured) -> bool {
         if after != [Some(Class::Raiser)] {
             return false;
         }
         let spans = statements(self.after, self.a, self.la, self.lang).unwrap_or_default();
         let held = match (spans.first(), self.b.node.child_by_field_name("body")) {
-            (Some(&(s, e)), Some(body)) => held(body, self.before.src, &self.after.src[s..e]),
+            (Some(&(s, e)), Some(body)) => stub::held(body, self.before.src, &self.after.src[s..e]),
             _ => false,
         };
         near.raiser_kept += usize::from(held);
         held
     }
-}
-
-/// Some node under `body` has the folded text of `stmt`.
-fn held(body: Node<'_>, src: &[u8], stmt: &[u8]) -> bool {
-    let want = super::commented::fold(&String::from_utf8_lossy(stmt));
-    let all = crate::scan::ast::preorder(body, |_| true, crate::scan::ast::children);
-    all.into_iter()
-        .any(|n| super::commented::fold(crate::scan::ast::text(n, src)) == want)
 }
 
 /// A body's code leaves less its own brackets and separators (the
