@@ -8,21 +8,21 @@ class Codeeraser < Formula
   on_macos do
     on_arm do
       url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-1.11.0-aarch64-macos"
-      sha256 "1e6026ec4bb91d224ed6b31b32bbb6c7fa0be87cc1708c16269f3c0547750777"
+      sha256 "29931b12f84e3032da11c397b0d49cf5879365166d77581db2ae97de475c8d11"
     end
     on_intel do
       url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-1.11.0-x86_64-macos"
-      sha256 "bf870a3c76a67b616d25c9dbe9b5a3ea4d7809d198bbd1e87602b9bb1edd8f15"
+      sha256 "ff42b9c6801e9cd99744cb59691e2ef6ee58fd821d5e0d8398c82b17851a44f0"
     end
   end
   on_linux do
     on_intel do
       url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-1.11.0-x86_64-linux"
-      sha256 "4586d0d336e37f8e00e1d8afa9e593055c30a69e9247bca1de37175016e30f58"
+      sha256 "b6f48730379cd2574396c68ba5c227b7bacfbefe7469cd90cce3e39a9cfccdaf"
     end
     on_arm do
       url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-1.11.0-aarch64-linux"
-      sha256 "cf8d7f7a34402aec428fabb96c13cc0ed0ea997e0a86ccf54ffd7627807b2662"
+      sha256 "0d42fbc27ffe9456e10c70eb1954e5aa5bcd03aefdc880a7e1adec11df566d43"
     end
   end
 
@@ -30,21 +30,21 @@ class Codeeraser < Formula
     on_macos do
       on_arm do
         url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-core-1.11.0-aarch64-macos"
-        sha256 "e723c31f64b0f3a23006334c6dcff1c80e3c7f0f65ad525076e72a308cce332f"
+        sha256 "38cd907969a00ad1e8328286988dbec7f2fb858eebd0f84e930f42152a408c59"
       end
       on_intel do
         url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-core-1.11.0-x86_64-macos"
-        sha256 "14230e2198eb2dc2b3823e6623458504c9c5c73034b327424546094c9c035605"
+        sha256 "b1c5a31de91ae3d86900b8bf2f2a535292bcc442fa311e76462b6706aa7418a6"
       end
     end
     on_linux do
       on_intel do
         url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-core-1.11.0-x86_64-linux"
-        sha256 "88e0427451bb79166e220fca4b25ecdfae953f3feba81ceb63d727ec4f3e5a3d"
+        sha256 "221ccb656c1c099fd8f490a92c3ccdfff85417ea4a9cb95cd6bb5ca9aa65347f"
       end
       on_arm do
         url "https://github.com/skymanbp/CodeEraser/releases/download/v1.11.0/ce-core-1.11.0-aarch64-linux"
-        sha256 "a042e25b5614e6d0555ebd29ab9ac5bd79ba59a767a949f6fbf181073177570a"
+        sha256 "a083bdf4444dbab256aacf6934c07e43b32f8116a44b1147262bd37a31e89e9e"
       end
     end
   end
