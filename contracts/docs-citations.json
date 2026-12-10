@@ -1,8 +1,8 @@
 {
-  "docs/reference/methodology.md|../../README.md|0ea3e1e752cca722|0": {
+  "docs/reference/methodology.md|../../README.md|f653855b2285189b|0": {
     "target": "../../README.md",
-    "line": 164,
-    "text": "- **Philosophy.** Measure in Rust, decide and write in Haskell, print everywhere else. Nothing asks a model anything; hooks fail open and say so; documentation is generated or gated, including the <!--ce:count:booklets#word-->nineteen<!--/ce-->-booklet [methodology](docs/reference/methodology.md), and every push runs the <!--ce:count:gates#word-->seven<!--/ce--> product gates on this tree."
+    "line": 168,
+    "text": "- **Philosophy.** Measure in Rust, decide and write in Haskell, print everywhere else. Nothing asks a model anything; hooks fail open and say so; documentation is generated or gated, including the <!--ce:count:booklets#word-->twenty<!--/ce-->-booklet [methodology](docs/reference/methodology.md), and every push runs the <!--ce:count:gates#word-->seven<!--/ce--> product gates on this tree."
   },
   "docs/reference/methodology.md|../DEVELOPMENT_PLAN.md|10cd12d5adb8dad7|0": {
     "target": "../DEVELOPMENT_PLAN.md",
@@ -9530,11 +9530,23 @@
     "end": 64,
     "text": "/// What blanks a comment line of the message: the repository's"
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/audit/instruct.rs|3808e72b2d72ecc5|0": {
+    "target": "../../../cli/src/audit/instruct.rs",
+    "line": 1,
+    "end": 8,
+    "text": "//! The instruction source of the audit's tombstone leg (plan v2.36 step"
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/audit/precommit.rs|dfe83022d6bada60|0": {
     "target": "../../../cli/src/audit/precommit.rs",
     "line": 21,
     "end": 44,
     "text": "/// One gather over `--cached`, then what the face says — the"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/audit/stop.rs|5265cf023ed87333|0": {
+    "target": "../../../cli/src/audit/stop.rs",
+    "line": 1,
+    "end": 34,
+    "text": "//! What the Stop hook prints (plan v2.36 step 7): one output object at"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/audit/tombstone.rs|117b51d934117567|0": {
     "target": "../../../cli/src/audit/tombstone.rs",
@@ -9584,11 +9596,17 @@
     "end": 33,
     "text": "//! The tombstone class's own table, `[tombstone]` (plan v2.27 step 3;"
   },
-  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/config/tombstone.rs|b3b12163b3504ccc|0": {
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/config/tombstone.rs|73cd6c944411a066|0": {
     "target": "../../../cli/src/config/tombstone.rs",
-    "line": 43,
-    "end": 71,
-    "text": "/// The load-throat refusal: a tier outside the four is a typo,"
+    "line": 51,
+    "end": 60,
+    "text": "/// The class's tier — declared, or the factory value. Valid by"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/config/tombstone.rs|fd59d9d50e569c74|0": {
+    "target": "../../../cli/src/config/tombstone.rs",
+    "line": 67,
+    "end": 77,
+    "text": "/// The table as the class judges it when nothing is declared: the"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/corelink/judged.rs|6ed7334b49f98080|0": {
     "target": "../../../cli/src/corelink/judged.rs",
@@ -9614,6 +9632,12 @@
     "end": 62,
     "text": "pub(super) fn judged_pair(&self, root: &Path, cfg: Option<&Config>) -> Option<(Lang, String)> {"
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/guard/tombstone.rs|896b94930dbaa2ed|0": {
+    "target": "../../../cli/src/guard/tombstone.rs",
+    "line": 91,
+    "end": 93,
+    "text": "if !binding.is_empty() {"
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/guard/tombstone.rs|b3f155fc0aa8b166|0": {
     "target": "../../../cli/src/guard/tombstone.rs",
     "line": 42,
@@ -9623,13 +9647,13 @@
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/guard/tombstone.rs|b70fd425a12f96af|0": {
     "target": "../../../cli/src/guard/tombstone.rs",
     "line": 82,
-    "end": 95,
+    "end": 118,
     "text": "let (tier, budget) = knobs(cfg);"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/guard/tombstone.rs|c2c53e8e5dfcb4ba|0": {
     "target": "../../../cli/src/guard/tombstone.rs",
     "line": 1,
-    "end": 15,
+    "end": 25,
     "text": "//! The PreToolUse leg of the tombstone class (plan v2.26 step 4,"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/guard/tombstone/session.rs|b52bd9cf0115c845|0": {
@@ -9700,7 +9724,7 @@
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/feed.rs|76dc77bc4f04c087|0": {
     "target": "../../../cli/src/tombstone/feed.rs",
     "line": 9,
-    "end": 80,
+    "end": 93,
     "text": "/// How many erased keys one feed line carries at most (a whole-file"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/feed.rs|ad22a43376f28bd7|0": {
@@ -9756,6 +9780,18 @@
     "line": 269,
     "end": 296,
     "text": "/// The retrospective marks a prose sentence carries: every English"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/instruct.rs|49a00ebb45fa0542|0": {
+    "target": "../../../cli/src/tombstone/instruct.rs",
+    "line": 1,
+    "end": 29,
+    "text": "//! The instruction reading (plan v2.36 step 2; booklet residue-track.md"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/instruct/live.rs|c87ce93979576219|0": {
+    "target": "../../../cli/src/tombstone/instruct/live.rs",
+    "line": 1,
+    "end": 15,
+    "text": "//! The live instruction set (plan v2.36 step 3, brief §2; booklet"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/marked.rs|51a26ff19e0c3f88|0": {
     "target": "../../../cli/src/tombstone/marked.rs",
@@ -10015,6 +10051,12 @@
     "end": 145,
     "text": "pub fn ask(link: &mut Link, rows: &[WireRow], budget: Option<u32>) -> Result<Value, String> {"
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/wire.rs|90986b904bd31095|0": {
+    "target": "../../../cli/src/tombstone/wire.rs",
+    "line": 39,
+    "end": 45,
+    "text": "/// One wire row: `[kind, marks, names, negs, source]`."
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/tombstone/wire.rs|a506c046f6177d8a|0": {
     "target": "../../../cli/src/tombstone/wire.rs",
     "line": 1,
@@ -10033,17 +10075,35 @@
     "end": 12,
     "text": "//! FPR replay for the tombstone class (plan v2.26 step 6; the ledger"
   },
-  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|48467bfcd25f0ee9|0": {
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|7ce16bc7f42b3cf1|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
-    "line": 199,
-    "end": 222,
-    "text": "subject = say (case face of 1 -> \"subject_precommit\"; 2 -> \"subject_commitmsg\"; _ -> \"subject_stop\") []"
+    "line": 149,
+    "end": 163,
+    "text": "-- | The git-hook faces' warning: sites only an instruction made, past"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|9127f2880b34be6c|0": {
+    "target": "../../../core/app/CE/Audit/Document.hs",
+    "line": 173,
+    "end": 214,
+    "text": "lines' :: Say -> Value -> DocReq -> [Line]"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|cab90d6db3ee8009|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
     "line": 104,
-    "end": 125,
+    "end": 109,
     "text": "-- | The leg blocks: judged, deny tier, the core's `over`, a whole"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Cancel/Factory.hs|8201240546ba9628|0": {
+    "target": "../../../core/app/CE/Cancel/Factory.hs",
+    "line": 31,
+    "end": 58,
+    "text": "-- | The tombstone class (the existing rule): strict 4 of 852 events on"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Cancel/Factory.hs|8201240546ba9628|1": {
+    "target": "../../../core/app/CE/Cancel/Factory.hs",
+    "line": 31,
+    "end": 35,
+    "text": "-- | The tombstone class (the existing rule): strict 4 of 852 events on"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Lang/Common/Prose.hs|4c151cb1ff97b241|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
@@ -10056,6 +10116,12 @@
     "line": 43,
     "end": 61,
     "text": "\\# English absence frames: a prefix binds the words after it, a\\n\\"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Lang/Common/Prose.hs|b66dd9f4009461ca|0": {
+    "target": "../../../core/app/CE/Lang/Common/Prose.hs",
+    "line": 154,
+    "end": 163,
+    "text": "\"# An instruction binds the prompt that gave it and this many prompts\\n\\"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Lang/Common/Prose.hs|e6e8d810b3c5ad28|0": {
     "target": "../../../core/app/CE/Lang/Common/Prose.hs",
@@ -10109,17 +10175,17 @@
     "end": 91,
     "text": "-- | One width-3 row's verdict (tombstone/1's rule, unchanged)."
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Tombstone/Cost.hs|3c52e214aa428b44|0": {
+    "target": "../../../core/app/CE/Tombstone/Cost.hs",
+    "line": 59,
+    "end": 91,
+    "text": "-- | A width-5 row's `source`: a mask of 1 erased | 2 session |"
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Tombstone/Cost.hs|66ccf0e210c90b5b|0": {
     "target": "../../../core/app/CE/Tombstone/Cost.hs",
     "line": 28,
     "end": 55,
     "text": "-- | Row ceiling: one row per candidate surface of one changeset. A"
-  },
-  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Tombstone/Cost.hs|d01f9239794519d6|0": {
-    "target": "../../../core/app/CE/Tombstone/Cost.hs",
-    "line": 1,
-    "end": 7,
-    "text": "-- | The tombstone family's constants (plan v2.27 step 4; ADR-008 fifth"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Wire.hs|7ce9998aa97b3b95|0": {
     "target": "../../../core/app/CE/Wire.hs",
@@ -10145,6 +10211,11 @@
     "end": 39,
     "text": "[ \"the conjunction matches its truth table\""
   },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../DEVELOPMENT_PLAN.md|066c80a0d68273d3|0": {
+    "target": "../../DEVELOPMENT_PLAN.md",
+    "line": 103,
+    "text": "每次默认档位变更在 CHANGELOG 记录依据（FPR 数据）。v2.26 第三规则类 `tombstone` 第一段 as-built observe（feed-only），晋级前置 = `docs/FPR-TOMBSTONE.md` 回放 ≤ 1%，与前两类同一道门；2026-09-04 六轮回放实测 requests 0/400、自仓 3/530 = 0.57 %，门达成；**v2.27 第二段**：类得自己的档位键 `[tombstone] tier`（默认 observe；步 4 起合取与预算条件在核 `tombstone/1`，三腿按该键定档、核答 `over` 才出声），deny 晋级仍走本条 FPR 门——回放台账即证据，默认档位不随第二段改变；**v2.36 步 7** 据第十一轮（自仓严格 4 / 852、requests 0 / 400）与写入前口径（严格 0.23 %）把墓碑类改为出厂 deny、预算 0，cancel 各 kind 按 `docs/FPR-RESIDUE.md` 定档，依据记在 CHANGELOG。"
+  },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../DEVELOPMENT_PLAN.md|3babd162644b2e1e|0": {
     "target": "../../DEVELOPMENT_PLAN.md",
     "line": 125,
@@ -10155,10 +10226,10 @@
     "line": 125,
     "text": "- 文档编辑中新增段落与既有段落 MinHash 相似 → **重复陈述嫌疑**（as-built = docdup 族，MinHash/LSH 候选 + shingle 精确 Jaccard 80/100，`ce docdup` / `ce check` 读，不在四分类）；**v2.26 墓碑残留嫌疑**：改动集抹除名字 X（R 只收文本自己**声明**为名字的 run——单元键、非注释行且字面量之外的标识符、md 标题 / 列表首项；md 代码跨度只保活不声明；否定框内的窗口两侧都不是名字；中文名字只在这些边界处可测，如实写进已知限制）**且**同一改动新增的标题 / 单元名 / 文件名以否定框重新命名 X（标签残留 L），或新增散文**句**同时含回溯标记与 X（论证残留 J，合取即精度；六轮回放逐轮修定义见 FPR-TOMBSTONE.md）；出处叙事按用户裁定算残留，changelog 定位文档按两见证整体豁免并入账；**v2.27**：第三见证 = **段级**（被触段自身 ≥ K 个版本 / ISO 日期 / 短哈希记号，K 由回放定，只豁免该段并入账）+ `[tombstone] ledger` 声明路径兑底（整文件、入账）；单词名字继续算，ASCII 3 字符地板不动；"
   },
-  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../DEVELOPMENT_PLAN.md|596c6b9cbf5bbbac|0": {
-    "target": "../../DEVELOPMENT_PLAN.md",
-    "line": 103,
-    "text": "每次默认档位变更在 CHANGELOG 记录依据（FPR 数据）。v2.26 第三规则类 `tombstone` 第一段 as-built observe（feed-only），晋级前置 = `docs/FPR-TOMBSTONE.md` 回放 ≤ 1%，与前两类同一道门；2026-09-04 六轮回放实测 requests 0/400、自仓 3/530 = 0.57 %，门达成；**v2.27 第二段**：类得自己的档位键 `[tombstone] tier`（默认 observe；步 4 起合取与预算条件在核 `tombstone/1`，三腿按该键定档、核答 `over` 才出声），deny 晋级仍走本条 FPR 门——回放台账即证据，默认档位不随第二段改变。"
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-RESIDUE.md|93b27a671897b157|0": {
+    "target": "../../FPR-RESIDUE.md",
+    "line": 18,
+    "text": "1. **指令来源的行没有事件，不判，出厂只提醒。** 三种寿命（三条提示、20 条、整个会话）下，16,356 次能判的编辑没有一次绑定到指令名；按提交标题读 1,252 个提交，指令站点 0 个。"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|1de4077e172c8f1e|0": {
     "target": "../../FPR-TOMBSTONE.md",
@@ -10170,6 +10241,12 @@
     "target": "../../FPR-TOMBSTONE.md",
     "line": 27,
     "text": "| 2 | 68 / 88（4 + 84） | 1 / 2 | 三条准入：框架绑定的窗口在 before 侧也不是名字（`def test_header_no_return_chars` 搬一行被读成「删了 `return_chars` 又写回」——requests 那两处的全部来源）；含虚词的窗口（`the_pre`、`budget_is`）不是名字；仪器自己的词汇（`longer`、`removed`）不拼名字 |"
+  },
+  "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|44ec4216faa47152|0": {
+    "target": "../../FPR-TOMBSTONE.md",
+    "line": 154,
+    "end": 169,
+    "text": "## 写入前口径：本机会话记录（2026-12-07，计划 v2.36 步 4）"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../FPR-TOMBSTONE.md|699a5a6150e43137|0": {
     "target": "../../FPR-TOMBSTONE.md",
@@ -12719,5 +12796,190 @@
     "target": "../../../gui/ui/reports.js",
     "line": 30,
     "text": "function registerHub(name, spec) {"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/audit/cancel.rs|fca4186891d51aa4|0": {
+    "target": "../../../cli/src/audit/cancel.rs",
+    "line": 1,
+    "end": 15,
+    "text": "//! The Stop / precommit / commitmsg leg of the cancel class (plan v2.36"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/commented.rs|e29b55ef2e301f41|0": {
+    "target": "../../../cli/src/cancel/commented.rs",
+    "line": 1,
+    "end": 16,
+    "text": "//! Kind 0 `commented` (plan v2.36 step 5; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/delta.rs|d7f789089def4f2c|0": {
+    "target": "../../../cli/src/cancel/delta.rs",
+    "line": 1,
+    "end": 10,
+    "text": "//! Which lines of a file pair a change kept and which it added (plan"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/flowed.rs|92710ddc29c8fd8e|0": {
+    "target": "../../../cli/src/cancel/flowed.rs",
+    "line": 1,
+    "end": 6,
+    "text": "//! The flow judgment kinds 1 (u) and 2 (d) read (plan v2.36 step 6,"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/inverse.rs|2342bd002f9d8132|0": {
+    "target": "../../../cli/src/cancel/inverse.rs",
+    "line": 1,
+    "end": 19,
+    "text": "//! Kind 3 `inverse`, way (a) (plan v2.36 step 6; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/mod.rs|b6f6431df4e2022d|0": {
+    "target": "../../../cli/src/cancel/mod.rs",
+    "line": 1,
+    "end": 12,
+    "text": "//! The cancel family's measuring side (plan v2.36 step 5; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/on.rs|4e63529d52833737|0": {
+    "target": "../../../cli/src/cancel/on.rs",
+    "line": 1,
+    "end": 5,
+    "text": "//! Which kinds a measurement reads (plan v2.36 step 7): a hook leg"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/overridden.rs|07e7ccf478d718cb|0": {
+    "target": "../../../cli/src/cancel/overridden.rs",
+    "line": 1,
+    "end": 15,
+    "text": "//! Kind 2 `overridden` (plan v2.36 step 6; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/pairing.rs|3a76b56952e2df13|0": {
+    "target": "../../../cli/src/cancel/pairing.rs",
+    "line": 1,
+    "end": 11,
+    "text": "//! Which units kind 4 compares before to after (plan v2.36 step 5,"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/params.rs|a719ce48eca05b2a|0": {
+    "target": "../../../cli/src/cancel/params.rs",
+    "line": 1,
+    "end": 8,
+    "text": "//! Kind 4's (p) way (plan v2.36 step 5; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/redefined.rs|5c127f0a524e8fcd|0": {
+    "target": "../../../cli/src/cancel/redefined.rs",
+    "line": 1,
+    "end": 23,
+    "text": "//! Kind 2 `overridden`, way (n) (plan v2.36 step 6, ruling C4; design"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/shell.rs|84d26245789df432|0": {
+    "target": "../../../cli/src/cancel/shell.rs",
+    "line": 1,
+    "end": 25,
+    "text": "//! Kind 4 `shell` (plan v2.36 step 5; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/switched.rs|90e388be820e7a5a|0": {
+    "target": "../../../cli/src/cancel/switched.rs",
+    "line": 1,
+    "end": 29,
+    "text": "//! Kind 1 `switched` (plan v2.36 step 6; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/undone.rs|89557c6d7a59dd93|0": {
+    "target": "../../../cli/src/cancel/undone.rs",
+    "line": 1,
+    "end": 15,
+    "text": "//! Kind 3 `inverse`, way (c) (plan v2.36 step 6; design booklet"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/cancel/wire.rs|a1ce0407a1e58e4d|0": {
+    "target": "../../../cli/src/cancel/wire.rs",
+    "line": 1,
+    "end": 7,
+    "text": "//! The cancel/1 leg of the measurement (plan v2.36 step 5): the rows"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/config/cancel.rs|54c67e01867b40b1|0": {
+    "target": "../../../cli/src/config/cancel.rs",
+    "line": 1,
+    "end": 25,
+    "text": "//! The cancel class's own table, `[cancel]` (plan v2.36 step 5; the"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/guard/cancel.rs|3257e46f9a8ae938|0": {
+    "target": "../../../cli/src/guard/cancel.rs",
+    "line": 1,
+    "end": 16,
+    "text": "//! The PreToolUse leg of the cancel class (plan v2.36 steps 5 and 6):"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../cli/src/guard/flow.rs|2d10457edc7512ed|0": {
+    "target": "../../../cli/src/guard/flow.rs",
+    "line": 38,
+    "end": 52,
+    "text": "/// The reason as said beside the cancel class (plan v2.36 step 6):"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Audit/Document.hs|4acc770636fb17d1|0": {
+    "target": "../../../core/app/CE/Audit/Document.hs",
+    "line": 111,
+    "end": 125,
+    "text": "-- | The cancel leg blocks as the tombstone leg does: judged, the"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Audit/Document.hs|9bd86797851c25cd|0": {
+    "target": "../../../core/app/CE/Audit/Document.hs",
+    "line": 241,
+    "end": 258,
+    "text": "-- | The warn group's sentences (the Stop face's voice): every kind at"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Cancel.hs|74542ed807212688|0": {
+    "target": "../../../core/app/CE/Cancel.hs",
+    "line": 5,
+    "end": 20,
+    "text": "-- | cancel.request handler (plan v2.36 steps 5 and 6): the cancel family —"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Cancel.hs|dd7b1a58fb0b0268|0": {
+    "target": "../../../core/app/CE/Cancel.hs",
+    "line": 103,
+    "end": 109,
+    "text": "judged :: String -> RowsReq -> B8.ByteString"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Cancel.hs|e66f4a816f09a5a4|0": {
+    "target": "../../../core/app/CE/Cancel.hs",
+    "line": 46,
+    "end": 101,
+    "text": "rowShape :: Int -> [Integer] -> Maybe String"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Cancel/Cost.hs|a9f95c65669dab89|0": {
+    "target": "../../../core/app/CE/Cancel/Cost.hs",
+    "line": 85,
+    "end": 134,
+    "text": "-- | A commented run disables at least this many code tokens in all…"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Cancel/Factory.hs|63aafeefd79a3388|0": {
+    "target": "../../../core/app/CE/Cancel/Factory.hs",
+    "line": 43,
+    "end": 58,
+    "text": "-- | Each cancel kind's factory tier, by kind code: kind 0 73 of 73"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Lang/Cancel.hs|e06e6be9aa599f58|0": {
+    "target": "../../../core/app/CE/Lang/Cancel.hs",
+    "line": 1,
+    "end": 34,
+    "text": "-- | The cancel family's per-language tables (plan v2.36 step 5; design"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Lang/CancelShapes.hs|629a2430244bc512|0": {
+    "target": "../../../core/app/CE/Lang/CancelShapes.hs",
+    "line": 1,
+    "end": 30,
+    "text": "-- | The cancel table's rows for kinds 1-3 (plan v2.36 step 6; design"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Protocol.hs|e5976c221ee701fc|0": {
+    "target": "../../../core/app/CE/Protocol.hs",
+    "line": 122,
+    "text": ", Fam F.cancel Cancel.respond"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Text/Audit.hs|35fc8abd662210b1|0": {
+    "target": "../../../core/app/CE/Text/Audit.hs",
+    "line": 25,
+    "end": 29,
+    "text": "\\cancel_reason_commented\\t{} leave {} commented-out run(s) of code, past the `[cancel] budget` of {}: {} — delete the code instead of commenting it out; git keeps the old version.\\t{}留下 {} 段被注释掉的代码，越过 `[cancel] budget` 的 {}：{} — 请直接删掉这段代码，不要把它注释掉；旧版本 git 里都有。\\n\\"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/app/CE/Text/Guard.hs|e60f152239c0fdad|0": {
+    "target": "../../../core/app/CE/Text/Guard.hs",
+    "line": 25,
+    "end": 29,
+    "text": "\\cancel_commented\\tce: this write leaves {} commented-out run(s) of code, past the `[cancel] budget` of {}: {}. Delete the code instead of commenting it out; git keeps the old version.\\tce：这次写入留下 {} 段被注释掉的代码，越过 `[cancel] budget` 的 {}：{}。请直接删掉这段代码，不要把它注释掉；旧版本 git 里都有。\\n\\"
+  },
+  "docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md|../../../core/test/CancelProps.hs|764a440bb885f3c2|0": {
+    "target": "../../../core/test/CancelProps.hs",
+    "line": 5,
+    "end": 8,
+    "text": "-- | The cancel family's battery (plan v2.36 steps 5 and 6): each kind's floor"
   }
 }

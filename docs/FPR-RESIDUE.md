@@ -269,10 +269,6 @@ kind 1 读 flow 的不可达判决、kind 2 读 flow 的死存储判决，flow �
 
 动了的近似未中计数（只记，不作证据）：lua 切片 1 `run_indirect` 1 → 0、`run_added` 4 → 3，切片 3 `run_added` 17 → 5、`collapsed` 2 → 1，随 lua 语料的不可达发现变少（第一次降表提交，15 → 7）。`store_unread` 按走过的每个提交数改动前一侧已有、落在保留行上的死存储，所以跟着被改得最多的那个头文件里的发现走：fmt 三个切片 428 / 563 / 561 → 335 / 419 / 458（第一次降表提交）→ 262 / 311 / 332（R13 去掉 `include/fmt/core.h` 的一条）→ 339 / 421 / 466（R14 在同一个头文件加一条，另 5 条在 `test/` 下），S1 与 S2 之后不变；gson 38 / 30 / 20 → 27 / 27 / 20（第一次降表提交）→ 22 / 22 / 13（R13），之后不变。
 
-## 留给后面的
-
-- 回合结束那条腿没有不拦的说话方式，指令站点在那里只有记录（步 7）。
-
 ## 复现
 
 仪器常设 `--ignored`，在测试子仓：`it/residue_round_replay.rs`（首轮）、`it/tombstone_subject_replay.rs`（提交标题）、`it/residue_sample_recall.rs`（冻结样本）、`it/residue_binding_trace.rs`（读法绑了什么、按句数分）、`it/residue_evidence_cells.rs`（第二个证据、标记词表候选、前导符、站点在哪）与 `it/residue_replay_parts/`。私有语料的路径与排除名单经环境变量给，逐条清单只写进变量点名的仓外文件；屏幕只有整数。每台会读出零的仪器都有一条不跳过的合成对照。

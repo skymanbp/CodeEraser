@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CodeEraser 工作原理：确定性判决，十九个家族</title>
-<meta name="description" content="CodeEraser 用确定性计算去审计语言模型的非确定性产出：十九个判决家族，每条判决都是对实测事实的算术，每个常数都钉在源码行上。">
+<title>CodeEraser 工作原理：确定性判决，二十个家族</title>
+<meta name="description" content="CodeEraser 用确定性计算去审计语言模型的非确定性产出：二十个判决家族，每条判决都是对实测事实的算术，每个常数都钉在源码行上。">
 <meta name="theme-color" content="#0b0e14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CodeEraser">
@@ -52,7 +52,7 @@
     </ul></div>
     <div class="row"><a class="sec" href="#fpr">FPR 纪律</a><ul><li><a href="#f11"><b>11</b>守卫档位阶梯</a></li></ul></div>
     <div class="row"><a class="sec" href="#acting">据判决行动</a><ul><li><a href="#f12"><b>12</b>确定性擦除</a></li><li><a href="#f13"><b>13</b>提及否决</a></li></ul></div>
-    <div class="row"><a class="sec" href="#residue">改动时残留</a><ul><li><a href="#f14"><b>14</b>墓碑残留</a></li></ul></div>
+    <div class="row"><a class="sec" href="#residue">改动时残留</a><ul><li><a href="#f14"><b>14</b>墓碑残留</a></li><li><a href="#f20"><b>20</b>禁用残留</a></li></ul></div>
     <div class="row"><a class="sec" href="#advisor">同角色顾问</a><ul><li><a href="#f15"><b>15</b>稀疏检索</a></li></ul></div>
     <div class="row"><a class="sec" href="/zh/how/analysis/">分析轨</a><ul><li><a href="/zh/how/analysis/#f16"><b>16</b>代码查询与架构规则</a></li><li><a href="/zh/how/analysis/#f17"><b>17</b>函数内死代码</a></li><li><a href="/zh/how/analysis/#f18"><b>18</b>克隆合并建议</a></li><li><a href="/zh/how/analysis/#f19"><b>19</b>架构分析</a></li></ul></div>
     <div class="row"><a class="sec" href="#honesty">诚实边界</a><ul><li><a href="#honesty">不是安全边界</a></li><li><a href="#honesty">fail-open</a></li><li><a href="#honesty">协议一行</a></li></ul></div>
@@ -64,8 +64,8 @@
   <figcaption>每行标出它喂给的 wire 家族：Rust 度量的事实、它喂给的 Haskell 判决、离开的东西（退出码或报告行）。打开<a href="/assets/judgment.zh.svg">原尺寸 SVG</a>。</figcaption>
 </figure>
 
-<h2 id="families"><!--ce:count:booklets#word-->十九<!--/ce-->个判决家族</h2>
-<details class="more intro"><summary>三种「家族」计数</summary><p class="note">本站有三种计数。<b><!--ce:count:booklets#word-->十九<!--/ce--></b> 册，每册一条值得单独推导的判决：01–15 族在本页，分析轨的（16 起）在<a href="/zh/how/analysis/">单独一页</a>。wire 上 <b><!--ce:count:families#word-->十七<!--/ce--></b> 个判决能力（技术栈图上的数，不计握手 <code>hello</code>、定义包 <code>tables/1</code>、报告文档 <code>document/1</code> 与家族和写入时探针调用的<!--ce:count:stages#word-->八<!--/ce-->个阶段能力 <code>resolve/1</code>、<code>candidates/1</code>、<code>rank/1</code>、<code>docpairs/1</code>、<code>moves/1</code>、<code>bags/1</code>、<code>relocate/1</code>、<code>cover/1</code>；联判与拆分顾问搭在 <code>verdict</code> 与 <code>structure</code> 请求里，FPR 档位阶梯是纪律不是请求）。只读 MCP 工具 <b><!--ce:count:mcp_tools#word-->二十一<!--/ce--></b> 个，随报告面而非 wire：<code>churn</code> 与 <code>graph --sites</code>、<code>erase</code>（只到演练计划）、<code>doctor</code>（机器状态）、<code>erase_log</code>（已应用擦除的轨迹）、<code>update_check</code>（本构建对比最新发布）、<code>similar_units</code>（<code>ce similar</code> 在 <code>similar/1</code> 上的顾问文档），在 <code>query/1</code> 上判的 <code>query</code> 与 <code>rules</code>（<a href="/zh/how/analysis/#f16">单独一页</a>），以及在 <code>flow/1</code>、<code>merge/1</code>、<code>arch/1</code> 上的 <code>flow</code>、<code>merge_suggestions</code> 与 <code>architecture</code>。</p></details>
+<h2 id="families"><!--ce:count:booklets#word-->二十<!--/ce-->个判决家族</h2>
+<details class="more intro"><summary>三种「家族」计数</summary><p class="note">本站有三种计数。<b><!--ce:count:booklets#word-->二十<!--/ce--></b> 册，每册一条值得单独推导的判决：01–15 族与 20 族在本页，分析轨的 16–19 族在<a href="/zh/how/analysis/">单独一页</a>。wire 上 <b><!--ce:count:families#word-->十七<!--/ce--></b> 个判决能力（技术栈图上的数，不计握手 <code>hello</code>、定义包 <code>tables/1</code>、报告文档 <code>document/1</code> 与家族和写入时探针调用的<!--ce:count:stages#word-->八<!--/ce-->个阶段能力 <code>resolve/1</code>、<code>candidates/1</code>、<code>rank/1</code>、<code>docpairs/1</code>、<code>moves/1</code>、<code>bags/1</code>、<code>relocate/1</code>、<code>cover/1</code>；联判与拆分顾问搭在 <code>verdict</code> 与 <code>structure</code> 请求里，FPR 档位阶梯是纪律不是请求）。只读 MCP 工具 <b><!--ce:count:mcp_tools#word-->二十一<!--/ce--></b> 个，随报告面而非 wire：<code>churn</code> 与 <code>graph --sites</code>、<code>erase</code>（只到演练计划）、<code>doctor</code>（机器状态）、<code>erase_log</code>（已应用擦除的轨迹）、<code>update_check</code>（本构建对比最新发布）、<code>similar_units</code>（<code>ce similar</code> 在 <code>similar/1</code> 上的顾问文档），在 <code>query/1</code> 上判的 <code>query</code> 与 <code>rules</code>（<a href="/zh/how/analysis/#f16">单独一页</a>），以及在 <code>flow/1</code>、<code>merge/1</code>、<code>arch/1</code> 上的 <code>flow</code>、<code>merge_suggestions</code> 与 <code>architecture</code>。</p></details>
 
 <div class="fam">
   <h3 id="f01"><span class="n">01</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md">T1/T2 克隆检测——winnowing 指纹索引</a></h3>
@@ -402,16 +402,16 @@ code  = 1 private &gt; 2 restricted &gt; 3 reexported &gt; 0 public</pre>
 </figure>
 
 <h2 id="residue">改动时家族：一次删除留下了什么</h2>
-<p class="note">上面的家族读一棵树；第十四族读一次<em>改动</em>（一次编辑、一个会话或一次提交），落在 PreToolUse 钩子、Stop 审计与 <code>ce precommit</code> / <code>ce commitmsg</code>。</p>
+<p class="note">上面的家族读一棵树；第十四族与第二十族读一次<em>改动</em>（一次编辑、一个会话或一次提交），落在 PreToolUse 钩子、Stop 审计与 <code>ce precommit</code> / <code>ce commitmsg</code>：一次删除之后留下的字，与留着却被停用的代码。两族出厂都拒写。</p>
 
 <div class="fam">
   <h3 id="f14"><span class="n">14</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md">墓碑残留——被删名字的合取</a></h3>
   <p class="job">抓住从代码里删掉 X、又把 X 以缺席形式写回的改动：标题 <code>(no X)</code>、标识符 <code>without_x</code>、一句 <code>X is no longer needed</code>。</p>
   <pre>R     = ⋃ names(before) \ ⋃ alive(after)      （只取结构位；只过键，从不过原文）
-row   = [kind, marks, names]                  kind ∈ {0 bracketed, 1 bare, 2 prose}
-site  <span class="op">⇔</span> names ≥ 1 ∧ (kind ≠ 2 ∨ marks ≥ 1)    （合取，按句读）
-over  <span class="op">⇔</span> 声明了 budget ∧ |sites| &gt; budget  （按 [tombstone] tier 出声；出厂 deny，预算 0）</pre>
-  <details class="more"><summary>推导与常数</summary><p class="note">名字是文本<em>声明</em>出来的：注释与字面量之外的标识符、单元名、标题、列表首词；内联代码跨度只是提及，只保活。Rust 每个新增面发三个整数；Haskell 落座站点并判预算。changelog 定位的文档整体豁免，按路径约定、台账形状或 <code>[tombstone] ledger</code>；自身即台账的引用块或小节只豁免自己。本类出厂 <code>observe</code>，任何晋级都须据两段历史上的九轮 FPR 回放（<code>docs/FPR-TOMBSTONE.md</code>）论证。</p>
+row   = [kind, marks, names, negs, source]    kind ∈ {0 bracketed, 1 bare, 2 prose}；source 1 擦除 · 2 会话 · 4 删除指令 · 8 回避指令
+site  <span class="op">⇔</span> names ≥ 1 ∧ (kind ≠ 2 ∨ marks ≥ 1)    （合取，按句读；指令名另可凭 negs ≥ 1 成立）
+over  <span class="op">⇔</span> |擦除来源的站点| &gt; budget          （按 [tombstone] tier 出声；出厂 deny，预算 0）</pre>
+  <details class="more"><summary>推导与常数</summary><p class="note">名字是文本<em>声明</em>出来的：注释与字面量之外的标识符、单元名、标题、列表首词；内联代码跨度只是提及，只保活。Rust 每个新增面发五个整数（种类、标记数、绑定的名字数、名字附近的否定数、名字的来源）；Haskell 落座站点并判预算。名字也可以来自指令：UserPromptSubmit 钩子只记下提示里要求删除或回避的名字的指纹，在那条提示和其后两条之内有效，只凭指令成立的站点最多提醒。changelog 定位的文档整体豁免，按路径约定、台账形状或 <code>[tombstone] ledger</code>；自身即台账的引用块或小节只豁免自己。本类出厂 <code>deny</code>、预算 0，依据是两段历史上的十一轮 FPR 回放（<code>docs/FPR-TOMBSTONE.md</code>：严格读法 4 / 852 与 0 / 400）及其写入前口径（严格 0.23 %）；退回只要一行 <code>[tombstone] tier = "observe"</code>。</p>
   <ul class="consts">
     <li><b>TOMBSTONE_REV</b> 3</li>
     <li><b>min_ascii_name</b> 3</li>
@@ -420,11 +420,40 @@ over  <span class="op">⇔</span> 声明了 budget ∧ |sites| &gt; budget  （�
     <li><b>SEGMENT_TOKENS</b> 3</li>
     <li><b>minName</b> 1</li>
     <li><b>minMarks</b> 1</li>
+    <li><b>minNegs</b> 1</li>
     <li><b>tombstoneRowCap</b> 65536</li>
     <li><b>HASH_CAP</b> 256</li>
     <li><b>SITE_CAP</b> 10</li>
     <li><b>入 wire 版本</b> 6.6.0</li>
-    <li><b>wire</b> tombstone/1</li>
+    <li><b>wire</b> tombstone/2</li>
+  </ul></details>
+</div>
+
+<div class="fam">
+  <h3 id="f20"><span class="n">20</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md">禁用残留——留在原处却被停用的代码</a></h3>
+  <p class="job">抓住留着代码、只把它停用而不删的改动：<code>A + B + C - C</code>、注释掉的一段、关在
+  <code>if False:</code> 后面的分支、在被读到之前就被覆盖的写入、留成空壳的函数。</p>
+  <pre>row      = [kind, tokens, old, new, extra]       kind ∈ {0 commented, 1 switched, 2 overridden, 3 inverse, 4 shell}
+site     <span class="op">⇔</span> 该 kind 的地板                          （commented：tokens ≥ 4 ∧ 最大一行 ≥ 3）
+overDeny <span class="op">⇔</span> |deny 组的站点| &gt; budget             （拒写）
+overWarn <span class="op">⇔</span> |warn 及以上组的站点| &gt; budget       （提醒；warn 的 kind 从不帮拦截凑数）</pre>
+  <details class="more"><summary>推导与常数</summary><p class="note">每种 kind 都读一个文件的两份完整文本和四分类族那一份行
+  diff（只挪了缩进的行算保留，不算新写）；落在解析错误处的行不读。kind 1 与 2 复用 flow 自己的执行不到与死写发现，每一侧只问一次；
+  同一行两类都会出声时只由 cancel 出声。每种 kind 有自己的档位（<code>[cancel.kinds]</code>，否则 <code>[cancel] tier</code>，
+  否则核的出厂表），一个预算按档位组比。出厂值：<code>commented</code> 为 deny（四个留出切片 8,647 个事件上 73 / 73 处真站点），
+  <code>overridden</code> 为 deny（只有一处真站点，4,000 个事件里误拦 0 次）；<code>switched</code>、<code>inverse</code>、
+  <code>shell</code> 关——没有真例，或最终定义之下没有独立读数（<code>docs/FPR-RESIDUE.md</code>）。退回只要一行
+  <code>[cancel] tier = "off"</code>。</p>
+  <ul class="consts">
+    <li><b>commentedMinTokens</b> 4</li>
+    <li><b>commentedMinLine</b> 3</li>
+    <li><b>switchedMinTokens</b> 2</li>
+    <li><b>shellMinTokens</b> 8</li>
+    <li><b>inverseMinTokens</b> 1</li>
+    <li><b>cancelRowCap</b> 65536</li>
+    <li><b>factoryBudget</b> 0</li>
+    <li><b>入 wire 版本</b> 10.2.0</li>
+    <li><b>wire</b> cancel/1</li>
   </ul></details>
 </div>
 

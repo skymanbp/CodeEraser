@@ -1,6 +1,6 @@
 # Architecture analysis — layers, cuts, clusters, impact
 
-[index](../methodology.md) · [← 18 Clone merge suggestions — anti-unification over the clone families' trees](18-clone-merge-suggestions-anti-unification.md)
+[index](../methodology.md) · [← 18 Clone merge suggestions — anti-unification over the clone families' trees](18-clone-merge-suggestions-anti-unification.md) · [→ 20 Cancel residue — code left in place but disabled](20-cancel-residue-code-left-in-place-but-disabled.md)
 
 The graph family answers which files nothing reaches; the structure family scores how the tree is
 laid out. Neither says how the directories *depend on each other*: which ones sit at the bottom,

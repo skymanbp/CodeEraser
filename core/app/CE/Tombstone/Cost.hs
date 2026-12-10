@@ -1,10 +1,10 @@
 -- | The tombstone family's constants (plan v2.27 step 4; ADR-008 fifth
 -- instalment): the residue conjunction and its floors, repatriated
 -- from cli/src/tombstone where stage one judged them in Rust. Rust
--- measures three integers per candidate surface — its kind, the
--- retrospective marks in it, the erased names it binds; WHICH rows
--- are sites and whether a changeset is over its budget is judgment
--- and lives here. Every rule below is a consequence of these numbers.
+-- measures five integers per candidate surface (tombstone/2): its kind,
+-- marks, bound names, the negations near them and where the names come
+-- from; WHICH rows are sites and whether a changeset is over its budget
+-- is judgment and lives here. Every rule below follows from these numbers.
 module CE.Tombstone.Cost (
   tombstoneRowCap,
   minName,

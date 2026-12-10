@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How CodeEraser works: deterministic judgment, nineteen families</title>
-<meta name="description" content="CodeEraser applies deterministic computation to the non-deterministic output of language models: nineteen judgment families, every verdict arithmetic over measured facts, every constant cited to a source line.">
+<title>How CodeEraser works: deterministic judgment, twenty families</title>
+<meta name="description" content="CodeEraser applies deterministic computation to the non-deterministic output of language models: twenty judgment families, every verdict arithmetic over measured facts, every constant cited to a source line.">
 <meta name="theme-color" content="#0b0e14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CodeEraser">
@@ -60,7 +60,7 @@
     </ul></div>
     <div class="row"><a class="sec" href="#fpr">FPR discipline</a><ul><li><a href="#f11"><b>11</b>Guard tier ladder</a></li></ul></div>
     <div class="row"><a class="sec" href="#acting">Acting on verdicts</a><ul><li><a href="#f12"><b>12</b>Deterministic erase</a></li><li><a href="#f13"><b>13</b>Mention veto</a></li></ul></div>
-    <div class="row"><a class="sec" href="#residue">Change-time residue</a><ul><li><a href="#f14"><b>14</b>Tombstone residue</a></li></ul></div>
+    <div class="row"><a class="sec" href="#residue">Change-time residue</a><ul><li><a href="#f14"><b>14</b>Tombstone residue</a></li><li><a href="#f20"><b>20</b>Cancel residue</a></li></ul></div>
     <div class="row"><a class="sec" href="#advisor">Same-role advisor</a><ul><li><a href="#f15"><b>15</b>Sparse retrieval</a></li></ul></div>
     <div class="row"><a class="sec" href="/how/analysis/">Analysis track</a><ul><li><a href="/how/analysis/#f16"><b>16</b>Code query and architecture rules</a></li><li><a href="/how/analysis/#f17"><b>17</b>Intra-function dead code</a></li><li><a href="/how/analysis/#f18"><b>18</b>Clone merge suggestions</a></li><li><a href="/how/analysis/#f19"><b>19</b>Architecture analysis</a></li></ul></div>
     <div class="row"><a class="sec" href="#honesty">Honesty boundaries</a><ul><li><a href="#honesty">not a security boundary</a></li><li><a href="#honesty">fail-open</a></li><li><a href="#honesty">one wire line</a></li></ul></div>
@@ -73,8 +73,8 @@
   what leaves (an exit code or report rows). Open the <a href="/assets/judgment.en.svg">full-size SVG</a>.</figcaption>
 </figure>
 
-<h2 id="families">The <!--ce:count:booklets#word-->nineteen<!--/ce--> judgment families</h2>
-<details class="more intro"><summary>Three counts of “family”</summary><p class="note">Three counts ship across this site. <b><!--ce:count:booklets#word-->nineteen<!--/ce--></b> booklets, one per judgment whose math earns a derivation: families 01–15 here, 16 on from the analysis track on <a href="/how/analysis/">a page of their own</a>. <b><!--ce:count:families#word-->seventeen<!--/ce--></b> judgment capabilities on the wire (the stack diagram's count, beside the handshake <code>hello</code>, the definition package <code>tables/1</code>, the report documents <code>document/1</code> and <!--ce:count:stages#word-->eight<!--/ce--> stage capabilities the families and the write-time probe call: <code>resolve/1</code>, <code>candidates/1</code>, <code>rank/1</code>, <code>docpairs/1</code>, <code>moves/1</code>, <code>bags/1</code>, <code>relocate/1</code>, <code>cover/1</code>; the join and the split advisory ride inside <code>verdict</code> and <code>structure</code> requests, and the FPR tier ladder is a discipline, not a request). <b><!--ce:count:mcp_tools#word-->twenty-one<!--/ce--></b> read-only MCP tools follow the report surfaces, not the wire: <code>churn</code> and <code>graph --sites</code>, <code>erase</code> (its dry-run plan only), <code>doctor</code> (machine state), <code>erase_log</code> (the applied-erase trail), <code>update_check</code> (this build against the latest release), <code>similar_units</code> (<code>ce similar</code>'s advisory document over <code>similar/1</code>), <code>query</code> and <code>rules</code> over <code>query/1</code> (<a href="/how/analysis/#f16">its own page</a>), and <code>flow</code>, <code>merge_suggestions</code> and <code>architecture</code> over <code>flow/1</code>, <code>merge/1</code> and <code>arch/1</code>.</p></details>
+<h2 id="families">The <!--ce:count:booklets#word-->twenty<!--/ce--> judgment families</h2>
+<details class="more intro"><summary>Three counts of “family”</summary><p class="note">Three counts ship across this site. <b><!--ce:count:booklets#word-->twenty<!--/ce--></b> booklets, one per judgment whose math earns a derivation: families 01–15 and 20 here, 16–19 from the analysis track on <a href="/how/analysis/">a page of their own</a>. <b><!--ce:count:families#word-->seventeen<!--/ce--></b> judgment capabilities on the wire (the stack diagram's count, beside the handshake <code>hello</code>, the definition package <code>tables/1</code>, the report documents <code>document/1</code> and <!--ce:count:stages#word-->eight<!--/ce--> stage capabilities the families and the write-time probe call: <code>resolve/1</code>, <code>candidates/1</code>, <code>rank/1</code>, <code>docpairs/1</code>, <code>moves/1</code>, <code>bags/1</code>, <code>relocate/1</code>, <code>cover/1</code>; the join and the split advisory ride inside <code>verdict</code> and <code>structure</code> requests, and the FPR tier ladder is a discipline, not a request). <b><!--ce:count:mcp_tools#word-->twenty-one<!--/ce--></b> read-only MCP tools follow the report surfaces, not the wire: <code>churn</code> and <code>graph --sites</code>, <code>erase</code> (its dry-run plan only), <code>doctor</code> (machine state), <code>erase_log</code> (the applied-erase trail), <code>update_check</code> (this build against the latest release), <code>similar_units</code> (<code>ce similar</code>'s advisory document over <code>similar/1</code>), <code>query</code> and <code>rules</code> over <code>query/1</code> (<a href="/how/analysis/#f16">its own page</a>), and <code>flow</code>, <code>merge_suggestions</code> and <code>architecture</code> over <code>flow/1</code>, <code>merge/1</code> and <code>arch/1</code>.</p></details>
 
 <div class="fam">
   <h3 id="f01"><span class="n">01</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md">T1/T2 clone detection — winnowing fingerprint index</a></h3>
@@ -569,9 +569,10 @@ code  = 1 private &gt; 2 restricted &gt; 3 reexported &gt; 0 public</pre>
 </figure>
 
 <h2 id="residue">The change-time family: what an erasure leaves behind</h2>
-<p class="note">The families above read a tree; the fourteenth reads a <em>change</em>
+<p class="note">The families above read a tree; the fourteenth and the twentieth read a <em>change</em>
 (one edit, session or commit) at the PreToolUse hook, the Stop audit and
-<code>ce precommit</code> / <code>ce commitmsg</code>.</p>
+<code>ce precommit</code> / <code>ce commitmsg</code>: the words it leaves behind an erasure, and the code it
+keeps but turns off. Both ship refusing.</p>
 
 <div class="fam">
   <h3 id="f14"><span class="n">14</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md">Tombstone residue — the erased-name conjunction</a></h3>
@@ -579,15 +580,19 @@ code  = 1 private &gt; 2 restricted &gt; 3 reexported &gt; 0 public</pre>
   a heading <code>(no X)</code>, an identifier <code>without_x</code>, a sentence
   <code>X is no longer needed</code>.</p>
   <pre>R     = ⋃ names(before) \ ⋃ alive(after)      (structural positions only; keys, never text)
-row   = [kind, marks, names]                  kind ∈ {0 bracketed, 1 bare, 2 prose}
-site  <span class="op">⇔</span> names ≥ 1 ∧ (kind ≠ 2 ∨ marks ≥ 1)    (the conjunction, read per sentence)
-over  <span class="op">⇔</span> budget declared ∧ |sites| &gt; budget     (spoken at [tombstone] tier; ships deny, budget 0)</pre>
+row   = [kind, marks, names, negs, source]    kind ∈ {0 bracketed, 1 bare, 2 prose}; source 1 erased · 2 session · 4 remove · 8 avoid
+site  <span class="op">⇔</span> names ≥ 1 ∧ (kind ≠ 2 ∨ marks ≥ 1)    (the conjunction, read per sentence; an instructed name may also pass on negs ≥ 1)
+over  <span class="op">⇔</span> |erased sites| &gt; budget             (spoken at [tombstone] tier; ships deny, budget 0)</pre>
   <details class="more"><summary>Derivation and constants</summary><p class="note">A name is what a text <em>declares</em>: an identifier outside comments and
-  literals, a unit name, a heading, a list lead; an inline code span only mentions, keeping a name alive. Rust sends three
-  integers per added surface; Haskell seats the sites and judges the budget. A changelog-role document is exempt whole, by path convention,
+  literals, a unit name, a heading, a list lead; an inline code span only mentions, keeping a name alive. Rust sends five
+  integers per added surface (kind, marks, bound names, the negations near them, where the names come from); Haskell
+  seats the sites and judges the budget. A name may also come from an instruction: the UserPromptSubmit hook keeps
+  fingerprints of the names a prompt asks to remove or avoid, live for that prompt and the next two, and a site only an
+  instruction made is said at warn at most. A changelog-role document is exempt whole, by path convention,
   ledger shape or <code>[tombstone] ledger</code>; a quote run or section that is itself a ledger exempts
-  only itself. The class ships at <code>observe</code>; promotion would argue from the nine-round FPR
-  replay over two histories in <code>docs/FPR-TOMBSTONE.md</code>.</p>
+  only itself. The class ships at <code>deny</code> with budget 0, argued from the eleven-round FPR replay over two
+  histories in <code>docs/FPR-TOMBSTONE.md</code> (strict 4 of 852 and 0 of 400) and its write-time reading (0.23 %
+  strict); <code>[tombstone] tier = "observe"</code> is the one-line way back.</p>
   <ul class="consts">
     <li><b>TOMBSTONE_REV</b> 3</li>
     <li><b>min_ascii_name</b> 3</li>
@@ -596,11 +601,44 @@ over  <span class="op">⇔</span> budget declared ∧ |sites| &gt; budget     (s
     <li><b>SEGMENT_TOKENS</b> 3</li>
     <li><b>minName</b> 1</li>
     <li><b>minMarks</b> 1</li>
+    <li><b>minNegs</b> 1</li>
     <li><b>tombstoneRowCap</b> 65536</li>
     <li><b>HASH_CAP</b> 256</li>
     <li><b>SITE_CAP</b> 10</li>
     <li><b>since proto</b> 6.6.0</li>
-    <li><b>wire</b> tombstone/1</li>
+    <li><b>wire</b> tombstone/2</li>
+  </ul></details>
+</div>
+
+<div class="fam">
+  <h3 id="f20"><span class="n">20</span><a href="https://github.com/skymanbp/CodeEraser/blob/main/docs/reference/methodology/20-cancel-residue-code-left-in-place-but-disabled.md">Cancel residue — code left in place but disabled</a></h3>
+  <p class="job">Catches the change that keeps code and turns it off instead of deleting it:
+  <code>A + B + C - C</code>, a block commented out, a branch behind <code>if False:</code>, a write
+  overridden before anything reads it, a function left as an empty shell.</p>
+  <pre>row      = [kind, tokens, old, new, extra]       kind ∈ {0 commented, 1 switched, 2 overridden, 3 inverse, 4 shell}
+site     <span class="op">⇔</span> the kind's floor                         (commented: tokens ≥ 4 ∧ largest line ≥ 3)
+overDeny <span class="op">⇔</span> |sites of deny kinds| &gt; budget          (refuses)
+overWarn <span class="op">⇔</span> |sites of warn-or-deny kinds| &gt; budget  (said; a warn kind never helps a block)</pre>
+  <details class="more"><summary>Derivation and constants</summary><p class="note">Every kind reads two whole texts of one file
+  and the four-classification family's one line diff (a re-indented line is kept, not written); a line at a
+  parse error is not read. Kinds 1 and 2 reuse flow's own unreachable and dead-store findings, asked once per
+  side, and where both classes would speak on one line only cancel does. Each kind has its own tier
+  (<code>[cancel.kinds]</code>, else <code>[cancel] tier</code>, else the core's factory table) and one budget
+  is compared per tier group. Factory: <code>commented</code> at deny (73 of 73 true sites over 8,647 events on
+  four holdout slices) and <code>overridden</code> at deny (a single true site, 0 false blocks in 4,000 events);
+  <code>switched</code>, <code>inverse</code> and <code>shell</code> off, with no true site or no independent
+  reading under their final definitions (<code>docs/FPR-RESIDUE.md</code>). <code>[cancel] tier = "off"</code>
+  is the one-line way back.</p>
+  <ul class="consts">
+    <li><b>commentedMinTokens</b> 4</li>
+    <li><b>commentedMinLine</b> 3</li>
+    <li><b>switchedMinTokens</b> 2</li>
+    <li><b>shellMinTokens</b> 8</li>
+    <li><b>inverseMinTokens</b> 1</li>
+    <li><b>cancelRowCap</b> 65536</li>
+    <li><b>factoryBudget</b> 0</li>
+    <li><b>since proto</b> 10.2.0</li>
+    <li><b>wire</b> cancel/1</li>
   </ul></details>
 </div>
 

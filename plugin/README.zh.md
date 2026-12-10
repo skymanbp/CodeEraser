@@ -7,10 +7,10 @@
 | hook | 命令 | 行为 |
 |---|---|---|
 | SessionStart | `ce health --hook` | 健康行（版本/guard 档/索引/daemon）+ daemon 预热；有新版本时另起一行更新通知（检查结果缓存一天，`CE_UPDATE_CHECK=0` 关闭，无网络即无此行） |
-| UserPromptSubmit | `ce prompt --hook` | 只记不说：提示里要求删除或回避的名字只记指纹（键、字数、计数，从不记文字），往观察账本写一行 `instruct`；目前还没有判决读这一行。`[tombstone] instructions = false` 关掉它 |
+| UserPromptSubmit | `ce prompt --hook` | 只记不说：提示里要求删除或回避的名字只记指纹（键、字数、计数，从不记文字），往观察账本写一行 `instruct`；超过 12 句的提示不读，回避的说法只在它是一句吩咐时才读。一条指令只管说出它的那条提示和其后两条：名字还活着时每条提示落一行，什么都没记下时是一行节拍行（空表、零计数）。PreToolUse、Stop 与 `ce commitmsg` 三条腿把活着的名字当作墓碑的又一个来源读，只凭指令成立的站点目前最多提醒：只提醒、不拦，不论 `[tombstone] tier` 写了什么。`[tombstone] instructions = false` 关掉它 |
 | PreToolUse (Write\|Edit) | `ce probe --hook` | 对将写入的内容做 T1/T2 重复探针 + 硬预算（写后超过本文件那条硬线且比写前更长；不变长的写入只记账不拒）两类，按 `ce.toml [guard] mode` 决策；未超硬线而落在软线与硬线之间的写入由分级区观察器记账，`[guard] zone_tiers` 开启后才按落点出声；墓碑类按自己的 `[tombstone] tier`（出厂 deny）与 budget（出厂 0）在核里判，只在核答 over 时出声；函数内死代码类按自己的 `[flow] tier`（出厂 observe）只在这次写入带来新的被判决发现时出声；抵消式改动类（把代码注释掉、用恒假条件关掉或留在跳转之后、写入或定义在被读到之前被覆盖、加了又减的和式或一做一撤的一对调用、把单元留成空壳）每种 kind 按自己的档位判（出厂：commented 与 overridden 为 deny，其余三种关、不度量；`[cancel] tier` 定全部 kind，`[cancel.kinds]` 定单个 kind），每种有站点的 kind 一句，只在核对该 kind 所在档位组答 over 时出声：deny 组的站点越过预算就拒写，warn 及以上组的站点越过预算就提醒 |
 | PostToolUse (Write\|Edit) | `ce settle --hook` | 只记不说：本会话的 PreToolUse 对同一次工具调用（同一 `tool_use_id`）答过 `ask`、而工具真跑完了，就往观察账本追加一行 `settled`——人放行了这次写入；拒绝不触发任何钩子，所以没有这一行就是拒绝的记录。daemon 在跑时另请它把刚落盘的这一个文件在共享索引里重量一次，下一次写入的重复探针就能看见本会话自己刚写的代码；只量指纹语言、作用域内、本项目自己的文件，只在索引存在且是当前这一代时，从不建索引、从不起 daemon，失败只在 `settled` 行上记 `reindex.degraded` |
-| Stop | `ce audit --hook` | 净 LOC + 涉改重复块，仅 deny 档拦停；墓碑腿同样在核里按 `[tombstone] tier` 与 budget 判、也只有 deny 档拦停；抵消式改动腿按每种 kind 的档位与 `[cancel] budget` 同样判。不拦停的 Stop 有话可说时向用户说一行（`systemMessage`：给用户看，不交给模型）：本会话上次停止以来探测与拒写的写入数，本次停止时这次改动相对 HEAD 新引入的重复块数（这个数超过工作量上限或读不到时改报全部判定块并写明原因）、墓碑与抵消式站点数，以及 warn 档的判决；全为零时不出声，拦停时这一行并进拦停理由。四分类汇总（跨文件搬迁 / 堆叠嫌疑）只记不判，账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)；同角色顾问行（本会话新增的单元其 top-1 带角色位时）只落进 observe 账本，永不拦停 |
+| Stop | `ce audit --hook` | 净 LOC + 涉改重复块，仅 deny 档拦停；墓碑腿同样在核里按 `[tombstone] tier` 与 budget 判、也只有 deny 档拦停；抵消式改动腿按每种 kind 的档位与 `[cancel] budget` 同样判。不拦停的 Stop 有话可说时向用户说一行（`systemMessage`：给用户看，不交给模型）：本会话上次停止以来探测与拒写的写入数，本次停止时这次改动相对 HEAD 新引入的重复块数（这个数超过工作量上限或读不到时改报全部判定块并写明原因）、墓碑与抵消式站点数、warn 档的判决，以及只凭指令成立的站点的提醒；全为零时不出声，拦停时这一行并进拦停理由。四分类汇总（跨文件搬迁 / 堆叠嫌疑）只记不判，账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)；同角色顾问行（本会话新增的单元其 top-1 带角色位时）只落进 observe 账本，永不拦停 |
 
 拒写理由与 Stop / precommit / commitmsg 的每一行都由核按当时的语言写出（钩子经 daemon 的核链、审计经自己的核链问一次）；核说不出时决定照旧，句子换成一句英文兜底 `ce: rule … fired; the core could not phrase the reason: …`——只点名触发的规则、不说决定，各档位同一拼写（审计面是 `ce <面>: rule … fired; the core could not phrase the verdict: …`，本地规则不拦时没有 `rule … fired; ` 这一段）。
 
@@ -111,7 +111,7 @@ shell = "off"      # commented | switched | overridden | inverse | shell；各 k
 默认档位 = §4.2 路线第 3 级（2026-08-17 1.0 档位切换生效，依据见根目录
 [CHANGELOG.md](../CHANGELOG.md)）：**T1/T2 精确重复写入**与**硬预算超限
 （写入让文件长过其硬线：默认 <!--ce:gate:size.file_lines_fail#digits-->750<!--/ce-->，或其 `[[rules.class]]` 声明的那条；hook 经 `guard::budget::lines_for` 读 `scan::classes::Classes::thresholds_for`，`ce scan` 送每行的类号（`Classes::class_of`）、由核按 `gradeOverrides` 分级——两面读的是同一张类尺）**两类 PreToolUse 规则默认 `deny`；Stop 审计 /
-precommit 不在晋升类，默认仍 observe。显式 `mode` 统一覆盖全部规则类。
+precommit 不在晋升类，默认仍 observe。显式 `mode` 统一覆盖全部规则类；它管不到残留类——残留类按自己的键定档，计划 v2.36 步 7 起在每条腿上默认拒写：墓碑类按 `[tombstone] tier`（出厂 deny），cancel 的 `commented` 与 `overridden` 两种（出厂 deny），预算都是 0，记录见 [docs/FPR-TOMBSTONE.md](../docs/FPR-TOMBSTONE.md) 与 [docs/FPR-RESIDUE.md](../docs/FPR-RESIDUE.md)。
 重复写入只拦新引入的部分：被替换的内容（Write 是盘上的原文件、Edit 是 `old_string`）里已有的副本照放；1.10.0 起按份数扣减——探针按来源段报出新内容里不相交的份数，被替换内容里有几份就免几份，在已带着一份副本的文件里再写进第二份照拦（此前第二份蹭第一份的放行）。规则与三条性质见方法学册 09，重放读数见 [docs/FPR-REPLAY.md](../docs/FPR-REPLAY.md)。
 分级区档位映射（软线→硬线之间按位置 <25 % observe / 25–75 % warn / >75 % ask）走 `[guard] zone_tiers`
 这一个开关；首测自仓 28/5196 = 0.5388 %、requests 11/448 = 2.4553 %，后者超 1 %，采用变体 B，默认仍为 `false`；v2.35 按钩子自己的总体、只在变长时出档复冻，自仓 184/9707 = 1.8955 %、requests 5/448 = 1.1160 %，两份都超 1 %，默认不变。硬预算自己的台账在同页「硬预算的台账」节。完整台账在 [docs/FPR-REPLAY.md](../docs/FPR-REPLAY.md)「分级区档位映射」节。

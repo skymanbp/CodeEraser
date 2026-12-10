@@ -56,7 +56,7 @@
     <div class="bar"><i></i><i></i><i></i></div>
 <!-- roast:begin -->
 <pre><span class="p">$</span> ce check --roast
-<span class="s">check score 935/1000</span> | findings on 10386.2 of 159953 lines | per 1000 lines: size 35 complexity 0 clone 28 docdup 0 unreferenced 0 churn 0 cycle 1 | 947 candidates
+<span class="s">check score 934/1000</span> | findings on 10519.2 of 160334 lines | per 1000 lines: size 36 complexity 0 clone 28 docdup 0 unreferenced 0 churn 0 cycle 1 | 947 candidates
 ratchet: 0 added, 0 removed, 0 over, 0 tolerance drawn -&gt; <span class="s">pass</span>
 note: 0 blocks collapsed into existing members, 436 intra-file pairs off the sim table
 <span class="r">roast: suspiciously clean. who did you pay?</span></pre>
@@ -122,7 +122,7 @@ note: 0 blocks collapsed into existing members, 436 intra-file pairs off the sim
   <div class="card"><h3>ce flow</h3><p>Dead code inside one function (unreached statements, unread stores and locals) on the core's control-flow graph; a verdict only where the language's blind precision exam passed, unused parameters always advice.</p><a class="go" href="/how/analysis/#f17">17 · intra-function dead code</a></div>
   <div class="card"><h3>ce merge</h3><p>How a clone group folds into one function: differences become parameters; the core answers the parameter count, the member to keep, the lines saved, and feasible or why not. Advice only.</p><a class="go" href="/how/analysis/#f18">18 · clone merge suggestions</a></div>
   <div class="card"><h3>ce arch</h3><p>How directories depend on each other: layers, the cheapest cycle cuts, file clusters and files outside their cluster's directory, fan-in, fan-out, instability, and what a change to a named file reaches. Advice only.</p><a class="go" href="/how/analysis/#f19">19 · architecture analysis</a></div>
-  <div class="card band"><h3>Guard hooks</h3><p>As a Claude Code plugin: duplicate writes stopped as they are written, a write let through at ask recorded once it lands, audits at stop, health at session start.</p><a class="go" href="/how/#f11">11 · guard tier ladder</a></div>
+  <div class="card band"><h3>Guard hooks</h3><p>As a Claude Code plugin: duplicate writes stopped as they are written; residue of an erasure refused by default (an erased name written back as an absence, code commented out or overridden instead of deleted); the names a prompt asks to remove or avoid kept as fingerprints; a write let through at ask recorded once it lands; audits at stop, with one line to you when the turn ends; health at session start.</p><a class="go" href="/how/#f11">11 · guard tier ladder</a></div>
 </div>
 
 <div class="eyebrow">Mathematics</div>

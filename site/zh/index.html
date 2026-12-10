@@ -55,7 +55,7 @@
     <div class="bar"><i></i><i></i><i></i></div>
 <!-- roast:begin -->
 <pre><span class="p">$</span> ce check --lang zh --roast
-<span class="s">检查分数 935/1000</span> | 有问题的行 10386.2 / 159953 | 每千行：尺寸 35 复杂度 0 克隆 28 文档重复 0 无引用 0 变动 0 循环 1 | 候选 947
+<span class="s">检查分数 934/1000</span> | 有问题的行 10519.2 / 160334 | 每千行：尺寸 36 复杂度 0 克隆 28 文档重复 0 无引用 0 变动 0 循环 1 | 候选 947
 棘轮：新增 0，移除 0，超限 0，动用容差 0 -&gt; <span class="s">pass</span>
 注：0 块并入既有成员，436 个文件内对不入相似表
 <span class="r">毒舌：干净得可疑。你贿赂谁了？</span></pre>
@@ -121,7 +121,7 @@
   <div class="card"><h3>ce flow</h3><p>函数内部的死代码（到不了的语句、没人读的存储与局部量），在核的控制流图上判；盲评精度考题过门的语言才算判决，未用形参永远只是顾问。</p><a class="go" href="/zh/how/analysis/#f17">17 · 函数内死代码</a></div>
   <div class="card"><h3>ce merge</h3><p>克隆组怎样合成一个函数：不同处变参数，核答参数个数、该留的成员、省下的行、可不可行及原因。只当顾问。</p><a class="go" href="/zh/how/analysis/#f18">18 · 克隆合并建议</a></div>
   <div class="card"><h3>ce arch</h3><p>目录之间怎样依赖：分层、拆环最省的切边、文件簇与不在簇所在目录的文件、扇入、扇出、不稳定度，以及改一个点名文件波及哪些文件。只当顾问。</p><a class="go" href="/zh/how/analysis/#f19">19 · 架构分析</a></div>
-  <div class="card band"><h3>守卫钩子</h3><p>作为 Claude Code 插件：重复写入落笔即拦，ask 档放行的写入落地后记账，停止时审计，会话开始报健康。</p><a class="go" href="/zh/how/#f11">11 · 守卫档位阶梯</a></div>
+  <div class="card band"><h3>守卫钩子</h3><p>作为 Claude Code 插件：重复写入落笔即拦；删除的残留默认拒写（被删的名字以缺席形式写回、代码被注释掉或被覆盖而不删）；提示里要求删除或回避的名字只记指纹；ask 档放行的写入落地后记账；停止时审计，回合结束时向你说一行；会话开始报健康。</p><a class="go" href="/zh/how/#f11">11 · 守卫档位阶梯</a></div>
 </div>
 
 <div class="eyebrow">数学</div>

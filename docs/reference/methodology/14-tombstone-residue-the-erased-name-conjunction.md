@@ -12,12 +12,14 @@ record leaves in its place — gives the class its name
 class, the v2.26 T track, and admits it on the same terms as the other two: no default
 tier above observe until the FPR ledger argues one
 ([DEVELOPMENT_PLAN.md:103](../../DEVELOPMENT_PLAN.md#L103),
-[DEVELOPMENT_PLAN.md:125](../../DEVELOPMENT_PLAN.md#L125)). The split is ADR-008's, fifth
+[DEVELOPMENT_PLAN.md:125](../../DEVELOPMENT_PLAN.md#L125)) — the ledger argued it, and since
+plan v2.36 step 7 the class ships at `deny` with budget 0 (§7, §9). The split is ADR-008's, fifth
 instalment: Rust measures five integers per candidate surface — its kind, the
 retrospective marks in it, the names it binds, the negations near them and where those names
 come from — and Haskell decides which rows are sites and whether the changeset is over its
-declared budget
-([Cost.hs:1-7](../../../core/app/CE/Tombstone/Cost.hs#L1)). Names never cross the wire and
+budget
+([wire.rs:39-45](../../../cli/src/tombstone/wire.rs#L39),
+[Cost.hs:59-91](../../../core/app/CE/Tombstone/Cost.hs#L59)). Names never cross the wire and
 `tombstone/2` carries integers alone, row index is identity; the paths of the sites shown reach
 the core only as references in the guard / audit speech documents (plan v2.33 W7, §7); every
 number lands in the observe feed beside the
@@ -130,6 +132,26 @@ changed file is alive, and a name that only recurs inside `(no X)` is erased
 
     R = ⋃ᵢ names(beforeᵢ)  \  ⋃ᵢ alive(afterᵢ, addedᵢ)          (compared as keys)
 
+**A second source: instructions** (plan v2.36 steps 2–4). R is what the change itself erased;
+since `tombstone/2` a row may also bind a name the person asked for by instruction — "remove
+X", "don't mention X". The UserPromptSubmit hook, `ce prompt --hook`, reads the prompt inside
+its own process and writes fingerprints only — keys, kind and shape masks, char counts — on an
+`instruct` line of the feed; `ce commitmsg` reads the message's subject line the same way, for
+its own run; `ce precommit` has no instruction source
+([instruct.rs:1-29](../../../cli/src/tombstone/instruct.rs#L1),
+[audit/instruct.rs:1-8](../../../cli/src/audit/instruct.rs#L1)). The frames, slots and admission
+of that reading are the design booklet's §4.2 ([residue-track.md](../residue-track.md)); this
+class takes three limits from it, each a value of the core's package, so a record and not a
+release moves it. An instruction binds the prompt that gave it and the next
+`instruct_live_prompts` = 2, its age counted in `instruct` lines, one per prompt while a key is
+live ([live.rs:1-15](../../../cli/src/tombstone/instruct/live.rs#L1)); a name admitted on length
+alone is recorded and binds nothing (`instruct_bind_shapes` = 7: quoted spans, identifier runs
+and declared phrases bind); and a prose row needs a second piece of evidence beside the name, a
+mark or a negation within `neg_reach` = 2 words with no clause break between
+([Prose.hs:154-163](../../../core/app/CE/Lang/Common/Prose.hs#L154)). A fourth limit is the
+tier: a site only an instruction made is said at warn at most (§7). `[tombstone] instructions =
+false` reads nothing and binds nothing.
+
 ### 3. The label rule — absence frames
 
 A label fires when an absence frame in it binds an erased name. The frames are four tables —
@@ -230,10 +252,10 @@ where the bound names come from — 1 an erasure in this changeset, 2 an erasure
 session, 4 a remove instruction, 8 an avoid instruction — and `names` is 0 exactly when
 `source` is 0. A request whose rows are three wide, `[kind, marks, names]` (`tombstone/1`'s
 shape, before plan v2.36 step 3), is still read and answered as before; mixed widths, a mask
-out of 0..15 or a disagreement between `names` and `source` are refused by name. Rows go
-and the budget as knob `0` (declared, or the factory 0); row index is identity on the wire, and this
-side re-labels the indices it gets back into `file:line kind` places
-([wire.rs:1-8](../../../cli/src/tombstone/wire.rs#L1),
+out of 0..15 or a disagreement between `names` and `source` are refused by name. The rows go
+with the budget as knob `0` — declared, or the factory 0, so every leg sends one; row index is
+identity on the wire, and this side re-labels the indices it gets back into `file:line kind`
+places ([wire.rs:1-8](../../../cli/src/tombstone/wire.rs#L1),
 [wire.rs:42-59](../../../cli/src/tombstone/wire.rs#L42)). A core that does not offer the
 capability — every core before 6.6.0 — is healthy and answers nothing here, a named
 non-judgment like a degraded reply, a site table that is not an ascending subsequence of the
@@ -247,7 +269,7 @@ the knobbed-table cascade `trend/2` minted, by way of the budgeted shell it shar
 request order is the offence, else the first malformed knob
 ([Wire.hs:195-220](../../../core/app/CE/Wire.hs#L195),
 [Budget.hs:63-72](../../../core/app/CE/Wire/Budget.hs#L63),
-[Tombstone.hs:42-57](../../../core/app/CE/Tombstone.hs#L42)). The judgment is three lines
+[Tombstone.hs:42-57](../../../core/app/CE/Tombstone.hs#L42)). The judgment is these lines
 ([Cost.hs:64-91](../../../core/app/CE/Tombstone/Cost.hs#L64),
 [Budget.hs:57-61](../../../core/app/CE/Wire/Budget.hs#L57),
 [Tombstone.hs:77-83](../../../core/app/CE/Tombstone.hs#L77)):
@@ -256,33 +278,43 @@ request order is the offence, else the first malformed knob
     erased(row)    ⇔  source ∧ 3 ≠ 0  ∧  site(kind, marks, names)
     instructed(row) ⇔  source ∧ 12 ≠ 0  ∧  names ≥ minName  ∧  (kind ≠ kindProse  ∨  marks ≥ minMarks  ∨  negs ≥ minNegs)
     label = |{sites : kind ≠ kindProse}|          prose = |{sites : kind = kindProse}|
-    over  ⇔  budget declared  ∧  |erased sites| > budget      (strict; no budget, no condition)
+    over  ⇔  budget knob sent  ∧  |erased sites| > budget      (strict; no knob, no condition)
 
 A three-wide row is judged by `site` alone. A five-wide row is a site when it is `erased` or
 `instructed`; the sites only an instruction made come back as `instructed` (an ascending
 subsequence of `sites`) with their own `overInstructed`, and they never count toward `over`; a
-prose row binding an avoided name that is neither is counted as `avoidBare`, never judged
-
-with `minName` = 1, `minMarks` = 1, `minNegs` = 1, `kindProse` = 2 and `tombstoneRowCap` = 65536 — far above
-any honest changeset; over the cap the core answers a complete degraded reply with an empty
-site table, the condition unevaluated and the reason `tombstone_too_large`: a changeset the
-core refused to judge is neither convicted nor cleared
+prose row binding an avoided name that is neither is counted as `avoidBare`, never judged.
+The constants are `minName` = 1, `minMarks` = 1, `minNegs` = 1, `kindProse` = 2 and
+`tombstoneRowCap` = 65536 — far above any honest changeset; over the cap the core answers a
+complete degraded reply with an empty site table, the condition unevaluated and the reason
+`tombstone_too_large`: a changeset the core refused to judge is neither convicted nor cleared
 ([Cost.hs:28-55](../../../core/app/CE/Tombstone/Cost.hs#L28),
 [Tombstone.hs:97-113](../../../core/app/CE/Tombstone.hs#L97)). The reply carries the site
 indices in request order, the `rows` / `label` / `prose` counts, `over`, the effective knob
-table echoed (empty = no budget declared) and `degraded`. Loosening either floor re-opens the
-replay rounds that measured the conjunction's precision (§9): the floors are the contract,
-not tuning ([Cost.hs:39-45](../../../core/app/CE/Tombstone/Cost.hs#L39)).
+table echoed (empty only for a request that sent no budget, which no leg does) and `degraded`.
+Loosening either floor re-opens the replay rounds that measured the conjunction's precision
+(§9): the floors are the contract, not tuning
+([Cost.hs:39-45](../../../core/app/CE/Tombstone/Cost.hs#L39)).
 
 ### 7. Three legs, one tier, one feed
 
 The class speaks at its OWN tier, `[tombstone] tier`: `[guard] mode` does not reach it — a
-class with a key of its own decides at that key, the graded zone's precedent — and it ships
-at `deny` with budget 0 since plan v2.36 step 7, the promotion the FPR ledger argued (§9),
-§4.2's route discipline; `tier = "observe"` is the one-line way back. A tier outside the four is refused by name at load; every key of the table is a knob
-of the canonical form, so spelled at its default it is silence and spelled elsewhere it moves
-`knobs_digest` ([config/tombstone.rs:1-33](../../../cli/src/config/tombstone.rs#L1),
-[config/tombstone.rs:43-71](../../../cli/src/config/tombstone.rs#L43)).
+class with a key of its own decides at that key, the graded zone's precedent. Undeclared, the
+tier and the budget are the core's factory row — `deny` and 0 since plan v2.36 step 7, the
+promotion the FPR ledger argued (§9), §4.2's route discipline — read off the definition
+package, never a second copy on the measuring side; the same table caps a site only an
+instruction made at `warn`, whatever the tier, because that row's record holds no event
+([Factory.hs:31-58](../../../core/app/CE/Cancel/Factory.hs#L31),
+[config/tombstone.rs:51-60](../../../cli/src/config/tombstone.rs#L51)). The one-line way back is
+`tier = "observe"`: measured and recorded, silent. A declared tier with no budget judges with
+the factory 0, so the first site speaks. A tier outside the four is refused by name at load;
+every key of the table is a knob of the canonical form, so spelled at its effective default it
+is silence and spelled elsewhere it moves `knobs_digest` — which is why a project that had
+spelled `tier = "observe"` or `"deny"`, or `budget = 0`, under the old defaults reads
+`FAIL (failed: knobs_digest)` on its first `ce check` after the upgrade, its spelling no
+longer the default; `CE_ACCEPT_FENCE=1 ce baseline .` re-pins it
+([config/tombstone.rs:1-33](../../../cli/src/config/tombstone.rs#L1),
+[config/tombstone.rs:67-77](../../../cli/src/config/tombstone.rs#L67)).
 
 - **PreToolUse** measures the pair against R ∪ the session union: the keys every earlier
   `tombstone` line of the same session recorded, folded in feed order — a line's erased keys
@@ -299,27 +331,36 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   `tool_use_id` once the tool has run, plan v2.30 step 5b); the judgment travels over the
   daemon's core link as rows and budget only;
   the hook speaks only when its tier is not `observe` (the budget always rides), the core said
-  `over` and the measurement was whole — no pair with a bounded diff
-  ([guard/tombstone.rs:1-15](../../../cli/src/guard/tombstone.rs#L1),
-  [guard/tombstone.rs:82-95](../../../cli/src/guard/tombstone.rs#L82),
+  `over` and the measurement was whole — no pair with a bounded diff; when only
+  `overInstructed` holds, it lets the write through with the instructed sentence at the
+  factory cap, `warn`
+  ([guard/tombstone.rs:1-25](../../../cli/src/guard/tombstone.rs#L1),
+  [guard/tombstone.rs:82-118](../../../cli/src/guard/tombstone.rs#L82),
   [guard/tombstone/session.rs:11-59](../../../cli/src/guard/tombstone/session.rs#L11),
   [feed.rs:38-54](../../../cli/src/hookio/feed.rs#L38),
   [proto.rs:85-95](../../../cli/src/daemon/proto.rs#L85),
   [Text/Guard.hs:23](../../../core/app/CE/Text/Guard.hs#L23)).
-- **Stop / precommit / commitmsg** measure the whole changeset with an empty session (the
-  Stop sees the session's diff at once), judge over the audit's own core link, and block only
+- **Stop / precommit / commitmsg** measure the whole changeset with an empty erasure session
+  (the Stop sees the session's diff at once; it binds the session's live instructions, and
+  `ce commitmsg` its own subject), judge over the audit's own core link, and block only
   when three things agree — the tier is `deny`, the core said `over`, and the measurement was
   whole: a pair the batch could not read or whose diff was bounded is counted in the feed
   (`unread_pairs`, `degraded_pairs`) and said in the terminal line, never enforced on; no core
-  is a degraded object, never a block and never a silent pass. The reason names who judged what, the count, the
-  budget it passed, the first sites, and what to do instead — drop the label, or say what
-  replaced it; the terminal faces print one line for the person: the sites when there are
-  any, the degradation when there is no verdict, nothing when the changeset is clean. Since
+  is a degraded object, never a block and never a silent pass. The reason names who judged
+  what, the count, the budget it passed, the first sites, and what to do instead — drop the
+  label, or say what replaced it; the git-hook faces print one line for the person: the sites
+  when there are any, the degradation when there is no verdict, nothing when the changeset is
+  clean. Since plan v2.36 step 7 the Stop also speaks without blocking: at `warn` or `ask` past
+  the budget, and for sites only an instruction made, its sentence goes into the one line the
+  Stop hook prints as `systemMessage` — shown to the person, not handed to the model — beside
+  the session's summary; when the Stop blocks, the same lines ride the block reason. Since
   v2.32 step 5 those sentences and the block bit are the core's `audit` family, asked over the
   audit's own link with the paths as references
   ([audit/tombstone.rs:69-76](../../../cli/src/audit/tombstone.rs#L69),
-  [Audit/Document.hs:104-125](../../../core/app/CE/Audit/Document.hs#L104),
-  [Audit/Document.hs:199-222](../../../core/app/CE/Audit/Document.hs#L199),
+  [Audit/Document.hs:104-109](../../../core/app/CE/Audit/Document.hs#L104),
+  [Audit/Document.hs:149-163](../../../core/app/CE/Audit/Document.hs#L149),
+  [Audit/Document.hs:173-214](../../../core/app/CE/Audit/Document.hs#L173),
+  [stop.rs:1-34](../../../cli/src/audit/stop.rs#L1),
   [precommit.rs:21-44](../../../cli/src/audit/precommit.rs#L21)). `ce commitmsg` exits 2
   when it cannot read the file it was handed — a gate that cannot see its input must say so —
   1 on a block, 0 otherwise ([commitmsg.rs:16-35](../../../cli/src/audit/commitmsg.rs#L16)).
@@ -332,9 +373,13 @@ first `SITE_CAP` sites as `file:line kind`, the label / prose split and `over` �
 bounded. The per-edit leg adds the erased keys, capped at `HASH_CAP`, the session union's
 size, `applied`, `tool_use_id` and, when any, `revived_hashes`; the audit lines add `unread_pairs`;
 the git-hook faces write theirs with `session_id` null; the PostToolUse leg's `settled` line
-carries `file` and `tool_use_id` alone (0.11.0).
+carries `file` and `tool_use_id` alone (0.11.0). Since 0.15.0 the per-edit line adds the
+erased names that are one wide run as `[key, chars]` (`erased_wide`) and, while instructions
+are live, how many the measurement bound (`instructed_live`), and `judged` adds the counts
+`instructed` and `avoid_bare` — each only when above zero.
 No name text is ever written ([feed.rs:1-4](../../../cli/src/tombstone/feed.rs#L1),
-[feed.rs:9-80](../../../cli/src/tombstone/feed.rs#L9),
+[feed.rs:9-93](../../../cli/src/tombstone/feed.rs#L9),
+[guard/tombstone.rs:91-93](../../../cli/src/guard/tombstone.rs#L91),
 [schema.rs:96-115](../../../cli/src/hookio/schema.rs#L96),
 [schema.rs:145](../../../cli/src/hookio/schema.rs#L145)). The feed is the FPR ledger's raw material
 and the evaluation set's; its shape is pinned by the observe golden (§9).
@@ -380,6 +425,12 @@ and the evaluation set's; its shape is pinned by the observe golden (§9).
   bounded is measured and counted as degraded; on either count the legs record and never
   enforce ([texts.rs:15-24](../../../cli/src/tombstone/texts.rs#L15),
   [surfaces.rs:55-64](../../../cli/src/tombstone/surfaces.rs#L55)).
+- **An instruction is read by its words, never by the scope it left unsaid.** "Remove X" often
+  means X in one place, and X written elsewhere later is usually fine; no deterministic reading
+  recovers that scope, so the instruction source is narrowed by its limits instead (§2) and a
+  site it alone made is said at warn at most. Its record is empty: 16,356 judgeable edits of
+  the local session records and 1,252 commit subjects bound no instructed site, so no reading
+  argues a higher tier ([FPR-RESIDUE.md:18](../../FPR-RESIDUE.md#L18)).
 - **Intent is not read.** A frame is a frame: `no_std` is an absence word whole and spells
   nothing, but a genuinely new `(no cache)` heading written in the same change that removed a
   `cache` module is a site by construction, and the way out is the reason's — say what
@@ -433,7 +484,7 @@ in the ledger as such; rounds 7 and 8: 0 strict, 4 / 531 and 4 / 536 = 0.75 % co
 round 9: 1 / 537 = 0.19 % strict, 6 / 537 = 1.12 % conservative — the conservative reading
 is over the line by one commit, and the ledger says so rather than moving the line; round 10:
 4 / 852 = 0.47 % strict, 10 / 852 = 1.17 % conservative, over the line again and stated so;
-round 11: the same 4 / 852 strict, 11 / 852 = 1.29 % conservative; the class stays at its tier. The
+round 11: the same 4 / 852 strict, 11 / 852 = 1.29 % conservative. The
 ledger carries the exact 95 % Clopper–Pearson interval of every row (0 / 400 → 0–0.918 %,
 1 / 537 → 0.005–1.033 %, 6 / 537 → 0.411–2.416 %) and calls itself what it is: calibration
 evidence on two corpora, not a bound on the field ([FPR-TOMBSTONE.md:24-34](../../FPR-TOMBSTONE.md#L24),
@@ -441,6 +492,19 @@ evidence on two corpora, not a bound on the field ([FPR-TOMBSTONE.md:24-34](../.
 [FPR-TOMBSTONE.md:106-116](../../FPR-TOMBSTONE.md#L106)). The K = 3 derivation is the ledger's
 own table (§5). The replay stays a standing `#[ignore]` leg under the EVAL-SET retirement
 rule; its command line is the ledger's last section.
+
+**The write-time reading and the promotion.** The rounds above judge one changeset per commit,
+the Stop's unit. Plan v2.36 step 4 replayed the PreToolUse leg itself — every edit of the
+local session records, with the session union, judged at budget 0: 16,356 judgeable edits, 43
+sites, arbitrated as 6 true residue, 22 ledger-like in-between sites and 15 false — 0.09 %
+wide, 37 / 16,356 = 0.23 % strict, exact 95 % upper bound 0.312 % (the ledger's write-time
+section). On round 11's strict 4 / 852 and requests' 0 / 400, with that write-time reading
+beside them, plan v2.36 step 7 shipped the class at `deny` with budget 0 under the owner's
+ruling of 2026-12-06; the gate `it/residue_factory_gate.rs` in the tests submodule recomputes
+the tombstone row of the core's factory table from the ledger's latest round and its requests
+row, so a ledger that stopped arguing for `deny` turns it red
+([FPR-TOMBSTONE.md:154-169](../../FPR-TOMBSTONE.md#L154),
+[Factory.hs:31-35](../../../core/app/CE/Cancel/Factory.hs#L31)).
 
 **The core's contract** is six probes: the conjunction's truth table; a mixed request naming
 its sites, splitting them and judging the budget; no budget, no condition; the budget boundary

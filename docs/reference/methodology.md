@@ -31,7 +31,7 @@ normalized IR; the **judgment** side is Haskell (`ce-core`) — the rule
 engine, the four-classification, TSED, graph analysis, scoring and the
 ratchet — and turns those facts into verdicts
 ([DEVELOPMENT_PLAN.md:158-161](../DEVELOPMENT_PLAN.md#L158),
-[README.md:164](../../README.md#L164)). The boundary has a one-line
+[README.md:168](../../README.md#L168)). The boundary has a one-line
 test, from ADR-008 as amended in plan v2.33 (2026-10-04): what touches
 the world — files, tree-sitter, SQLite, git, processes — stays in Rust;
 a computation over facts Rust has read, integers or text, belongs to the
@@ -73,3 +73,4 @@ does not get an exemption from the rule it argues for.
 | 17 | [Intra-function dead code — the flow graph, reachability and liveness](methodology/17-intra-function-dead-code-flow-graph-reachability-and-liveness.md) | unreachable statements, dead stores and unread locals inside one function (unread parameters as advice) |
 | 18 | [Clone merge suggestions — anti-unification over the clone families' trees](methodology/18-clone-merge-suggestions-anti-unification.md) | how each clone group would fold into one function: its parameters, the member kept, the lines saved, feasible or why not — advice |
 | 19 | [Architecture analysis — layers, cuts, clusters, impact](methodology/19-architecture-analysis-layers-cuts-clusters-impact.md) | the directory graph's layers and cheapest cycle cuts, file clusters and misplaced files, a change's impact, per-directory metrics — advice |
+| 20 | [Cancel residue — code left in place but disabled](methodology/20-cancel-residue-code-left-in-place-but-disabled.md) | code a change turned off without deleting it — commented out, switched off, overridden, undone, left as a shell |
