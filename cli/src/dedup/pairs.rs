@@ -42,6 +42,14 @@ pub struct Block {
     /// M3 judgment layer; no silent filtering here (calibration
     /// arbitration, DEDUP-CALIBRATION.md).
     pub distinct: usize,
+    /// Token offsets of the run in each side's stream (the index
+    /// streams, the dedup tokenizer's): the run itself is read back off
+    /// them, the audit's novelty count needing the window and not only
+    /// its lines (plan v2.36 step 7). Reports never carry them; a cached
+    /// result written before they existed fails to parse and is
+    /// recomputed (rescache::load).
+    pub a_tok: usize,
+    pub b_tok: usize,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -274,5 +282,7 @@ fn to_block(run: &cover::Run, streams: &Streams) -> Block {
         b_end: sb[run.b0 + run.len - 1].end_line,
         tokens: run.len,
         distinct: run.distinct,
+        a_tok: run.a0,
+        b_tok: run.b0,
     }
 }

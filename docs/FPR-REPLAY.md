@@ -645,3 +645,18 @@ K 轮实测两处同代垫片（复活后按此打上；第一片 product mirror
 - 自仓：`cargo test --release --test fpr_replay -- --ignored --nocapture`
 - 外部仓：`CE_FPR_REPO=<path> cargo test --release --test fpr_replay -- --ignored --nocapture`
   （本记录的 requests 语料：钉定 commit 浅克隆后 `git fetch --deepen 400`）
+
+## Stop 审计重复块的新引入度量（2026-12-09，计划 v2.36 步 7 第五件）
+
+> 只度量：档位与拦不拦都没动。仪器 `cli/tests/it/audit_novel_replay.rs`（`--ignored`），冻结件
+> `contracts/eval/audit-novel-v1.json`，门 `cli/tests/it/audit_novel_gate.rs`（从冻结行重算每个派生数，并要求本节的表与冻结行逐格相同）。
+
+量的是什么：每个第一父提交是一个事件，它的父提交当 HEAD、它的树当工作侧（暂存，`diff HEAD` 读会话新增文件的那种读法），由审计自己的代码判（`audit::verdict::stop`：Stop 腿的改动集、配置里的排除、查重管线、核的 `audit/1` 带 `counts` 表）；一个判定块算新引入，当且仅当它的记号串现在在相对 HEAD 改动过的文件里出现的次数多于这些文件在 HEAD 时（没改动的文件两侧同数，所以这就是全树的计数），precommit 与 commitmsg 同一读法、工作树当「现在」那一侧。窗口：自仓第一父链到 `ef9de475` 的全部提交，requests 到 `1f6589ec` 与 ripgrep 到 `3fce3b5b`（M5-3 钉定克隆）各最新 400 个提交。
+
+| 语料 | 事件 | 读到改动 | 降级 | 有判定块的事件 | 判定块 | 计数读不到的事件 | 计到的判定块 | 新引入的块 | 有新引入块的事件 | 新引入占比 | 最大扫描量 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| self @ ef9de475 | 1149 | 1002 | 0 | 258 | 1280 | 0 | 1280 | 423 | 98 | 33.0468 % | 8076640 |
+| requests @ 1f6589ec | 400 | 218 | 0 | 78 | 981 | 0 | 981 | 36 | 18 | 3.6697 % | 2564448 |
+| ripgrep @ 3fce3b5b | 400 | 248 | 0 | 174 | 17473 | 0 | 17473 | 533 | 77 | 3.0504 % | 354015000 |
+
+新引入的占比：判定块里自仓 423 / 1280 = 33.05 %，requests 36 / 981 = 3.67 %，ripgrep 533 / 17473 = 3.05 %，三份合计 992 / 19734 = 5.03 %；有判定块的事件里带新引入块的，自仓 98 / 258、requests 18 / 78、ripgrep 77 / 174；三份语料都没有一次读不到计数，也没有降级。计数有上限 `NOVEL_WORK` = 2^30 次记号比较（判定块数乘以改动树两侧的记号总数，`cli/src/audit/novel.rs`），超过就不扫、记 `novel_unread` 为 `cap_work`；三份语料里单个事件最大的扫描量是 ripgrep 的 354015000，没有一个事件碰到上限。对小结行的意思：今天 `dup_blocks` 数的是一侧落在改动文件里的全部块，其中大半在 HEAD 时就已经在了；Stop 小结只报新引入的块（`Verdict::to_report`），计数读不到时报判定的块并写明原因，晋级回放也只拿新引入的块当原料。

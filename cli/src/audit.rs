@@ -17,13 +17,14 @@ mod changes;
 mod commitmsg;
 mod flow;
 mod instruct;
+pub mod novel;
 mod observe;
 mod precommit;
 mod similar;
 mod speech;
 mod stop;
 mod tombstone;
-mod verdict;
+pub mod verdict;
 
 use crate::config::Config;
 use crate::corelink::Link;
@@ -112,14 +113,12 @@ fn gather(
     // The audit class is not §4.2-promoted: unset mode stays observe.
     let mode = crate::config::tier_of(&loaded, "observe");
     let cfg = loaded.as_ref().ok();
-    let (mut net_loc, mut changed) = changes::diff(root, diff_tail)?;
-    let untracked = changes::stop_untracked(root, event, cfg, &mut net_loc);
-    changed.extend_from_slice(&untracked);
+    let (net_loc, changed, untracked) = changes::changed_set(root, diff_tail, event, cfg)?;
     // nothing changed = judged clean without a spawn (INFORMATION
     // never pays; the enforcement leg pays only when there is
     // something to enforce) — one core link for both verdicts
     let mut link = (!changed.is_empty()).then(verdict::open).flatten();
-    let dups = verdict::judge(root, &changed, link.as_mut());
+    let dups = verdict::judge(root, &changed, cfg, link.as_mut());
     let fourclass = (event == "stop_audit").then(|| fourclass_report(root));
     let set = tombstone::Changeset {
         event,
@@ -136,6 +135,7 @@ fn gather(
         net_loc,
         changed: changed.len(),
         dups: dups.as_ref().map(|v| v.dups),
+        novel: dups.as_ref().map(|v| &v.novel),
         fourclass,
         skipped: None, // this leg MEASURED — see AuditEvent::skipped
         unmeasured: crate::gitmodules::unseated(root),
@@ -233,9 +233,14 @@ fn audit(root: &Path, session: &str, mount: Option<&str>) -> Option<stop::Spoken
         return None;
     };
     let mut link = g.link.take();
-    let duplicates = duplicate_blocks(&g);
+    // the summary counts the blocks the change brought when they were
+    // counted, else every convicted one, and says which (to_report)
+    let dup = (g.dups.as_ref()).map_or((0, verdict::DupState::Unread), |v| {
+        let r = v.to_report();
+        (r.blocks, r.state)
+    });
     let mut said = g.said(speech::Face::Stop, mount);
-    said.stop = Some([probed, refused, duplicates]);
+    said.stop = Some([probed, refused, dup.0, dup.1 as usize]);
     if !said.speaks() {
         return None;
     }
@@ -245,12 +250,6 @@ fn audit(root: &Path, session: &str, mount: Option<&str>) -> Option<stop::Spoken
         text: texts.join(" "),
         block,
     })
-}
-
-/// The duplicate blocks the Stop summary counts: the one place it reads
-/// them (today the touched-duplicate verdict's convicted count).
-fn duplicate_blocks(g: &Gathered) -> usize {
-    g.dups.as_ref().map_or(0, |v| v.dups)
 }
 
 /// M4 four-class summary of the session's working-tree diff via the

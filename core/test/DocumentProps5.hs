@@ -32,7 +32,7 @@ import Data.Maybe (fromMaybe, isJust)
 import qualified Data.Set as S
 import DocumentGen (requests)
 import DocumentGen4 (requests4)
-import DocumentGen5 (requests5)
+import DocumentGen5 (requests5, stopped)
 import DocumentGen6 (requests6, step5Names)
 import DocumentHarness (at, documentOf, emptyRequest, int, ints, items, path, refsHeld)
 import WireHarness (field, refusedBy, replyObjWith, runLegs, setKey)
@@ -53,6 +53,7 @@ battery = do
     , "{:.1} is Rust's on the halfway cases, the signs and the zero denominator"
     , "the golden speaks both languages for every family with a console"
     , "leaving out the optional facts and tables leaves the document as it was"
+    , "the Stop summary names its duplicate count by what the count is"
     ]
     [ all holed said
     , refsHeld [(f, r, toJSON (map wire ls)) | (f, r, ls) <- said]
@@ -63,6 +64,7 @@ battery = do
     , formatted
     , bilingual golden
     , all idle (seeded <> golden) && any optionals seeded
+    , dupStated
     ]
 
 -- | Every seeded request of every family.
@@ -171,6 +173,15 @@ vetoed r = case (familyOf r, replyObjWith respond r) of
   dups = fact "mode" == 3 && case ints (path ["rows", "dups"] r) of
     [[_, 1]] -> True
     _ -> False
+
+-- | The `stop` row's fourth integer picks the duplicate clause (plan
+-- v2.36 step 7): 0 the blocks the change brought against HEAD, 1 every
+-- convicted block past the novelty count's work bound, 2 every
+-- convicted block with the count unread — in both languages.
+dupStated :: Bool
+dupStated = map clauses [2, 4, 5] == map (replicate 2) (words "dup_new dup_bound dup_unread")
+ where
+  clauses v = [k | (_, _, ls) <- spoken [stopped v], Line _ (Piece _ _ ks) <- ls, k <- ks, k `elem` words "dup_new dup_bound dup_unread"]
 
 -- | Rust `format!("{:.d}", v as f64 / d as f64)`, read off rustc
 -- 1.94.1 (the subrepo's ROI leg reads the same against the golden).

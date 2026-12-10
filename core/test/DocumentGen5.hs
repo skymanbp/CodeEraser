@@ -10,7 +10,7 @@
 -- reason, observed and degraded); drawn by the
 -- flow reference's generator, as
 -- DocumentGen and DocumentGen4 draw the document families'.
-module DocumentGen5 (requests5) where
+module DocumentGen5 (requests5, stopped) where
 
 import Control.Monad (forM, replicateM)
 import Data.Aeson (Value)
@@ -20,7 +20,7 @@ import ReferenceFlowGen (G, rand)
 requests5 :: String -> [Value]
 requests5 fam
   | fam == "guard" = seededBy 6151 29 guard <> [cancelSaid k | k <- [0 .. 4]]
-  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2] <> map stopped [0 .. 3]
+  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2] <> map stopped [0 .. 5]
 
 -- | A guard request whose cancel rule speaks for kind `k`, two sites
 -- shown, its places in the optional `cancel_places` table.
@@ -49,16 +49,19 @@ cancelled v =
 -- | The Stop face's voice (plan v2.36 step 7): the summary alone (`v`
 -- 0), an all-zero summary that says nothing (1), the cancel leg's warn
 -- group speaking — kind 0 at deny short of a block, kind 2 at warn —
--- beside the summary (2), and the deny group blocking with the summary
--- riding the reason (3).
+-- beside the summary (2), the deny group blocking with the summary
+-- riding the reason (3), and the duplicate count's two other states:
+-- every convicted block past the work bound (4), unread (5).
 stopped :: Integer -> Value
 stopped v = staged 0 2 ([("stop", [summary]), ("tomb", []), ("places", [])] <> legs)
  where
   shown = [[0, 2, 0], [1, 5, 2]]
   summary = case v of
-    0 -> [3, 1, 0]
-    1 -> [0, 0, 0]
-    _ -> [2, 0, 1]
+    0 -> [3, 1, 0, 0]
+    1 -> [0, 0, 0, 0]
+    4 -> [0, 0, 2, 1]
+    5 -> [1, 0, 3, 2]
+    _ -> [2, 0, 1, 0]
   -- kind 0 at deny, kind 2 at warn (2) or deny (3); overWarn, overDeny
   legs = case v of
     2 -> judged 1 [3, 4, 1, 4, 4, 1, 0]

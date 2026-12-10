@@ -12,7 +12,7 @@
 module AuditProps (battery) where
 
 import CE.Audit (respond)
-import CE.Audit.Cost (auditBlockCap, dupTolerance, judgeRow)
+import CE.Audit.Cost (auditBlockCap, dupTolerance, judgeRow, novelRow)
 import Data.Aeson
 import WireHarness (degradedFace, field, refusedBy, replyObjWith, rowsRequest, runChecks, setKey)
 
@@ -25,6 +25,11 @@ battery =
     , ("audit refusals name the offender", refusals)
     , ("the family is knobless: any knob row refuses by name", knobless)
     , ("an over-cap audit request degrades to an EMPTY table that FAILS", degradedFails)
+    , ("novelty is conviction and a raised count, nothing else", novelTable)
+    , ("a counts table names the novel rows beside the convictions", novelReply)
+    , ("a request without counts carries no novel key", noCountsNoNovel)
+    , ("counts refusals name the offender", countsRefusals)
+    , ("an over-cap request with counts names nothing novel", degradedNovel)
     ]
 
 -- | Either touched side convicts — the deliberate asymmetry (the
@@ -81,3 +86,53 @@ degradedFails :: Bool
 degradedFails = degradedFace respond (req big) "dups" "audit_too_large"
  where
   big = replicate (fromInteger auditBlockCap + 1) [0, 0]
+
+-- | A convicted row whose run the change raised is novel; one whose
+-- count stood or fell is not, and an unconvicted row never is.
+novelTable :: Bool
+novelTable =
+  map (uncurry novelRow) cases == [True, False, False, False, True, False]
+ where
+  cases =
+    [ ([1, 0], [1, 2])
+    , ([1, 0], [2, 2])
+    , ([0, 1], [3, 1])
+    , ([0, 0], [0, 5])
+    , ([1, 1], [0, 2])
+    , ([1, 1], [0])
+    ]
+
+withCounts :: [[Integer]] -> [[Integer]] -> Value
+withCounts rows table = setKey "counts" (toJSON table) (req rows)
+
+novelReply :: Bool
+novelReply = case replyObjWith respond (withCounts [[1, 0], [0, 0], [1, 1]] [[0, 2], [0, 4], [3, 3]]) of
+  Just o ->
+    field o "dups" == Just (toJSON [0, 2 :: Integer])
+      && field o "novel" == Just (toJSON [0 :: Integer])
+      && (counts o "novel" == Just (Number 1))
+      && field o "fail" == Just (Bool True)
+  Nothing -> False
+
+noCountsNoNovel :: Bool
+noCountsNoNovel = case replyObjWith respond (req [[1, 0]]) of
+  Just o -> field o "novel" == Nothing && counts o "novel" == Nothing
+  Nothing -> False
+
+countsRefusals :: Bool
+countsRefusals =
+  and
+    [ refusedBy respond (withCounts [[1, 0]] []) "counts: 0 rows for 1 audit rows"
+    , refusedBy respond (withCounts [[1, 0]] [[0, 1], [0, 1]]) "counts: 2 rows for 1 audit rows"
+    , refusedBy respond (withCounts [[1, 0]] [[0, -1]]) "count 0: negative count"
+    , refusedBy respond (withCounts [[1, 0]] [[0]]) "count 0: malformed count"
+    , refusedBy respond (setKey "counts" (toJSON ("x" :: String)) (req [[1, 0]])) "counts: not a table"
+    , refusedBy respond (setKey "counts" Null (req [[1, 0]])) "counts: not a table"
+    ]
+
+degradedNovel :: Bool
+degradedNovel = case replyObjWith respond (withCounts big (map (const [0, 1]) big)) of
+  Just o -> field o "novel" == Just (toJSON ([] :: [Integer])) && field o "degraded" == Just (Bool True)
+  Nothing -> False
+ where
+  big = replicate (fromInteger auditBlockCap + 1) [1, 0]

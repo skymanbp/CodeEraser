@@ -1,0 +1,53 @@
+{
+  "corpora": [
+    {
+      "convicted_blocks": 1280,
+      "convicted_events": 258,
+      "degraded": 0,
+      "events": 1149,
+      "limit": null,
+      "max_work": 8076640,
+      "measured_blocks": 1280,
+      "name": "self",
+      "novel_blocks": 423,
+      "novel_events": 98,
+      "novel_ppm": 330468,
+      "read": 1002,
+      "tip": "ef9de475f0de8729e5f966d63c16c6d432837a00",
+      "unread_events": 0
+    },
+    {
+      "convicted_blocks": 981,
+      "convicted_events": 78,
+      "degraded": 0,
+      "events": 400,
+      "limit": 400,
+      "max_work": 2564448,
+      "measured_blocks": 981,
+      "name": "requests",
+      "novel_blocks": 36,
+      "novel_events": 18,
+      "novel_ppm": 36697,
+      "read": 218,
+      "tip": "1f6589ec3a1ee910f9a65cc3ceac60b26677bc0e",
+      "unread_events": 0
+    },
+    {
+      "convicted_blocks": 17473,
+      "convicted_events": 174,
+      "degraded": 0,
+      "events": 400,
+      "limit": 400,
+      "max_work": 354015000,
+      "measured_blocks": 17473,
+      "name": "ripgrep",
+      "novel_blocks": 533,
+      "novel_events": 77,
+      "novel_ppm": 30504,
+      "read": 248,
+      "tip": "3fce3b5bb0236da2df6d99672afb8a719642eca7",
+      "unread_events": 0
+    }
+  ],
+  "schema": "ce.audit-novel/1"
+}

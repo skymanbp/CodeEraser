@@ -78,7 +78,7 @@
       "id": "count:golden_requests#digits",
       "source": "contracts/fixtures/*/golden.ndjson (request lines; the pairing is cli/tests/it/fixture_contract.rs)",
       "tier": "linked",
-      "value": "428"
+      "value": "432"
     },
     {
       "id": "count:grammars#word",

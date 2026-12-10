@@ -37,8 +37,8 @@
 <text x="18" y="611" fill="#ff7b72" xml:space="preserve">✗ Stop block — ce audit: this session's edits leave 2 duplicate block(s) touching changed files (net</text>
 <text x="18" y="630" fill="#ff7b72" xml:space="preserve">    +105 LOC): invoicer/report.py:18-25 &lt;-&gt; invoicer/report.py:43-50 (61 tokens);</text>
 <text x="18" y="649" fill="#ff7b72" xml:space="preserve">    invoicer/report.py:28-31 &lt;-&gt; invoicer/report.py:52-55 (55 tokens) — deduplicate before stopping. ce</text>
-<text x="18" y="668" fill="#ff7b72" xml:space="preserve">    audit: 7 write(s) probed since the last stop, 2 refused; at this stop 2 duplicate block(s), 0</text>
-<text x="18" y="687" fill="#ff7b72" xml:space="preserve">    tombstone site(s), 0 cancel site(s) (see .ce/observe.ndjson)</text>
+<text x="18" y="668" fill="#ff7b72" xml:space="preserve">    audit: 7 write(s) probed since the last stop, 2 refused; at this stop 2 duplicate block(s) the</text>
+<text x="18" y="687" fill="#ff7b72" xml:space="preserve">    change brought against HEAD, 0 tombstone site(s), 0 cancel site(s) (see .ce/observe.ndjson)</text>
 <text x="18" y="706" fill="#d2a8ff" xml:space="preserve">agent&gt; The Stop audit named two duplicate blocks — reuse the rows and footer already there.</text>
 <text x="18" y="725" fill="#58a6ff" xml:space="preserve">$ Write invoicer/report.py</text>
 <text x="18" y="744" fill="#3fb950" xml:space="preserve">✓ landed (the guard had nothing to say)</text>

@@ -147,11 +147,28 @@ fn line_count(path: &Path) -> i64 {
     })
 }
 
+/// The changed set a leg judges, as `(net_loc, changed, untracked)`:
+/// the diff against `tail`, and on the Stop leg the untracked files
+/// merged in (also kept apart: the text legs read them from the working
+/// tree) — the one reading the audit's legs and the history replay
+/// (verdict::stop) share. None = git could not answer.
+pub(super) fn changed_set(
+    root: &Path,
+    tail: &[&str],
+    event: &str,
+    cfg: Option<&crate::config::Config>,
+) -> Option<(i64, Vec<String>, Vec<String>)> {
+    let (mut net_loc, mut changed) = diff(root, tail)?;
+    let untracked = stop_untracked(root, event, cfg, &mut net_loc);
+    changed.extend_from_slice(&untracked);
+    Some((net_loc, changed, untracked))
+}
+
 /// §4.2 promises the Stop audit covers Bash writes, but `git diff`
 /// cannot see a brand-new untracked file — the stop path merges them
 /// in, their lines into `net_loc`; the git-hook faces stay staged-only
 /// by design (nothing for any other event).
-pub(super) fn stop_untracked(
+fn stop_untracked(
     root: &Path,
     event: &str,
     cfg: Option<&crate::config::Config>,

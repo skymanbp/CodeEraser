@@ -129,13 +129,13 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|0a68609577f48f7f|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 232,
-    "end": 236,
+    "line": 240,
+    "end": 244,
     "text": "/// Maximal exact common run around the anchor. For same-stream pairs"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|0ae84c60b995084d|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 250,
+    "line": 258,
     "text": "let cap = if same { b0 - a0 } else { usize::MAX };"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|0b83199be3e3be09|0": {
@@ -146,8 +146,8 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|2f8694c715558e2a|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 237,
-    "end": 247,
+    "line": 245,
+    "end": 255,
     "text": "pub(crate) fn extend("
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|43469c580f7cc703|0": {
@@ -158,103 +158,103 @@
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|46b878bf058b8b23|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 223,
-    "end": 229,
+    "line": 231,
+    "end": 237,
     "text": "if let Some((a0, b0, len)) = extend(sa, a.start_tok, sb, b.start_tok, a.file == b.file) {"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|507bc8149885cd58|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 58,
-    "end": 60,
+    "line": 66,
+    "end": 68,
     "text": "/// Blocks suppressed by the diversity floor — counted, never"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|5c8af8507eb257ff|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 258,
+    "line": 266,
     "text": "(len > 0).then_some((a0, b0, len))"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|733da3279a0855ba|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 244,
-    "end": 248,
+    "line": 252,
+    "end": 256,
     "text": "let (mut a0, mut b0) = (a_tok, b_tok);"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|7de3629aa09d3ec3|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 261,
-    "end": 264,
+    "line": 269,
+    "end": 272,
     "text": "/// Unique token hashes in a run."
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|81f7b9e82f3b7346|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 127,
-    "end": 135,
+    "line": 135,
+    "end": 143,
     "text": "/// `f.min_tokens` is the verified-run threshold (the winnowing"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|8cf2ad9f1ae5f74e|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 91,
-    "end": 93,
+    "line": 99,
+    "end": 101,
     "text": "/// The verified runs plus the transparency counters. `t` is the"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|958b8d3f855cf7a6|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 85,
-    "end": 87,
+    "line": 93,
+    "end": 95,
     "text": "pub fn default_min_distinct() -> usize {"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|97f622a42f511826|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 176,
-    "end": 181,
+    "line": 184,
+    "end": 189,
     "text": "/// The near-miss sink alone: verified runs BELOW the report threshold"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|97f622a42f511826|1": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 176,
-    "end": 181,
+    "line": 184,
+    "end": 189,
     "text": "/// The near-miss sink alone: verified runs BELOW the report threshold"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|988d8b054d4e6374|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 206,
-    "end": 210,
+    "line": 214,
+    "end": 218,
     "text": "let (a, b) = if (&a.file, a.start_tok) <= (&b.file, b.start_tok) {"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|bea8e67cbaf506e8|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 68,
-    "end": 73,
+    "line": 76,
+    "end": 81,
     "text": "/// Report filters. `min_distinct` defaults to 7: across the fixture"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|caf36ea9030a1f4d|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 153,
-    "end": 158,
+    "line": 161,
+    "end": 166,
     "text": "for (run, class) in runs.iter().zip(classes) {"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|ce02216836f9bcfe|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 251,
-    "end": 257,
+    "line": 259,
+    "end": 265,
     "text": "while a0 + len < sa.len()"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|df225617809e929f|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 217,
-    "end": 221,
+    "line": 225,
+    "end": 229,
     "text": "// a stored offset beyond the live stream = the file changed after"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|e6bb263b254190d3|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 266,
-    "end": 278,
+    "line": 274,
+    "end": 286,
     "text": "fn to_block(run: &cover::Run, streams: &Streams) -> Block {"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs.rs|ebacb4b771e96a06|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 54,
-    "end": 57,
+    "line": 62,
+    "end": 65,
     "text": "/// Anchors whose stored token offset exceeded the live stream"
   },
   "docs/reference/methodology/01-t1-t2-clone-detection-winnowing-fingerprint.md|../../../cli/src/dedup/pairs/anchors.rs|04458cb97aa3401a|0": {
@@ -790,14 +790,14 @@
   },
   "docs/reference/methodology/02-t3-near-miss-clones-tree-edit-distance-tsed.md|../../../cli/src/dedup/pairs.rs|46b878bf058b8b23|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 223,
-    "end": 228,
+    "line": 231,
+    "end": 236,
     "text": "if let Some((a0, b0, len)) = extend(sa, a.start_tok, sb, b.start_tok, a.file == b.file) {"
   },
   "docs/reference/methodology/02-t3-near-miss-clones-tree-edit-distance-tsed.md|../../../cli/src/dedup/pairs.rs|97f622a42f511826|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 176,
-    "end": 181,
+    "line": 184,
+    "end": 189,
     "text": "/// The near-miss sink alone: verified runs BELOW the report threshold"
   },
   "docs/reference/methodology/02-t3-near-miss-clones-tree-edit-distance-tsed.md|../../../cli/src/dedup/pairs/anchors.rs|92d09b8e755c1089|0": {
@@ -7967,8 +7967,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/dedup/pairs.rs|60965f2ba816a1d8|0": {
     "target": "../../../cli/src/dedup/pairs.rs",
-    "line": 80,
-    "end": 87,
+    "line": 88,
+    "end": 95,
     "text": "/// The default diversity floor, CE.Dedup.Cost.minDistinct read off"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard.rs|2084e17234f7f3e2|0": {
@@ -8174,8 +8174,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard/relocate.rs|98e1b34ff5ab7634|0": {
     "target": "../../../cli/src/guard/relocate.rs",
-    "line": 52,
-    "end": 71,
+    "line": 47,
+    "end": 66,
     "text": "pub(super) fn credit("
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/guard/settle.rs|2cc5270fb44e8a8d|0": {
@@ -8263,24 +8263,24 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|0b512b5851758714|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 138,
-    "end": 140,
+    "line": 142,
+    "end": 144,
     "text": "/// 0.2.0 adds `session_id`: without it the D2-2 session count and"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 141,
+    "line": 145,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|b3476063b36213f7|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 131,
-    "end": 134,
+    "line": 135,
+    "end": 138,
     "text": "/// 0.5.0 adds the `zone` event (plan v2.6 §A observe leg): a write"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|cfd91ad7337d1de8|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 136,
+    "line": 140,
     "text": "/// 0.4.0 adds the `budget` event (§4.2 step-2 per-rule firing records)."
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|d75b50f93e41b875|0": {
@@ -8291,8 +8291,8 @@
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/hookio/schema.rs|e5b511dd8f8b1e7f|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 126,
-    "end": 129,
+    "line": 130,
+    "end": 133,
     "text": "/// 0.6.0 adds the OPTIONAL `zone_tier` key on `zone` events (plan"
   },
   "docs/reference/methodology/11-fpr-discipline-and-the-guard-tier-ladder.md|../../../cli/src/scan/metrics/size.rs|25669c62dfd1af89|0": {
@@ -9652,13 +9652,13 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio/schema.rs|1b5f156f192673ed|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 92,
-    "end": 111,
+    "line": 96,
+    "end": 115,
     "text": "/// 0.9.0 (plan v2.27): the `tombstone` object is judged over the wire"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 141,
+    "line": 145,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../cli/src/scan/leader.rs|2ab298161ab968f8|0": {
@@ -10035,14 +10035,14 @@
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|48467bfcd25f0ee9|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
-    "line": 195,
-    "end": 218,
+    "line": 199,
+    "end": 222,
     "text": "subject = say (case face of 1 -> \"subject_precommit\"; 2 -> \"subject_commitmsg\"; _ -> \"subject_stop\") []"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Audit/Document.hs|cab90d6db3ee8009|0": {
     "target": "../../../core/app/CE/Audit/Document.hs",
-    "line": 100,
-    "end": 121,
+    "line": 104,
+    "end": 125,
     "text": "-- | The leg blocks: judged, deny tier, the core's `over`, a whole"
   },
   "docs/reference/methodology/14-tombstone-residue-the-erased-name-conjunction.md|../../../core/app/CE/Lang/Common/Prose.hs|4c151cb1ff97b241|0": {
@@ -10203,7 +10203,7 @@
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/hookio/schema.rs|8259e404c59de53d|0": {
     "target": "../../../cli/src/hookio/schema.rs",
-    "line": 141,
+    "line": 145,
     "text": "pub const OBSERVE_SCHEMA: &str = \"ce.observe/0.16.0\";"
   },
   "docs/reference/methodology/15-same-role-advisor-sparse-retrieval-and-in-repo-association.md|../../../cli/src/main_similar.rs|42203d6f2fb5a593|0": {

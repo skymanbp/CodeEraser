@@ -423,6 +423,7 @@
     },
     "mode": "observe",
     "net_loc": 11,
+    "novel_blocks": 1,
     "schema": "ce.observe/0.16.0",
     "session_id": "t",
     "tombstone": {
@@ -476,6 +477,7 @@
     },
     "mode": "observe",
     "net_loc": 11,
+    "novel_blocks": 1,
     "schema": "ce.observe/0.16.0",
     "session_id": null,
     "tombstone": {

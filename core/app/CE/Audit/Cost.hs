@@ -8,6 +8,7 @@ module CE.Audit.Cost (
   auditBlockCap,
   dupTolerance,
   judgeRow,
+  novelRow,
 ) where
 
 -- | Row ceiling: one row per clone block in the repo's dedup index —
@@ -35,3 +36,15 @@ dupTolerance = 0
 judgeRow :: [Integer] -> Bool
 judgeRow [a, b] = a /= 0 || b /= 0
 judgeRow _ = False -- unreachable behind famOffence; refuse, never convict
+
+-- | One convicted block is NOVEL when the change brought it: its token
+-- run occurs more often in the changed part of the tree as it is now
+-- than in the same files at HEAD (`[head, now]`, Rust's two counts over
+-- the files that differ from HEAD; unchanged files count alike on both
+-- sides). The write probe's novelty in the audit's terms, and the
+-- complement of the relocation rule (CE.Relocate.Cost.relocated). A
+-- block the change did not raise stood at HEAD already: it convicts as
+-- before, it is not reported as this change's.
+novelRow :: [Integer] -> [Integer] -> Bool
+novelRow bits [occHead, occNow] = judgeRow bits && occNow > occHead
+novelRow _ _ = False -- unreachable behind the counts contract; never novel

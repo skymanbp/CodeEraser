@@ -66,9 +66,10 @@ pub(super) struct Said<'a> {
     /// The cancel leg (None = every kind is off, or no leg).
     pub cancel: Option<&'a CancelLeg>,
     /// The Stop face's summary since the session's previous Stop (plan
-    /// v2.36 step 7): [writes probed, writes refused, duplicate blocks];
-    /// None on the git-hook faces.
-    pub stop: Option<[usize; 3]>,
+    /// v2.36 step 7): [writes probed, writes refused, duplicate blocks,
+    /// what that count is (`verdict::DupState`)]; None on the git-hook
+    /// faces.
+    pub stop: Option<[usize; 4]>,
 }
 
 impl Said<'_> {
@@ -120,7 +121,8 @@ impl Said<'_> {
             .map_or(0, |j| j.sites.len());
         let cancel =
             (self.cancel.and_then(|c| c.judged.as_ref().ok())).map_or(0, |j| j.sites.len());
-        self.blocked() || self.stop.into_iter().flatten().sum::<usize>() + tomb + cancel > 0
+        let counted = self.stop.map_or(0, |s| s[..3].iter().sum::<usize>());
+        self.blocked() || counted + tomb + cancel > 0
     }
 }
 

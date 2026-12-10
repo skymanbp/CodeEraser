@@ -53,7 +53,10 @@ doc = spoken T.catalogue lines' (const blocked) (docFamily "audit" "" statement 
 -- core's tier-group conditions [overWarn, overDeny] (CE.Cancel) — with
 -- it the leg blocks on overDeny and speaks the warn group's kinds;
 -- `stop` (step 7, optional, the Stop face) the session's summary since
--- its previous Stop [writes probed, writes refused, duplicate blocks].
+-- its previous Stop [writes probed, writes refused, duplicate blocks,
+-- what that count is: 0 the blocks the change brought against HEAD, 1
+-- every convicted block (the novelty count passed its work bound), 2
+-- every convicted block (the novelty count could not be read)].
 statement :: String
 statement =
   "range blocks\nrange places\nrange errors\n\
@@ -64,7 +67,7 @@ statement =
   \rows instructed 3 judged - - -\noptional instructed\n\
   \rows cancel 12 judged - - - - - - - - - - - -\nrows cancel_places 3 judged places - -\n\
   \optional cancel cancel_places\nref cancel_error\n\
-  \rows cancel_tiers 7 judged - - - - - - -\nrows stop 3 judged - - -\noptional cancel_tiers stop\n\
+  \rows cancel_tiers 7 judged - - - - - - -\nrows stop 4 judged - - - -\noptional cancel_tiers stop\n\
   \ref block_a blocks\nref block_b blocks\nref place_file places\nref error errors\nref mount\nref message\n"
 
 checked :: DocReq -> Maybe String
@@ -87,6 +90,7 @@ checked req =
     , asum [Just "cancel_places: not a cancel kind" | [_, _, k] <- rows req "cancel_places", k `notElem` map fst Cancel.kindNames]
     , asum [codes req "cancel_tiers" c 0 4 | c <- [0 .. 4]]
     , asum [codes req "cancel_tiers" c 0 1 | c <- [5, 6]]
+    , codes req "stop" 3 0 2
     , case rows req "tomb" of
         [2 : _] | range req "errors" < 1 -> Just "tomb: degraded without an error"
         _ -> Nothing
@@ -254,13 +258,16 @@ cancelKinds say req subject pick = case rows req "cancel" of
   _ -> []
 
 -- | The Stop face's summary (plan v2.36 step 7): writes probed and
--- refused since the session's previous Stop, the duplicate blocks, the
--- tombstone and cancel sites at this Stop — silent when all are zero.
+-- refused since the session's previous Stop, the duplicate blocks named
+-- by what the count is (`dupState`), the tombstone and cancel sites at
+-- this Stop — silent when all are zero.
 stopSummary :: Say -> DocReq -> [Piece]
 stopSummary say req = case rows req "stop" of
-  [[probed, refused, dupBlocks']] | any (> 0) counts -> [say "stop_summary" (map N counts)]
+  [[probed, refused, dupBlocks', dupState]] | any (> 0) counts -> [say "stop_summary" fills]
    where
     counts = [probed, refused, dupBlocks', sitesOf "tomb", sitesOf "cancel"]
+    dup = say (nameOf (words "dup_new dup_bound dup_unread") dupState) [N dupBlocks']
+    fills = [N probed, N refused, P dup, N (sitesOf "tomb"), N (sitesOf "cancel")]
   _ -> []
  where
   sitesOf t = case rows req t of

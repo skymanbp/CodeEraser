@@ -318,8 +318,8 @@ of the canonical form, so spelled at its default it is silence and spelled elsew
   v2.32 step 5 those sentences and the block bit are the core's `audit` family, asked over the
   audit's own link with the paths as references
   ([audit/tombstone.rs:69-76](../../../cli/src/audit/tombstone.rs#L69),
-  [Audit/Document.hs:100-121](../../../core/app/CE/Audit/Document.hs#L100),
-  [Audit/Document.hs:195-218](../../../core/app/CE/Audit/Document.hs#L195),
+  [Audit/Document.hs:104-125](../../../core/app/CE/Audit/Document.hs#L104),
+  [Audit/Document.hs:199-222](../../../core/app/CE/Audit/Document.hs#L199),
   [precommit.rs:21-44](../../../cli/src/audit/precommit.rs#L21)). `ce commitmsg` exits 2
   when it cannot read the file it was handed — a gate that cannot see its input must say so —
   1 on a block, 0 otherwise ([commitmsg.rs:16-35](../../../cli/src/audit/commitmsg.rs#L16)).
@@ -335,8 +335,8 @@ the git-hook faces write theirs with `session_id` null; the PostToolUse leg's `s
 carries `file` and `tool_use_id` alone (0.11.0).
 No name text is ever written ([feed.rs:1-4](../../../cli/src/tombstone/feed.rs#L1),
 [feed.rs:9-80](../../../cli/src/tombstone/feed.rs#L9),
-[schema.rs:92-111](../../../cli/src/hookio/schema.rs#L92),
-[schema.rs:141](../../../cli/src/hookio/schema.rs#L141)). The feed is the FPR ledger's raw material
+[schema.rs:96-115](../../../cli/src/hookio/schema.rs#L96),
+[schema.rs:145](../../../cli/src/hookio/schema.rs#L145)). The feed is the FPR ledger's raw material
 and the evaluation set's; its shape is pinned by the observe golden (§9).
 
 ### 8. Residual risks, stated

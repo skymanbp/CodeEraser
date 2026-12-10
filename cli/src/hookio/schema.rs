@@ -20,6 +20,10 @@
 /// object add `tiers` (each kind that is on, by name), and `mode` is the
 /// strongest of them; with every kind off (`[cancel] tier = "off"`) a
 /// repository writes the lines it wrote at 0.15.0.
+/// Step 7 also (additive, same version): an audit line with
+/// `dup_blocks > 0` adds `novel_blocks` — how many of them the change
+/// brought (audit/novel.rs) — or `novel_unread` naming why that could
+/// not be counted; a line with no duplicate block is unchanged.
 ///
 /// 0.15.0 (plan v2.36 step 2) adds the `instruct` event, the
 /// UserPromptSubmit leg (guard/prompt.rs): integers only — `names`

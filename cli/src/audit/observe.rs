@@ -22,6 +22,12 @@ pub(super) struct AuditEvent<'a> {
     /// None = the dedup pipeline failed (A9f degraded), never
     /// flattened into "zero duplicates".
     pub dups: Option<usize>,
+    /// WRITER CONTRACT — OPTIONAL, additive (0.16.0, plan v2.36 step
+    /// 7): how many of the `dup_blocks` the change brought
+    /// (audit/novel.rs) — written as `novel_blocks`, or as
+    /// `novel_unread` naming why it could not be counted; both ABSENT
+    /// when `dup_blocks` is 0, so such a line is the line it was.
+    pub novel: Option<&'a Result<usize, super::novel::Unmeasured>>,
     /// M4 informational four-class report (Stop only; absent on the
     /// precommit path).
     pub fourclass: Option<serde_json::Value>,
@@ -75,6 +81,13 @@ pub(super) fn observe_log(root: &Path, ev: AuditEvent) {
         "degraded": ev.dups.is_none(),
         "dup_blocks": ev.dups.unwrap_or(0),
     });
+    if ev.dups.is_some_and(|n| n > 0) {
+        match ev.novel {
+            Some(Ok(n)) => line["novel_blocks"] = serde_json::json!(n),
+            Some(Err(why)) => line["novel_unread"] = serde_json::json!(why.words()),
+            None => {}
+        }
+    }
     if let Some(why) = ev.skipped {
         line["skipped"] = serde_json::json!(why);
     }

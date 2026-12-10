@@ -6,3 +6,11 @@
 {"code":"contract","id":3,"message":"row 0: touched bit not a boolean","proto":"10.2.0","type":"error"}
 {"id":4,"knobs":[[0,1]],"proto":"10.0.0","rows":[[0,0]],"type":"audit.request"}
 {"code":"contract","id":4,"message":"knob 0: audit/1 declares no knob codes","proto":"10.2.0","type":"error"}
+{"counts":[[1,1],[0,2],[2,1]],"id":5,"proto":"10.0.0","rows":[[1,0],[0,1],[1,1]],"type":"audit.request"}
+{"counts":{"dups":3,"novel":1,"rows":3},"degraded":false,"dups":[0,1,2],"fail":true,"id":5,"novel":[1],"proto":"10.2.0","type":"audit.result"}
+{"counts":[[0,3],[1,1]],"id":6,"proto":"10.0.0","rows":[[0,0],[1,0]],"type":"audit.request"}
+{"counts":{"dups":1,"novel":0,"rows":2},"degraded":false,"dups":[1],"fail":true,"id":6,"novel":[],"proto":"10.2.0","type":"audit.result"}
+{"counts":[[0,1],[0,1]],"id":7,"proto":"10.0.0","rows":[[1,0]],"type":"audit.request"}
+{"code":"contract","id":7,"message":"counts: 2 rows for 1 audit rows","proto":"10.2.0","type":"error"}
+{"counts":[[-1,1]],"id":8,"proto":"10.0.0","rows":[[1,0]],"type":"audit.request"}
+{"code":"contract","id":8,"message":"count 0: negative count","proto":"10.2.0","type":"error"}

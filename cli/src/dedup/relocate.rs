@@ -17,18 +17,10 @@
 use crate::corelink::judged;
 use serde_json::{Value, json};
 
+pub mod tree;
+
 pub const CAP: &str = "relocate/1";
 pub const KIND: &str = "relocate";
-
-/// The occurrences of `run` (a hash sequence) as a contiguous run in
-/// `stream`, every start position counted — overlapping occurrences
-/// included, both sides of the comparison counted alike.
-pub fn occurrences(stream: &[u64], run: &[u64]) -> u64 {
-    if run.is_empty() || run.len() > stream.len() {
-        return 0;
-    }
-    stream.windows(run.len()).filter(|w| *w == run).count() as u64
-}
 
 /// The request body: one `[occHead, occNow]` row per match.
 pub fn body(rows: &[[u64; 2]]) -> Value {
@@ -48,10 +40,7 @@ pub struct Verdict {
 /// sent, or an `all` that disagrees with it, is wire skew.
 pub fn consume(reply: &Value, sent: usize) -> Result<Verdict, String> {
     judged::degraded(reply)?;
-    let moved: Vec<usize> = judged::table(reply, "relocated")?;
-    if !moved.windows(2).all(|w| w[0] < w[1]) || moved.iter().any(|&i| i >= sent) {
-        return Err("wire skew: relocated must ascend within the rows sent".into());
-    }
+    let moved = ascending_within(reply, "relocated", sent)?;
     let all = reply["all"]
         .as_bool()
         .ok_or_else(|| "all missing or not a boolean".to_string())?;
@@ -59,6 +48,17 @@ pub fn consume(reply: &Value, sent: usize) -> Result<Verdict, String> {
         return Err("wire skew: all disagrees with the relocation table".into());
     }
     Ok(Verdict { moved, all })
+}
+
+/// Row indices under `key` that must ascend within the `sent` rows
+/// (relocate/1's `relocated`; audit/1's `novel` over the same two
+/// counts per row); anything else is wire skew named by key.
+pub fn ascending_within(reply: &Value, key: &str, sent: usize) -> Result<Vec<usize>, String> {
+    let rows: Vec<usize> = judged::table(reply, key)?;
+    if !rows.windows(2).all(|w| w[0] < w[1]) || rows.iter().any(|&i| i >= sent) {
+        return Err(format!("wire skew: {key} must ascend within the rows sent"));
+    }
+    Ok(rows)
 }
 
 #[cfg(test)]
