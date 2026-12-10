@@ -9,13 +9,20 @@
 -- columns); this module says which rows are sites, counts them per
 -- kind and judges the budget. Names, paths and text never cross the
 -- wire (§5.9.2) — row index is identity and Rust re-labels on return.
--- One knob, code 0 = the budget; absent = feed-only, the condition is
--- never evaluated (CE.Wire.Budget, shared with tombstone/2).
+-- Knob code 0 = the budget; absent = feed-only, the condition is never
+-- evaluated (CE.Wire.Budget, shared with tombstone/2). Since plan v2.36
+-- step 7 codes 1..5 carry each kind's tier (kind k at code k + 1: 0
+-- observe, 1 warn, 2 ask, 3 deny; an off kind is not measured, so it
+-- has no row and needs no code), and the reply judges the budget per
+-- tier group: `overDeny` when the sites of the deny kinds exceed it,
+-- `overWarn` when the sites of the kinds at warn or above do. A site of
+-- an observe kind, or of a kind with no tier knob, is recorded and
+-- counted in `over` alone — a warn kind never helps a block.
 module CE.Cancel (kindNames, respond) where
 
 import CE.Cancel.Cost
-import CE.Wire (Respond, RowsReq (..), rowCheck)
-import CE.Wire.Budget (budgetOf, budgetReply, budgeted, overBudget)
+import CE.Wire (Respond, RowsReq (..), rowCheck, topCode)
+import CE.Wire.Budget (budgetOf, budgetReply, budgeted, overBudget, tierKnobs)
 import qualified CE.Wire.Families as F
 import Data.Aeson ((.=))
 import qualified Data.Aeson.Key as Key
@@ -34,7 +41,7 @@ kindNames =
   ]
 
 respond :: Respond
-respond = budgeted F.cancel cancelRowCap (const rowShape) degraded judged
+respond = budgeted F.cancel cancelRowCap (topCode kindNames + 1) (const rowShape) degraded judged
 
 rowShape :: Int -> [Integer] -> Maybe String
 rowShape = rowCheck "row" "malformed row (need [kind,tokens,old,new,extra])" 5 rowChecks
@@ -94,19 +101,23 @@ shell old new extra
   | otherwise = Nothing
 
 judged :: String -> RowsReq -> B8.ByteString
-judged proto req = reply proto req sites (overBudget (budgetOf req) (length sites)) False
+judged proto req = reply proto req sites (map over [Nothing, Just 1, Just 3]) False
  where
   sites = [(i, kind) | (i, row@(kind : _)) <- zip [0 ..] (rowsOf req), isSite row]
+  over floor' = overBudget (budgetOf req) (length (filter (inGroup floor' . snd) sites))
+  inGroup Nothing _ = True
+  inGroup (Just t) kind = maybe False (>= t) (tierKnobs req kind)
 
 -- | Over-cap: a complete degraded reply with an empty site table and
 -- the condition unevaluated — neither convicted nor cleared.
 degraded :: String -> RowsReq -> B8.ByteString
-degraded proto req = reply proto req [] False True
+degraded proto req = reply proto req [] [False, False, False] True
 
 -- | The cancel.result object (CE.Wire.Budget.budgetReply): the site
--- indices, `over`, and the site count of each judged kind.
-reply :: String -> RowsReq -> [(Integer, Integer)] -> Bool -> Bool -> B8.ByteString
-reply proto req sites over =
-  budgetReply F.cancel proto req (map fst sites, ["over" .= over], map count kindNames)
+-- indices, `over` (every site), `overWarn` and `overDeny` (the tier
+-- groups'), and the site count of each judged kind.
+reply :: String -> RowsReq -> [(Integer, Integer)] -> [Bool] -> Bool -> B8.ByteString
+reply proto req sites overs =
+  budgetReply F.cancel proto req (map fst sites, zipWith (.=) ["over", "overWarn", "overDeny"] overs, map count kindNames)
  where
   count (code, name) = Key.fromString name .= length [() | (_, k) <- sites, k == code]

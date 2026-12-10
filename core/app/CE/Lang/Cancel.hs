@@ -26,7 +26,12 @@
 -- the class body or qualified `K::K`). A hollow constructor is not
 -- read (ruling L4 of step 7): its work moved to the declarations or
 -- went with a removed member, and the empty body says the type can be
--- built that way.
+-- built that way. `empty_body_absent` (plan v2.36 step 7) says the
+-- grammar gives an empty unit no `body` field at all: such a unit
+-- reads as zero statements, and the comments that explain it
+-- (ruling L5) are its direct children. Every judged grammar was
+-- probed (scripts/tsprobe); the languages without the row keep an
+-- empty block node.
 module CE.Lang.Cancel (python, typescript, rust, go, c, lua, java, r) where
 
 -- | Python.
@@ -155,7 +160,12 @@ lua =
   \  ['silent', 'return_statement', '-', ''], ['silent', 'return_statement', 'expression_list/*nil', ''],\n\
   \  ['raiser', 'function_call', '', 'error'],\n\
   \  ['const', 'return_statement', 'expression_list/*number|string|true|false|nil', ''],\n\
-  \]\n"
+  \]\n\
+  \# An empty function has no `body` field: tree-sitter-lua leaves the\n\
+  \# empty block out (`function M.a() end` is the parameters and `end`),\n\
+  \# and a comment in it hangs under the unit itself. Such a unit reads\n\
+  \# as zero statements, its comments those directly under it.\n\
+  \empty_body_absent = true\n"
 
 -- | Java.
 java :: String

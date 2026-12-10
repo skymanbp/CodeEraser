@@ -5,6 +5,7 @@
 //! among others (a command run in the project writes it too).
 
 pub mod auth;
+mod backoff;
 pub mod cancel;
 pub mod client;
 pub mod coldstart;

@@ -265,7 +265,19 @@ pub fn flag(reply: &Value, key: &str) -> Result<bool, Unread> {
 /// core's CE.Wire.Budget): the rows, and the budget as knob 0 when
 /// declared — absent, the core evaluates no condition.
 pub fn budget_body<R: serde::Serialize>(rows: &[R], budget: Option<u32>) -> Value {
-    let knobs: Vec<[u64; 2]> = budget.map(|b| [0, u64::from(b)]).into_iter().collect();
+    tiered_body(rows, budget, &[])
+}
+
+/// `budget_body` with the family's tier knobs after the budget (cancel/1
+/// since plan v2.36 step 7: `[kind + 1, tier code]` per kind that is on).
+pub fn tiered_body<R: serde::Serialize>(
+    rows: &[R],
+    budget: Option<u32>,
+    tiers: &[[u64; 2]],
+) -> Value {
+    let knobs: Vec<[u64; 2]> = (budget.map(|b| [0, u64::from(b)]).into_iter())
+        .chain(tiers.iter().copied())
+        .collect();
     serde_json::json!({ "rows": rows, "knobs": knobs })
 }
 

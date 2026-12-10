@@ -4,10 +4,13 @@
 //! (that is M4); the conviction and the zero-tolerance threshold are
 //! the core's (verdict.rs). PreToolUse-gate discipline:
 //! fail-open on any internal failure, every run appended to
-//! .ce/observe.ndjson. Stop hooks know exactly one enforcement shape
-//! (proven by the locally installed cc-enforcer): top-level
-//! {"decision":"block","reason":...}; only deny mode uses it. WHAT
-//! changed lives in changes.rs (git's paths in ce's own vocabulary).
+//! .ce/observe.ndjson. Stop hooks know one enforcement shape (proven by
+//! the locally installed cc-enforcer): top-level
+//! {"decision":"block","reason":...}, used only by a deny verdict that
+//! holds; since plan v2.36 step 7 they also speak without blocking —
+//! `{"systemMessage":...}`, the session's summary and the warn-tier
+//! verdicts (stop.rs). WHAT changed lives in changes.rs (git's paths in
+//! ce's own vocabulary).
 
 mod cancel;
 mod changes;
@@ -18,6 +21,7 @@ mod observe;
 mod precommit;
 mod similar;
 mod speech;
+mod stop;
 mod tombstone;
 mod verdict;
 
@@ -57,7 +61,7 @@ pub fn run_hook() -> ExitCode {
     // only Stop landed here used to leave no line at all, which reads
     // to the ledger exactly like a session the hook never ran in.
     if env.stop_hook_active {
-        unmeasured_stop(&root, &env.session_id, Some("loop_guard"));
+        stop::unmeasured(&root, &env.session_id, Some("loop_guard"));
         return ExitCode::SUCCESS;
     }
     // the session root's own files, then every nested project with a
@@ -65,19 +69,11 @@ pub fn run_hook() -> ExitCode {
     // carrying a ce.toml is audited THERE — its git, its index, its
     // budget — and its verdict rides this Stop under its mount name;
     // a submodule without one is a reader here, measured by nobody
-    let mut reasons: Vec<String> = audit(&root, &env.session_id, None).into_iter().collect();
+    let mut spoken: Vec<stop::Spoken> = audit(&root, &env.session_id, None).into_iter().collect();
     for mount in crate::gitmodules::gated(&root) {
-        reasons.extend(audit(&root.join(&mount), &env.session_id, Some(&mount)));
+        spoken.extend(audit(&root.join(&mount), &env.session_id, Some(&mount)));
     }
-    if !reasons.is_empty() {
-        let payload = serde_json::json!({
-            "decision": "block",
-            // §4.4 B4: the Stop summary rides its own 400-token budget
-            "reason": crate::hookio::clip(
-                &reasons.join(" "),
-                crate::hookio::STOP_BUDGET_TOKENS,
-            ),
-        });
+    if let Some(payload) = stop::payload(&spoken) {
         println!("{payload}");
     }
     ExitCode::SUCCESS
@@ -181,7 +177,7 @@ impl TextLegs {
 /// The legs that measure the changeset's text, read in ONE git batch
 /// (none when nothing changed): tombstone on every event, the similar
 /// advisor on the Stop alone, flow on every event, cancel on every event
-/// once `[cancel] tier` is declared.
+/// while any of its kinds is on.
 fn text_legs(
     root: &Path,
     set: &tombstone::Changeset,
@@ -212,61 +208,49 @@ fn text_legs(
     }
 }
 
-/// One project's Stop audit: its observe line always, and the block
-/// reasons when a deny tier holds a failing verdict — the duplicate
-/// verdict at `[guard] mode`, the tombstone and cancel verdicts at
-/// their own tiers — said by the core (speech.rs) under the gated submodule's
-/// `mount` when it is one. The caller prints, so a gated submodule's
-/// verdict can ride the session's one Stop. A Stop that blocks nothing
-/// asks nothing: INFORMATION never pays a spawn.
-fn audit(root: &Path, session: &str, mount: Option<&str>) -> Option<String> {
+/// One project's Stop audit: its observe line always, and what its face
+/// says — the block reasons when a deny tier holds a failing verdict
+/// (the duplicate verdict at `[guard] mode`, the tombstone and cancel
+/// verdicts at their own tiers), the warn-tier verdicts and the
+/// session's summary since its previous Stop (plan v2.36 step 7) — said
+/// by the core (speech.rs) under the gated submodule's `mount` when it
+/// is one. The caller prints (stop.rs), so a gated submodule's lines can
+/// ride the session's one Stop. A Stop with nothing to say asks nothing:
+/// INFORMATION never pays a spawn.
+fn audit(root: &Path, session: &str, mount: Option<&str>) -> Option<stop::Spoken> {
     // Not a git repo: nothing to audit, but the skip is RECORDED. An
     // unborn HEAD diffs against the empty tree: a brand-new project has
     // no HEAD until its first commit, and `diff HEAD` would take the
     // whole audit down the fail-open path with no feed entry at all.
     let Some(base) = crate::churn::rev_or_empty_tree(root, "HEAD") else {
-        unmeasured_stop(root, session, Some("no_git"));
+        stop::unmeasured(root, session, Some("no_git"));
         return None;
     };
+    // the summary's feed counts, read before this Stop writes its line
+    let [probed, refused] = stop::counts(root, session);
     let Some(mut g) = gather(root, &[base.as_str()], "stop_audit", Some(session), None) else {
-        unmeasured_stop(root, session, None);
+        stop::unmeasured(root, session, None);
         return None;
     };
     let mut link = g.link.take();
-    let said = g.said(speech::Face::Stop, mount);
-    if !said.blocked() {
+    let duplicates = duplicate_blocks(&g);
+    let mut said = g.said(speech::Face::Stop, mount);
+    said.stop = Some([probed, refused, duplicates]);
+    if !said.speaks() {
         return None;
     }
-    let (lines, fail) = speech::spoken(link.as_mut(), &said);
+    let (lines, block) = speech::spoken(link.as_mut(), &said);
     let texts: Vec<String> = lines.into_iter().map(|l| l.text).collect();
-    fail.then(|| texts.join(" "))
+    Some(stop::Spoken {
+        text: texts.join(" "),
+        block,
+    })
 }
 
-/// Every Stop that produces NO measurement, said in the feed instead
-/// of passing silently: a Stop that writes nothing reads to the M4
-/// ledger exactly like a clean one, and that ledger — counted per
-/// SESSION (D2-2) — is the stated gate for promoting this audit to
-/// deny. `skipped` names which kind: Some(why) = an early return, the
-/// audit never ran; None = git resolved the base but not the diff, a
-/// real degradation (A9f). Every root here came through the throat
-/// (hookio::gated_envelope), which anchors — an anchorless cwd never
-/// reaches this function since batch-8 moved the gate there.
-fn unmeasured_stop(root: &Path, session: &str, skipped: Option<&str>) {
-    let mode = crate::config::tier_of(&Config::load(root), "observe");
-    observe_log(
-        root,
-        AuditEvent {
-            event: "stop_audit",
-            mode: &mode,
-            session: Some(session),
-            net_loc: 0,
-            changed: 0,
-            // measuring nothing != failing to measure: only the latter
-            dups: skipped.map(|_| 0),
-            skipped,
-            ..AuditEvent::default()
-        },
-    );
+/// The duplicate blocks the Stop summary counts: the one place it reads
+/// them (today the touched-duplicate verdict's convicted count).
+fn duplicate_blocks(g: &Gathered) -> usize {
+    g.dups.as_ref().map_or(0, |v| v.dups)
 }
 
 /// M4 four-class summary of the session's working-tree diff via the

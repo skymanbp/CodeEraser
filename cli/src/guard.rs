@@ -146,7 +146,7 @@ pub(super) struct Pending<S> {
 }
 
 /// The classes that speak at their OWN tiers (`[tombstone] tier`,
-/// `[flow] tier`, `[cancel] tier`) and leave their own feed lines: the
+/// `[flow] tier`, each cancel kind's) and leave their own feed lines: the
 /// tombstone and cancel lines wait for the decision and record it as
 /// `applied`; the flow line lands ahead of the probe's, so the probe
 /// line stays the event's.

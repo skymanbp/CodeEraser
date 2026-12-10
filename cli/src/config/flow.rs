@@ -21,7 +21,8 @@ pub struct FlowCfg {
     pub tier: Option<String>,
 }
 
-/// The class's route default.
+/// The class's route default — its factory value, which happens to be
+/// the silent tier (config::SILENT_TIER): a different question.
 pub const FLOW_DEFAULT: &str = "observe";
 
 impl FlowCfg {

@@ -13,7 +13,7 @@ mod thresholds;
 pub use thresholds::Thresholds;
 
 mod tier;
-pub use tier::{Guard, PROMOTED_DEFAULT, TIERS, static_tier, tier_of};
+pub use tier::{Guard, PROMOTED_DEFAULT, SILENT_TIER, TIERS, static_tier, tier_of};
 
 // The rulepack (plan v2.13 ①) is its own module for the same reason:
 // the class ladder and the fence are policy judged at load.
@@ -21,11 +21,11 @@ mod rules;
 pub use rules::{CLASS_CAP, ClassCfg, ClassKnobs, PackCfg, RulesCfg};
 
 mod tombstone; // the class's own table (plan v2.27), judged at load like the rulepack's
-pub use tombstone::{TOMBSTONE_DEFAULT, TombstoneCfg};
+pub use tombstone::{TombstoneCfg, factory as tombstone_factory};
 mod flow; // the flow class's own table (plan v2.31 step 5): its hook tier
 pub use flow::{FLOW_DEFAULT, FlowCfg};
-mod cancel; // the cancel class's own table (plan v2.36 step 5): off unless declared
-pub use cancel::{CANCEL_TIERS, CancelCfg};
+mod cancel; // the cancel class's own table (plan v2.36 step 5): each kind at its factory tier unless declared
+pub use cancel::{CANCEL_TIERS, CancelCfg, KindTier, factory as cancel_factory};
 mod deadcode; // the dead-file gate (plan v2.35, 5B): the states `[deadcode] block` fails on
 pub use deadcode::{BLOCKABLE, DeadcodeCfg};
 mod ui; // the console-language selector (plan v2.29 step 9, O61) — never a knob

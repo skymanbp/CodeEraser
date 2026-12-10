@@ -581,7 +581,7 @@ code  = 1 private &gt; 2 restricted &gt; 3 reexported &gt; 0 public</pre>
   <pre>R     = ⋃ names(before) \ ⋃ alive(after)      (structural positions only; keys, never text)
 row   = [kind, marks, names]                  kind ∈ {0 bracketed, 1 bare, 2 prose}
 site  <span class="op">⇔</span> names ≥ 1 ∧ (kind ≠ 2 ∨ marks ≥ 1)    (the conjunction, read per sentence)
-over  <span class="op">⇔</span> budget declared ∧ |sites| &gt; budget     (spoken at [tombstone] tier; ships observe)</pre>
+over  <span class="op">⇔</span> budget declared ∧ |sites| &gt; budget     (spoken at [tombstone] tier; ships deny, budget 0)</pre>
   <details class="more"><summary>Derivation and constants</summary><p class="note">A name is what a text <em>declares</em>: an identifier outside comments and
   literals, a unit name, a heading, a list lead; an inline code span only mentions, keeping a name alive. Rust sends three
   integers per added surface; Haskell seats the sites and judges the budget. A changelog-role document is exempt whole, by path convention,

@@ -79,3 +79,18 @@ pub fn lines_of(p: &Placed) -> std::ops::RangeInclusive<usize> {
     let last = (p.line_end.max(p.line) as usize).saturating_sub(1);
     first..=last
 }
+/// The flow judgment as kinds 1 and 2 read it; an unavailable one is
+/// counted, with its first reason.
+pub(super) fn read(
+    flow: Option<Result<Findings, String>>,
+    out: &mut super::Measured,
+) -> Option<Findings> {
+    match flow? {
+        Ok(found) => Some(found),
+        Err(why) => {
+            out.flow_unread += 1;
+            out.flow_why.get_or_insert(why);
+            None
+        }
+    }
+}

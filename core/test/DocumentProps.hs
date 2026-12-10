@@ -11,10 +11,10 @@
 -- measure, what sorts by a path sorts by its rank, and the same
 -- request assembles to the same bytes; the contract refuses by name;
 -- past the cap the empty document is answered with its reason; the
--- definition package carries the catalogue and its digest moves with
--- it.
+-- package carries the catalogue and its digest moves with it.
 module DocumentProps (battery) where
 
+import CE.Cancel.Factory (factory)
 import CE.Document (catalogue, emptyOf, families, respond)
 import CE.Document.Contract (DocFamily (..), docRowCap, nameOf)
 import CE.Lang (digestOf, pack)
@@ -216,7 +216,7 @@ catalogued :: Bool
 catalogued =
   at package "document" == Just catalogue
     && at package "resolve" == Just ResolveTables.table
-    && at package "limits" == Just limits
+    && (at package "limits", at package "factory") == (Just limits, Just factory)
     && path ["tombstone", "kind_names"] package == Just (toJSON kindNames)
     && dropDocument package == pack
     && tablesDigest == digestOf package
@@ -242,7 +242,7 @@ catalogued =
   -- the package less what CE.Tables adds to the language pack: the
   -- three keys and the tombstone table's kind names
   dropDocument v = case v of
-    Object o -> Object (KM.mapWithKey dropKinds (KM.delete "limits" (KM.delete "resolve" (KM.delete "document" o))))
+    Object o -> Object (KM.mapWithKey dropKinds (foldr KM.delete o ["factory", "limits", "resolve", "document"]))
     _ -> v
   dropKinds "tombstone" (Object t) = Object (KM.delete "kind_names" t)
   dropKinds _ t = t

@@ -13,8 +13,13 @@
 /// `inverse`, `shell`, `over`) or `judged.degraded`, `degraded_pairs` /
 /// `unparsed` / `flow_unread` when any, `mode`, `file`, `applied` —
 /// and the audit lines' `cancel` object of the same shape (plus
-/// `unread_pairs`); both only once `[cancel] tier` is declared, so a
-/// repository without the table writes the lines it wrote at 0.15.0.
+/// `unread_pairs`). Step 7 (additive, the version unreleased): each kind
+/// judges at its own tier, the factory value unless declared, so the
+/// lines land wherever a kind is on — `judged` adds `overWarn` and
+/// `overDeny` (the core's tier-group conditions), the line and the
+/// object add `tiers` (each kind that is on, by name), and `mode` is the
+/// strongest of them; with every kind off (`[cancel] tier = "off"`) a
+/// repository writes the lines it wrote at 0.15.0.
 ///
 /// 0.15.0 (plan v2.36 step 2) adds the `instruct` event, the
 /// UserPromptSubmit leg (guard/prompt.rs): integers only — `names`

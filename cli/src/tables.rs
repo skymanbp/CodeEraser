@@ -29,8 +29,8 @@ mod pack;
 
 pub use limits::{CandidateLimits, CloneLimits, DedupLimits, DocdupLimits, Limits, SimilarLimits};
 pub use pack::{
-    ByLang, Calls, Compdb, Docdup, Flags, Fourclass, Keys, KindRow, Ladder, LangRow, Languages,
-    Pack, Protocol, Tables, Tombstone, Walk,
+    ByLang, Calls, CancelFactory, Compdb, Docdup, Factory, Flags, Fourclass, Keys, KindRow, Ladder,
+    LangRow, Languages, Pack, Protocol, Tables, Tombstone, TombstoneFactory, Walk,
 };
 
 use std::path::{Path, PathBuf};

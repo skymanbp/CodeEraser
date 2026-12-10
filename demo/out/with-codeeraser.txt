@@ -22,7 +22,7 @@ $ Write web/api.ts
 ✗ PreToolUse deny — ce: content for <work>/web/api.ts duplicates 1 indexed region(s): web/format.ts:4-15 (114 tokens). Reuse the existing implementation instead of re-writing it. Moving it? Trim the source region first: the probe verifies against the current tree, and the same write then passes.
 session over: 5 of 7 writes landed
 $ Stop hook → ce audit --hook
-✗ Stop block — ce audit: this session's edits leave 2 duplicate block(s) touching changed files (net +105 LOC): invoicer/report.py:18-25 <-> invoicer/report.py:43-50 (61 tokens); invoicer/report.py:28-31 <-> invoicer/report.py:52-55 (55 tokens) — deduplicate before stopping.
+✗ Stop block — ce audit: this session's edits leave 2 duplicate block(s) touching changed files (net +105 LOC): invoicer/report.py:18-25 <-> invoicer/report.py:43-50 (61 tokens); invoicer/report.py:28-31 <-> invoicer/report.py:52-55 (55 tokens) — deduplicate before stopping. ce audit: 7 write(s) probed since the last stop, 2 refused; at this stop 2 duplicate block(s), 0 tombstone site(s), 0 cancel site(s) (see .ce/observe.ndjson)
 agent> The Stop audit named two duplicate blocks — reuse the rows and footer already there.
 $ Write invoicer/report.py
 ✓ landed (the guard had nothing to say)

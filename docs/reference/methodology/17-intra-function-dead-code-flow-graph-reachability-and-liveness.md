@@ -155,12 +155,12 @@ findings through each side's legend and subtracts
 [proto.rs:42](../../../cli/src/daemon/proto.rs#L42)). The subtraction is the guard's usual
 novelty, applied to findings: a multiset difference keyed on (unit name, kind, variable name),
 the line left out so a finding the edit merely moves is not this write's doing
-([flow.rs:183-187](../../../cli/src/guard/flow.rs#L183)). The class's condition is a
+([flow.rs:184-188](../../../cli/src/guard/flow.rs#L184)). The class's condition is a
 novel finding the core judged — a non-advisory kind in a judged language, the finding row's sixth column — and the feed's `novel` counts those
 kinds only: an unused parameter the write brings shows in `kinds`, never in `novel`. The class
 speaks at its own tier,
 `[flow] tier`, shipped at observe, and never on a degraded side — a side the daemon could not
-judge is named in the line, never a decision ([flow.rs:173](../../../cli/src/guard/flow.rs#L173),
+judge is named in the line, never a decision ([flow.rs:174](../../../cli/src/guard/flow.rs#L174),
 [flow.rs:20-25](../../../cli/src/config/flow.rs#L20)). Each side is one question to the daemon, so
 a side the core refuses, even for one unit, is degraded whole and named in the line: the
 drop-and-ask-again of §1 is the batch road `ce flow` walks, and the hook keeps a write's cost to

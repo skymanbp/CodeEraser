@@ -16,7 +16,9 @@ import GHC.Generics (Generic)
 -- literal that is a whole statement), kind 4's stub statements
 -- (`[class, node kind, operand, head]`) and its fixed signatures
 -- (`[holder kind, position, word]`) and its constructors (`[unit kind,
--- position, word]`); kinds 1-3's shapes.
+-- position, word]`), and whether the grammar gives an empty unit no
+-- body at all (`empty_body_absent`, plan v2.36 step 7); kinds 1-3's
+-- shapes.
 data CancelSpec = CancelSpec
   { caInertString :: [(String, String)]
   , caStubStatements :: [(String, String, String, String)]
@@ -28,6 +30,7 @@ data CancelSpec = CancelSpec
   , caGuards :: [(String, String, String)]
   , caJumpBeforeRun :: Bool
   , caRedefinition :: Bool
+  , caEmptyBodyAbsent :: Bool
   , caLists :: [String]
   , caDecorators :: [String]
   , caAdditive :: [(String, String, String, String, String)]

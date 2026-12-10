@@ -48,9 +48,10 @@ pub(super) struct Leg {
     /// The feed object (tombstone::feed_json without the per-edit keys).
     pub feed: serde_json::Value,
     pub judged: Judgment,
-    /// The class's own tier, as declared or the route default.
+    /// The class's own tier, as declared or the factory value.
     pub tier: String,
-    pub budget: Option<u32>,
+    /// The budget, as declared or the factory value.
+    pub budget: u32,
     /// The first judged sites.
     pub shown: Vec<Row>,
     pub erased: usize,
@@ -73,6 +74,23 @@ impl Leg {
             && self.tier == "deny"
             && self.judged.as_ref().is_ok_and(|j| j.over)
     }
+
+    /// The leg's row in the audit document: [state, sites, label, prose,
+    /// erased, budget, tier, over, unread, bounded] — state 1 judged, 2
+    /// degraded.
+    pub fn row(&self) -> Vec<usize> {
+        let tier = crate::config::TIERS.iter().position(|x| *x == self.tier);
+        let tail = [self.erased, self.budget as usize, tier.unwrap_or(0)];
+        let (state, counts, over) = match &self.judged {
+            Ok(j) => (1, [j.sites.len(), j.label, j.prose], j.over),
+            Err(_) => (2, [0; 3], false),
+        };
+        let mut row = vec![state];
+        row.extend(counts);
+        row.extend(tail);
+        row.extend([usize::from(over), self.unread, self.bounded]);
+        row
+    }
 }
 
 /// The leg as the audit runs it, in the clone verdict's stance: no
@@ -80,8 +98,8 @@ impl Leg {
 /// spawn (nothing changed erases nothing, so a message alone binds
 /// nothing); a changeset with no candidate row is judged without a
 /// request (the core would answer the same zeros). `[tombstone]`'s
-/// four keys come from the audit's one config load (None = a broken
-/// or absent ce.toml: nothing declared, observe); `link` = the audit's
+/// keys come from the audit's one config load (None = a ce.toml that
+/// did not read: the silent tier, arming nothing); `link` = the audit's
 /// core link, opened once for both verdicts (None = no core: the
 /// judgment is degraded by name).
 pub(super) fn leg(
@@ -99,10 +117,10 @@ pub(super) fn leg(
         (false, None) => return None,
     };
     let (f, live) = measured(root, loaded, set, cfg, &policy);
-    let budget = cfg.and_then(|c| c.tombstone.budget);
+    let budget = cfg.map_or(0, |c| c.tombstone.budget());
     let judged = match (f.rows.is_empty(), link) {
         (true, _) => Ok(Judged::default()),
-        (false, Some(l)) => wire::judge(l, &f, budget),
+        (false, Some(l)) => wire::judge(l, &f, Some(budget)),
         (false, None) => Err("core unavailable".into()),
     };
     let mut feed = tombstone::feed_json(&f, None, &judged);
@@ -120,7 +138,7 @@ pub(super) fn leg(
     Some(Leg {
         feed,
         judged,
-        tier: cfg.map_or("observe", |c| c.tombstone.tier()).to_string(),
+        tier: (cfg.map_or(crate::config::SILENT_TIER, |c| c.tombstone.tier())).to_string(),
         budget,
         shown,
         erased: f.erased.len(),

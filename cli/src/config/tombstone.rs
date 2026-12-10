@@ -4,13 +4,14 @@
 //!
 //! - `tier` — the class's OWN hook tier. `[guard] mode` does not reach
 //!   it: a class with a key of its own decides at that key (the graded
-//!   zone's precedent, `zone_tiers`), and this class ships at observe
-//!   until docs/FPR-TOMBSTONE.md argues a promotion — §4.2's route
-//!   discipline, spelled as the default here.
+//!   zone's precedent, `zone_tiers`). Undeclared, the core's factory
+//!   value (CE.Cancel.Factory, the package's `factory`): `deny` since
+//!   plan v2.36 step 7, argued in docs/FPR-TOMBSTONE.md. The one-line
+//!   way back is `tier = "observe"`: measured and recorded, silent.
 //! - `budget` — sites one changeset may carry before the class's
 //!   condition holds (`sites > budget`, judged in the core over
-//!   tombstone/2). Absent = the condition is never evaluated and the
-//!   class is feed-only — `[dedup] budget`'s precedent.
+//!   tombstone/2). Undeclared, the factory value 0 — whether or not
+//!   the tier is declared.
 //! - `ledger` — files declared to hold the changelog role (the exclude
 //!   list's dialect): exempt whole, counted `declared` — the backstop
 //!   the 2026-09-04 ruling gave the segment witness.
@@ -27,9 +28,6 @@
 //! `[guard] mode` already does.
 
 use serde::{Deserialize, Serialize};
-
-/// The class's route default (§4.2: no FPR record, no promotion).
-pub const TOMBSTONE_DEFAULT: &str = "observe";
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -50,10 +48,15 @@ impl TombstoneCfg {
         super::tier::tier_fault("[tombstone]", self.tier.as_deref())
     }
 
-    /// The class's tier — declared, or the route default. Valid by
+    /// The class's tier — declared, or the factory value. Valid by
     /// load (`fault`), so a bare read.
     pub fn tier(&self) -> &str {
-        self.tier.as_deref().unwrap_or(TOMBSTONE_DEFAULT)
+        (self.tier.as_deref()).unwrap_or(factory().tier)
+    }
+
+    /// The class's budget — declared, or the factory value.
+    pub fn budget(&self) -> u32 {
+        self.budget.unwrap_or(factory().budget)
     }
 
     /// Whether the prompt leg reads prompts — declared, or true.
@@ -62,15 +65,21 @@ impl TombstoneCfg {
     }
 
     /// The table as the class judges it when nothing is declared: the
-    /// default tier spelled out is silence to the digest (the
-    /// `TrendCfg::core` precedent for a knob with a live default).
+    /// factory tier and budget spelled out are silence to the digest
+    /// (the `TrendCfg::core` precedent for a knob with a live default).
     pub(crate) fn effective() -> Self {
         Self {
-            tier: Some(TOMBSTONE_DEFAULT.to_string()),
+            tier: Some(factory().tier.to_string()),
+            budget: Some(factory().budget),
             instructions: Some(true),
             ..Self::default()
         }
     }
+}
+
+/// The class's factory row (the core's, read off the package).
+pub fn factory() -> &'static crate::tables::TombstoneFactory {
+    &crate::tables::get().factory.tombstone
 }
 
 #[cfg(test)]

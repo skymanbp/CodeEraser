@@ -39,10 +39,11 @@ battery =
     , "switched, overridden and inverse rows meet their floors"
     , "a mixed request names its sites and counts each kind"
     , "without a budget there is no condition; the boundary is strict"
+    , "the budget is judged per tier group; a warn kind never helps a block"
     , "an over-cap request degrades to an empty table, condition unevaluated"
     , "every refusal names its offender"
     ]
-    [commentedFloors, shellFloors, stepSixFloors, mixed, budgets, degradedFace, refusals]
+    [commentedFloors, shellFloors, stepSixFloors, mixed, budgets, tierGroups, degradedFace, refusals]
 
 commentedFloors :: Bool
 commentedFloors =
@@ -91,6 +92,25 @@ budgets =
   rows = rowsOf "0,9,2,0,4 4,9,2,1,0"
   over r = fieldsOf respond r ["over", "knobs"]
 
+-- | Plan v2.36 step 7: knob k + 1 is kind k's tier (0 observe, 1 warn,
+-- 2 ask, 3 deny). Three sites, kinds 0, 2 and 4, budget 1: all three at
+-- deny, or kinds 0 and 2 at deny and kind 4 with no knob, block; kinds 2
+-- and 4 at warn leave the deny group one site, within the budget, while
+-- the warn group's three exceed it; every kind at observe, or kinds
+-- with no knob, count in `over` alone.
+-- One line per request: the tier knobs, then `=` and the expected
+-- over / overWarn / overDeny as T or F.
+tierGroups :: Bool
+tierGroups = all held (lines table)
+ where
+  table = "1,3 3,3 5,3 = TTT\n1,3 3,1 5,1 = TTF\n1,0 3,0 5,0 = TFF\n1,3 3,3 = TTT\n1,3 = TFF"
+  held line = case break (== "=") (words line) of
+    (knobs, ["=", want]) -> groups (rowsOf (unwords knobs)) == Just [Just (Bool (c == 'T')) | c <- want]
+    _ -> False
+  rows = rowsOf "0,9,2,0,4 2,3,1,1,0 4,9,2,1,0"
+  groups :: [[Integer]] -> Maybe [Maybe Value]
+  groups ts = fieldsOf respond (setKey "knobs" (toJSON ([0, 1] : ts)) (req rows)) ["over", "overWarn", "overDeny"]
+
 -- | One row past the cap: the reason named, no site, zero per kind,
 -- the condition unevaluated even under a budget of zero.
 degradedFace :: Bool
@@ -134,5 +154,6 @@ refusals = all refused (lines table)
     \4,9,2,1,1 | row 0: a body row carries no fixed signature\n\
     \4,9,2,2,0 | row 0: a hollowed body has at most one statement\n\
     \0,9,2,0 | row 0: malformed row (need [kind,tokens,old,new,extra])\n\
-    \knob 1,5 | knob 0: unknown knob code\n\
+    \knob 6,1 | knob 0: unknown knob code\n\
+    \knob 1,4 | knob 0: tier knob outside 0..3\n\
     \knob 0,-1 | knob 0: negative knob value"

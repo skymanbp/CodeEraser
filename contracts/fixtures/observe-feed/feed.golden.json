@@ -31,7 +31,7 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
@@ -90,7 +90,7 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
@@ -151,7 +151,7 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
@@ -213,7 +213,7 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
@@ -275,7 +275,7 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
@@ -293,7 +293,7 @@
     "ts_ms": 0
   },
   {
-    "decision": "observe",
+    "decision": "deny",
     "degraded": false,
     "elapsed_ms": 0,
     "event": "probe",
@@ -306,7 +306,7 @@
     "ts_ms": 0
   },
   {
-    "applied": true,
+    "applied": false,
     "erased": 11,
     "erased_hashes": [
       8095481971928999360,
@@ -326,14 +326,14 @@
     "file": "<file>",
     "judged": {
       "label": 1,
-      "over": false,
+      "over": true,
       "prose": 1,
       "sites": [
         "a.rs:2 bare",
         "a.rs:1 prose"
       ]
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 2,
     "schema": "ce.observe/0.16.0",
@@ -378,6 +378,24 @@
     "ts_ms": 0
   },
   {
+    "cancel": {
+      "judged": {
+        "commented": 0,
+        "inverse": 0,
+        "over": false,
+        "overDeny": false,
+        "overWarn": false,
+        "overridden": 0,
+        "shell": 0,
+        "sites": [],
+        "switched": 0
+      },
+      "rows": 0,
+      "tiers": {
+        "commented": "deny",
+        "overridden": "deny"
+      }
+    },
     "changed_files": 1,
     "degraded": false,
     "dup_blocks": 1,
@@ -422,6 +440,24 @@
     "ts_ms": 0
   },
   {
+    "cancel": {
+      "judged": {
+        "commented": 0,
+        "inverse": 0,
+        "over": false,
+        "overDeny": false,
+        "overWarn": false,
+        "overridden": 0,
+        "shell": 0,
+        "sites": [],
+        "switched": 0
+      },
+      "rows": 0,
+      "tiers": {
+        "commented": "deny",
+        "overridden": "deny"
+      }
+    },
     "changed_files": 1,
     "degraded": false,
     "dup_blocks": 1,
@@ -457,6 +493,24 @@
     "ts_ms": 0
   },
   {
+    "cancel": {
+      "judged": {
+        "commented": 0,
+        "inverse": 0,
+        "over": false,
+        "overDeny": false,
+        "overWarn": false,
+        "overridden": 0,
+        "shell": 0,
+        "sites": [],
+        "switched": 0
+      },
+      "rows": 0,
+      "tiers": {
+        "commented": "deny",
+        "overridden": "deny"
+      }
+    },
     "changed_files": 2,
     "degraded": false,
     "dup_blocks": 0,
@@ -482,7 +536,7 @@
       "exempt": [],
       "judged": {
         "label": 0,
-        "over": false,
+        "over": true,
         "prose": 1,
         "sites": [
           "COMMIT_EDITMSG:3 prose"
@@ -528,7 +582,7 @@
     "wide": []
   },
   {
-    "decision": "observe",
+    "decision": "warn",
     "degraded": false,
     "elapsed_ms": 0,
     "event": "probe",
@@ -557,11 +611,11 @@
         "notes.md:3 prose"
       ]
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 1,
     "schema": "ce.observe/0.16.0",
-    "session_erased": 5,
+    "session_erased": 0,
     "session_id": "t",
     "tool_use_id": "t",
     "ts_ms": 0
@@ -601,11 +655,11 @@
       "prose": 0,
       "sites": []
     },
-    "mode": "observe",
+    "mode": "deny",
     "rev": 3,
     "rows": 0,
     "schema": "ce.observe/0.16.0",
-    "session_erased": 5,
+    "session_erased": 0,
     "session_id": "t",
     "tool_use_id": "t",
     "ts_ms": 0

@@ -48,21 +48,24 @@
 //! at all — the shipped-default repo keeps the bytes it had before
 //! the fence existed (K11).
 
-use super::{Config, FlowCfg, GraphCfg, TombstoneCfg, TrendCfg};
+use super::{CancelCfg, Config, FlowCfg, GraphCfg, TombstoneCfg, TrendCfg};
 use serde_json::{Map, Value};
 
 /// The shipped defaults as they are JUDGED: every optional score /
 /// trend / graph knob carries the constant the core uses when the
 /// row is absent (`score::knobs::core_defaults`, pinned live against
-/// the core's echo), the tombstone and flow tiers their route
-/// defaults, so
-/// "declared at the default" and "undeclared" serialize to the same
-/// leaf.
-fn effective_default() -> Config {
+/// the core's echo), the tombstone class's factory tier and budget and
+/// the cancel class's (the core's factory table, plan v2.36 step 7), the
+/// flow tier its route default, so "declared at the default" and
+/// "undeclared" serialize to the same leaf. `cfg` is the declared config:
+/// whether a cancel kind's factory tier is the default depends on
+/// whether a class `tier` was declared (CancelCfg::effective).
+fn effective_default(cfg: &Config) -> Config {
     Config {
         score: crate::score::knobs::core_defaults(),
         trend: TrendCfg::core(),
         tombstone: TombstoneCfg::effective(),
+        cancel: CancelCfg::effective(&cfg.cancel),
         flow: FlowCfg {
             tier: Some(super::FLOW_DEFAULT.into()),
         },
@@ -103,7 +106,7 @@ pub fn canonical(cfg: &Config) -> Value {
             }
         }
     }
-    let mut shipped = serde_json::to_value(effective_default()).expect("Config serializes");
+    let mut shipped = serde_json::to_value(effective_default(cfg)).expect("Config serializes");
     shipped["score"]["weights"] = shipped_weights(cfg);
     prune(declared, Some(&shipped)).unwrap_or(Value::Object(Map::new()))
 }
@@ -118,7 +121,7 @@ fn shipped_weights(cfg: &Config) -> Value {
     let weight = cfg
         .score
         .default_weight
-        .or(effective_default().score.default_weight)
+        .or(effective_default(cfg).score.default_weight)
         .expect("core default weight");
     let opt_in = crate::tables::get().limits.score_opt_in;
     Value::Object(

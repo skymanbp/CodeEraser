@@ -20,7 +20,7 @@ import ReferenceFlowGen (G, rand)
 requests5 :: String -> [Value]
 requests5 fam
   | fam == "guard" = seededBy 6151 29 guard <> [cancelSaid k | k <- [0 .. 4]]
-  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2]
+  | otherwise = seededBy 6151 29 audit <> map (warned 0) [1, 2, 3] <> [warned 1 1] <> map cancelled [0, 1, 2] <> map stopped [0 .. 3]
 
 -- | A guard request whose cancel rule speaks for kind `k`, two sites
 -- shown, its places in the optional `cancel_places` table.
@@ -45,6 +45,26 @@ cancelled v =
     0 -> [1, 5, 1, 1, 1, 1, 1, 0, 3, 1, 0, 0]
     1 -> [1, 2, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
     _ -> [2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0]
+
+-- | The Stop face's voice (plan v2.36 step 7): the summary alone (`v`
+-- 0), an all-zero summary that says nothing (1), the cancel leg's warn
+-- group speaking — kind 0 at deny short of a block, kind 2 at warn —
+-- beside the summary (2), and the deny group blocking with the summary
+-- riding the reason (3).
+stopped :: Integer -> Value
+stopped v = staged 0 2 ([("stop", [summary]), ("tomb", []), ("places", [])] <> legs)
+ where
+  shown = [[0, 2, 0], [1, 5, 2]]
+  summary = case v of
+    0 -> [3, 1, 0]
+    1 -> [0, 0, 0]
+    _ -> [2, 0, 1]
+  -- kind 0 at deny, kind 2 at warn (2) or deny (3); overWarn, overDeny
+  legs = case v of
+    2 -> judged 1 [3, 4, 1, 4, 4, 1, 0]
+    3 -> judged 0 [3, 4, 3, 4, 4, 1, 1]
+    _ -> []
+  judged over tiers = [("cancel", [[1, 2, 1, 0, 1, 0, 0, over, 3, 1, 0, 0]]), ("cancel_tiers", [tiers]), ("cancel_places", shown)]
 
 -- | A commitmsg request whose instructed sites warn, one per kind (1
 -- remove, 2 avoid, 3 both): a judged leg under the deny tier, whole,

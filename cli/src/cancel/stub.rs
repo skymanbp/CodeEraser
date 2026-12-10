@@ -176,13 +176,26 @@ pub fn held(body: Node<'_>, src: &[u8], stmt: &[u8]) -> bool {
         .any(|n| super::commented::fold(crate::scan::ast::text(n, src)) == want)
 }
 
+/// A unit's body as kind 4 reads it: `Some(Some(body))` the body field;
+/// `Some(None)` a unit the grammar leaves without one because it is
+/// empty (the table's `empty_body_absent`, plan v2.36 step 7 — the unit
+/// reads as zero statements); None a unit with no body to read.
+pub fn body<'t>(unit: Node<'t>, table: &CancelSpec) -> Option<Option<Node<'t>>> {
+    match unit.child_by_field_name("body") {
+        Some(b) => Some(Some(b)),
+        None => table.empty_body_absent.then_some(None),
+    }
+}
+
 /// Ruling L5 of step 7: a unit whose body holds a comment that none of
 /// the change's kind-0 candidates (their after lines, `commented`)
 /// stands in: the author saying why the body is empty. A candidate
 /// inside the unit's span means the comment is the old body, and the
-/// unit is read. The caller asks only of a body with no statement.
-pub fn explained(unit: Node<'_>, lang: Lang, commented: &[usize]) -> bool {
-    let Some(body) = unit.child_by_field_name("body") else {
+/// unit is read. The caller asks only of a body with no statement; a
+/// unit with no body field (`body`'s `Some(None)`) holds its comments
+/// directly under it.
+pub fn explained(unit: Node<'_>, lang: Lang, commented: &[usize], table: &CancelSpec) -> bool {
+    let Some(body) = body(unit, table) else {
         return false;
     };
     let span = unit.start_position().row + 1..=unit.end_position().row + 1;
@@ -190,7 +203,10 @@ pub fn explained(unit: Node<'_>, lang: Lang, commented: &[usize]) -> bool {
         return false;
     }
     let comments = crate::scan::spec::spec(lang).comment_kinds;
-    let all = crate::scan::ast::preorder(body, |_| true, crate::scan::ast::children);
+    let all = match body {
+        Some(b) => crate::scan::ast::preorder(b, |_| true, crate::scan::ast::children),
+        None => crate::scan::ast::children(unit),
+    };
     all.into_iter().any(|n| comments.contains(&n.kind()))
 }
 

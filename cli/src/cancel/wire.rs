@@ -6,6 +6,7 @@
 //! shared with tombstone/2). Every failure is a NAMED non-judgment,
 //! never conflated with "no sites" (A9f).
 
+use super::leg::Armed;
 use super::{KIND_COMMENTED, KIND_SHELL, Measured};
 use crate::corelink::Link;
 use crate::corelink::judged;
@@ -21,7 +22,10 @@ pub const FAMILY: (&str, &str) = (CAP, KIND);
 pub type WireRow = [u64; 5];
 
 /// The core's judgment of one measurement: the site rows by index, the
-/// site count of each kind, whether the declared budget is exceeded.
+/// site count of each kind, whether the budget is exceeded by every site
+/// (`over`), by the sites of the kinds at warn or above (`over_warn`) and
+/// by those of the deny kinds (`over_deny`) — the tier groups' conditions
+/// (plan v2.36 step 7, CE.Cancel).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Judged {
     pub sites: Vec<usize>,
@@ -31,6 +35,8 @@ pub struct Judged {
     pub inverse: usize,
     pub shell: usize,
     pub over: bool,
+    pub over_warn: bool,
+    pub over_deny: bool,
 }
 
 impl Judged {
@@ -56,15 +62,17 @@ pub fn rows(m: &Measured) -> Vec<WireRow> {
 }
 
 /// One request over a link past its handshake, behind the capability
-/// gate (a core without the family is skew, corelink::skew, named).
-pub fn ask(link: &mut Link, rows: &[WireRow], budget: Option<u32>) -> Result<Value, String> {
-    let body = judged::budget_body(rows, budget);
+/// gate (a core without the family is skew, corelink::skew, named): the
+/// rows, the budget and each kind's tier knob (leg::Armed::knobs).
+pub fn ask(link: &mut Link, rows: &[WireRow], armed: &Armed) -> Result<Value, String> {
+    let body = judged::tiered_body(rows, Some(armed.budget), &armed.knobs());
     Ok(judged::ask(link, CAP, KIND, body)?)
 }
 
 /// The reply, consumed: a degraded reply is a named non-judgment; a site
 /// table outside the rows sent, per-kind counts that disagree with the
-/// kinds of the sites, or an `over` that is no boolean are wire skew.
+/// kinds of the sites, or an `over` / `overWarn` / `overDeny` that is no
+/// boolean are wire skew.
 pub fn consume(reply: &Value, sent: &[WireRow]) -> Result<Judged, String> {
     judged::degraded(reply)?;
     let sites = judged::sites(reply, sent.len())?;
@@ -81,6 +89,8 @@ pub fn consume(reply: &Value, sent: &[WireRow]) -> Result<Judged, String> {
         inverse: judged::count(reply, "inverse")?,
         shell: judged::count(reply, "shell")?,
         over: judged::flag(reply, "over")?,
+        over_warn: judged::flag(reply, "overWarn")?,
+        over_deny: judged::flag(reply, "overDeny")?,
         sites: Vec::new(),
     };
     if judged.by_kind().iter().any(|&(kind, n)| n != of(kind)) {
@@ -90,9 +100,9 @@ pub fn consume(reply: &Value, sent: &[WireRow]) -> Result<Judged, String> {
 }
 
 /// The whole leg over one link: rows sent, reply consumed.
-pub fn judge(link: &mut Link, m: &Measured, budget: Option<u32>) -> Result<Judged, String> {
+pub fn judge(link: &mut Link, m: &Measured, armed: &Armed) -> Result<Judged, String> {
     let rows = rows(m);
-    consume(&ask(link, &rows, budget)?, &rows)
+    consume(&ask(link, &rows, armed)?, &rows)
 }
 
 #[cfg(test)]

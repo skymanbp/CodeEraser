@@ -15,7 +15,7 @@
 
 use super::envelope::Envelope;
 use super::speech::Said;
-use crate::config::{Config, FLOW_DEFAULT};
+use crate::config::{Config, SILENT_TIER};
 use crate::daemon::client;
 use crate::daemon::proto::{FlowTables, Request};
 use crate::flow::lower::{Lowered, lower_file};
@@ -110,7 +110,7 @@ pub(super) fn observe(env: &Envelope, cfg: Option<&Config>, s: &Sides) -> Option
     // a judged language and a kind that is not advisory), at a tier
     // that speaks
     let refs: Vec<&Placed> = novel.iter().collect();
-    let speak = (tier != FLOW_DEFAULT)
+    let speak = (tier != SILENT_TIER)
         .then(|| sentence(file, &refs))
         .flatten()
         .map(|s| (tier, s));
@@ -169,9 +169,10 @@ fn placed(root: &Path, file: &Lowered) -> Result<Vec<Placed>, String> {
     Ok(out)
 }
 
-/// The class's tier as declared (valid by load), or the route default.
+/// The class's tier as declared or its route default (valid by load);
+/// the silent tier when the config did not read.
 fn tier(cfg: Option<&Config>) -> &'static str {
-    crate::config::static_tier(cfg.map_or(FLOW_DEFAULT, |c| c.flow.tier()), FLOW_DEFAULT)
+    crate::config::static_tier(cfg.map_or(SILENT_TIER, |c| c.flow.tier()), SILENT_TIER)
 }
 
 /// A finding's identity across the two sides of one write: `(unit

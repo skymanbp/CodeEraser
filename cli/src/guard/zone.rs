@@ -182,11 +182,12 @@ pub fn fenced(root: &Path, cfg: Config) -> (Config, Fence) {
 /// The budget inputs at their shipped values; everything else as
 /// declared. The tombstone table's ledger and terms are budget inputs
 /// too (a drifted ledger could exempt the very file being written);
-/// its tier stays declared, as `[guard] mode` does, and so does its
-/// BUDGET: the shipped one is absent, which evaluates no condition at
-/// all, so a drift that dropped the declared budget would have
-/// switched the class off — the fence's strict side is the declared
-/// number (codex review 2026-09-04).
+/// its tier stays declared, as `[guard] mode` does. Its BUDGET goes back
+/// to the shipped one too: since plan v2.36 step 7 that is the factory
+/// 0, the strictest number there is, so a drift can no longer switch the
+/// class off by dropping the declared budget (the codex review of
+/// 2026-09-04 kept the declared one only because the shipped one was
+/// absent, which evaluated no condition at all).
 fn shipped_budgets(mut cfg: Config) -> Config {
     let shipped = Config::default();
     cfg.thresholds = shipped.thresholds;
@@ -194,7 +195,6 @@ fn shipped_budgets(mut cfg: Config) -> Config {
     cfg.rules = shipped.rules;
     cfg.tombstone = crate::config::TombstoneCfg {
         tier: cfg.tombstone.tier.take(),
-        budget: cfg.tombstone.budget,
         ..shipped.tombstone
     };
     cfg

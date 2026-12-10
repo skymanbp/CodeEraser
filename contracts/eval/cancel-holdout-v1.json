@@ -1311,6 +1311,34 @@
       "kinds": [
         4
       ]
+    },
+    {
+      "slice": 1,
+      "tag": "s7k1",
+      "sites": 8
+    },
+    {
+      "slice": 2,
+      "tag": "s7k2",
+      "sites": 2
+    },
+    {
+      "slice": 3,
+      "tag": "s7k3",
+      "sites": 10
+    },
+    {
+      "slice": 4,
+      "tag": "s7k4",
+      "sites": 66
+    },
+    {
+      "slice": 5,
+      "tag": "s7k5",
+      "sites": 1,
+      "kinds": [
+        4
+      ]
     }
   ],
   "record": {

@@ -43,9 +43,11 @@ pub(super) struct AuditEvent<'a> {
     pub flow: Option<serde_json::Value>,
     /// WRITER CONTRACT — OPTIONAL, additive (0.16.0): the cancel class's
     /// object on every audit line (audit/cancel.rs) — `rows`, `judged`
-    /// (`sites`, `commented`, `shell`, `over`) or `judged.degraded`,
+    /// (`sites`, the five kinds' counts, `over`, `overWarn`, `overDeny`)
+    /// or `judged.degraded`, `tiers` (each kind that is on, by name),
     /// `degraded_pairs` / `unparsed` / `unread_pairs` when any; ABSENT
-    /// when `[cancel] tier` is undeclared (the class is off).
+    /// when every kind is off (plan v2.36 step 7: each kind at its own
+    /// tier, the factory value unless declared).
     pub cancel: Option<serde_json::Value>,
     /// WRITER CONTRACT — OPTIONAL, additive: present only on a
     /// stop_audit line whose audit measured NOTHING, where the

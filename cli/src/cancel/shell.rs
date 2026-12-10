@@ -5,7 +5,8 @@
 //! parse error inside it on either side is skipped (counted
 //! `unparsed`);
 //! a body's statements are flow's lowering's top-level statements
-//! (comments are none, an inert string is dropped here), its parameters
+//! (comments are none, an inert string is dropped here; a unit the
+//! grammar leaves bodiless when empty has none, stub::body), its parameters
 //! and reads flow's variable and access rows. No second reader of units
 //! or statements.
 //! - (h) hollowed body: after, zero statements or one stub; before,
@@ -204,7 +205,8 @@ impl Pair<'_, '_> {
     fn excused(&self, after: &[Option<Class>], near: &mut Measured) -> bool {
         let (unit, lang) = (self.a.node, self.lang);
         let made = stub::constructor(unit, self.after.src, lang, self.table);
-        let explained = !made && after.is_empty() && stub::explained(unit, lang, self.commented);
+        let explained =
+            !made && after.is_empty() && stub::explained(unit, lang, self.commented, self.table);
         near.constructor += usize::from(made);
         near.explained += usize::from(explained);
         made || explained || self.raiser_kept(after, near)
@@ -216,7 +218,8 @@ impl Pair<'_, '_> {
         if after != [Some(Class::Raiser)] {
             return false;
         }
-        let spans = statements(self.after, self.a, self.la, self.lang).unwrap_or_default();
+        let spans =
+            statements(self.after, self.a, self.la, (self.lang, self.table)).unwrap_or_default();
         let held = match (spans.first(), self.b.node.child_by_field_name("body")) {
             (Some(&(s, e)), Some(body)) => stub::held(body, self.before.src, &self.after.src[s..e]),
             _ => false,
@@ -249,7 +252,7 @@ pub(super) fn hollow(classes: &[Option<Class>]) -> bool {
 /// The class of each top-level statement of the unit's body: the
 /// lowering's root statements whose node lies inside the body (a
 /// synthetic statement stands at a parameter list or the unit), an inert
-/// string dropped. None when the unit has no body field.
+/// string dropped. None when the unit has no body to read (stub::body).
 pub(super) fn classes(
     side: &Units<'_>,
     view: &View<'_>,
@@ -257,20 +260,24 @@ pub(super) fn classes(
     lang: Lang,
     table: &CancelSpec,
 ) -> Option<Vec<Option<Class>>> {
-    let spans = statements(side, view, unit, lang)?;
+    let spans = statements(side, view, unit, (lang, table))?;
     let of = |bytes| stub::class(side.root, bytes, side.src, table);
     Some(spans.into_iter().map(of).collect())
 }
 
 /// The byte spans of the unit body's top-level statements (as
-/// `classes` reads them); None when the unit has no body field.
+/// `classes` reads them); none for a unit the grammar leaves bodiless
+/// because it is empty (stub::body); None when the unit has no body to
+/// read.
 fn statements(
     side: &Units<'_>,
     view: &View<'_>,
     unit: &Unit,
-    lang: Lang,
+    (lang, table): (Lang, &CancelSpec),
 ) -> Option<Vec<(usize, usize)>> {
-    let body = view.node.child_by_field_name("body")?;
+    let Some(body) = stub::body(view.node, table)? else {
+        return Some(Vec::new());
+    };
     let inside = |&(s, e): &(usize, usize)| body.start_byte() <= s && e <= body.end_byte();
     let roots = unit.stmts.iter().zip(&unit.legend.stmt_bytes);
     let spans = roots

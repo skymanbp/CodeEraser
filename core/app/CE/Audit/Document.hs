@@ -47,7 +47,13 @@ doc = spoken T.catalogue lines' (const blocked) (docFamily "audit" "" statement 
 -- `cancel_error`), sites, then the site count of each kind in CE.Cancel's
 -- kindNames order (commented, switched, overridden, inverse, shell),
 -- budget, tier, over, unread pairs, bounded pairs] with the shown
--- `cancel_places` [i, line, kind], whose files ride the `places` range.
+-- `cancel_places` [i, line, kind], whose files ride the `places` range;
+-- `cancel_tiers` (plan v2.36 step 7, optional) each kind's tier in
+-- kindNames order (0 observe, 1 warn, 2 ask, 3 deny, 4 off) and the
+-- core's tier-group conditions [overWarn, overDeny] (CE.Cancel) — with
+-- it the leg blocks on overDeny and speaks the warn group's kinds;
+-- `stop` (step 7, optional, the Stop face) the session's summary since
+-- its previous Stop [writes probed, writes refused, duplicate blocks].
 statement :: String
 statement =
   "range blocks\nrange places\nrange errors\n\
@@ -58,12 +64,13 @@ statement =
   \rows instructed 3 judged - - -\noptional instructed\n\
   \rows cancel 12 judged - - - - - - - - - - - -\nrows cancel_places 3 judged places - -\n\
   \optional cancel cancel_places\nref cancel_error\n\
+  \rows cancel_tiers 7 judged - - - - - - -\nrows stop 3 judged - - -\noptional cancel_tiers stop\n\
   \ref block_a blocks\nref block_b blocks\nref place_file places\nref error errors\nref mount\nref message\n"
 
 checked :: DocReq -> Maybe String
 checked req =
   asum
-    [ asum [single req t | t <- ["net", "dups", "tomb", "instructed", "cancel"]]
+    [ asum [single req t | t <- ["net", "dups", "tomb", "instructed", "cancel", "cancel_tiers", "stop"]]
     , if fact req "face" > 2 then Just "facts: face is not 0..2" else Nothing
     , bits req ["git", "unreadable", "mounted"]
     , if fact req "mode" > 3 then Just "facts: mode is not 0..3" else Nothing
@@ -78,6 +85,8 @@ checked req =
     , codes req "cancel" 8 0 3
     , codes req "cancel" 9 0 1
     , asum [Just "cancel_places: not a cancel kind" | [_, _, k] <- rows req "cancel_places", k `notElem` map fst Cancel.kindNames]
+    , asum [codes req "cancel_tiers" c 0 4 | c <- [0 .. 4]]
+    , asum [codes req "cancel_tiers" c 0 1 | c <- [5, 6]]
     , case rows req "tomb" of
         [2 : _] | range req "errors" < 1 -> Just "tomb: degraded without an error"
         _ -> Nothing
@@ -95,12 +104,40 @@ tombBlocks req = case tomb req of
   Just [1, _, _, _, _, _, 3, 1, unread, bounded] -> unread + bounded == 0
   _ -> False
 
--- | The cancel leg blocks as the tombstone leg does: judged, deny
--- tier, the core's `over`, a whole measurement.
+-- | The cancel leg blocks as the tombstone leg does: judged, the
+-- core's condition, a whole measurement. With `cancel_tiers` the
+-- condition is the deny group's (overDeny); without it the leg's one
+-- tier is deny and `over` holds.
 cancelBlocks :: DocReq -> Bool
-cancelBlocks req = case rows req "cancel" of
-  [[1, _, _, _, _, _, _, _, 3, 1, unread, bounded]] -> unread + bounded == 0
+cancelBlocks req = cancelWhole req && case (rows req "cancel", cancelTiers req) of
+  ([1 : _], Just (_, _, 1)) -> True
+  ([[1, _, _, _, _, _, _, _, 3, 1, _, _]], Nothing) -> True
   _ -> False
+
+-- | The warn group speaks (Stop face): judged, whole, overWarn.
+cancelWarnsHeld :: DocReq -> Bool
+cancelWarnsHeld req = cancelWhole req && case (rows req "cancel", cancelTiers req) of
+  ([1 : _], Just (_, 1, _)) -> True
+  _ -> False
+
+-- | The cancel leg read every pair whole.
+cancelWhole :: DocReq -> Bool
+cancelWhole req = case rows req "cancel" of
+  [[_, _, _, _, _, _, _, _, _, _, unread, bounded]] -> unread + bounded == 0
+  _ -> False
+
+-- | The optional `cancel_tiers` row: the kinds' tiers, overWarn, overDeny.
+cancelTiers :: DocReq -> Maybe ([Integer], Integer, Integer)
+cancelTiers req = case rows req "cancel_tiers" of
+  [[t0, t1, t2, t3, t4, w, d]] -> Just ([t0, t1, t2, t3, t4], w, d)
+  _ -> Nothing
+
+-- | A kind's tier: its `cancel_tiers` column, or the leg's one tier.
+kindTier :: DocReq -> Integer -> Integer
+kindTier req k = case (cancelTiers req, rows req "cancel") of
+  (Just (ts, _, _), _) -> sum (take 1 (drop (fromInteger k) ts))
+  (Nothing, [r]) -> sum (take 1 (drop 8 r))
+  _ -> 0
 
 dupBlocks :: DocReq -> Bool
 dupBlocks req = fact req "mode" == 3 && fmap (take 1 . drop 1) (dups req) == Just [1]
@@ -114,6 +151,17 @@ instructedWarns req = case (tomb req, rows req "instructed") of
   (Just [1, _, _, _, _, _, tier, _, unread, bounded], [[c, _, 1]]) -> c > 0 && tier /= 0 && unread + bounded == 0
   _ -> False
 
+-- | The tombstone leg speaks at warn (the Stop face's voice): judged,
+-- warn or ask tier, the core's `over`, a whole measurement.
+tombWarns :: DocReq -> Bool
+tombWarns req = case tomb req of
+  Just [1, _, _, _, _, _, tier, 1, unread, bounded] -> tier `elem` [1, 2] && unread + bounded == 0
+  _ -> False
+
+-- | The duplicate verdict at a warn or ask mode (the Stop face's voice).
+dupWarns :: DocReq -> Bool
+dupWarns req = fact req "mode" `elem` [1, 2] && fmap (take 1 . drop 1) (dups req) == Just [1]
+
 -- | The Stop blocks / the commit is refused.
 blocked :: DocReq -> Bool
 blocked req = fact req "git" == 1 && fact req "unreadable" == 0 && (tombBlocks req || cancelBlocks req || dupBlocks req)
@@ -122,15 +170,22 @@ lines' :: Say -> Value -> DocReq -> [Line]
 lines' say _ req
   | fact req "unreadable" == 1 = [line 1 (say "unreadable" [R (ref "message" [])])]
   | fact req "git" /= 1 = [line 1 (say "not_git" [faceWord]) | face /= 0]
-  | face == 0 = case reasons of
+  | face == 0 = case reasons <> stopVoice of
       first : rest | flag req "mounted" -> map (line 0) (say "mount" [R (ref "mount" []), P first] : rest)
       rs -> map (line 0) rs
   | otherwise = map (line 0) (summary <> cancelSummary say req faceWord <> [instructedWarn | instructedWarns req] <> [tombReason | tombBlocks req] <> cancelReasons say req subject <> [duplicate])
  where
   face = fact req "face"
-  faceWord = W (if face == 2 then "commitmsg" else "precommit")
+  faceWord = W (case face of 0 -> "audit"; 2 -> "commitmsg"; _ -> "precommit")
   net = case rows req "net" of [[n]] -> n; _ -> 0
   reasons = [dupReason | dupBlocks req] <> [tombReason | tombBlocks req] <> cancelReasons say req subject
+  -- the Stop face's voice (plan v2.36 step 7): warn-tier verdicts, the
+  -- instructed warning, the summary; riding the block reason when the
+  -- Stop blocks, else the hook's systemMessage
+  stopVoice =
+    [dupReason | dupWarns req] <> [tombReason | tombWarns req] <> [instructedWarn | instructedWarns req]
+      <> cancelWarns say req subject
+      <> stopSummary say req
   dupReason = say "dup_reason" [P subject, N (maybe 0 (sum . take 1) (dups req)), W (signed net), P (join "; " (map block (rows req "blocks"))), P dupTail]
   dupTail = say (if face == 0 then "dup_tail_stop" else "dup_tail_git") []
   block r = case r of
@@ -141,10 +196,6 @@ lines' say _ req
   instructedWarn = case rows req "instructed" of
     [[c, k, _]] -> say "instructed" [faceWord, N c, P (say (instructedWord k) []), P shown]
     _ -> plain ""
-  instructedWord k = case k of
-    1 -> "instructed_remove"
-    2 -> "instructed_avoid"
-    _ -> "instructed_both"
   tombReason = case tomb req of
     Just (_ : sites : _ : _ : _ : budget : _) -> say "tomb_reason" [P subject, N sites, N budget, P shown]
     _ -> plain ""
@@ -162,6 +213,14 @@ lines' say _ req
     Just (0 : _) -> say "staged" [faceWord, N (fact req "changed"), W (signed net)]
     Just _ -> dupReason
 
+-- | The instructed sentence's word for the instruction kinds (1
+-- remove, 2 avoid, 3 both).
+instructedWord :: Integer -> String
+instructedWord k = case k of
+  1 -> "instructed_remove"
+  2 -> "instructed_avoid"
+  _ -> "instructed_both"
+
 -- | A tier code's word (0 observe, 1 warn, 2 ask, 3 deny).
 tierWord :: Integer -> String
 tierWord = nameOf (words "observe warn ask deny")
@@ -170,17 +229,43 @@ tierWord = nameOf (words "observe warn ask deny")
 cancelShown :: Say -> DocReq -> [Integer] -> Piece
 cancelShown say req ks = join "; " [say "cancel_place" [R (ref "place_file" [i]), N l] | [i, l, k] <- rows req "cancel_places", k `elem` ks]
 
--- | The cancel leg's reasons when it blocks, one per kind with sites,
--- each under the face's `subject`.
+-- | The cancel leg's reasons when it blocks, one per deny kind with
+-- sites, each under the face's `subject`.
 cancelReasons :: Say -> DocReq -> Piece -> [Piece]
-cancelReasons say req subject = case rows req "cancel" of
+cancelReasons say req subject = [p | cancelBlocks req, p <- cancelKinds say req subject (== 3)]
+
+-- | The warn group's sentences (the Stop face's voice): every kind at
+-- warn or above with sites, less those already a block reason.
+cancelWarns :: Say -> DocReq -> Piece -> [Piece]
+cancelWarns say req subject = [p | cancelWarnsHeld req, p <- cancelKinds say req subject spoken']
+ where
+  spoken' t = t `elem` [1, 2] || (t == 3 && not (cancelBlocks req))
+
+-- | One reason per kind with sites whose tier `pick` keeps.
+cancelKinds :: Say -> DocReq -> Piece -> (Integer -> Bool) -> [Piece]
+cancelKinds say req subject pick = case rows req "cancel" of
   [_ : _ : rest]
-    | cancelBlocks req, (counts, budget : _) <- splitAt 5 rest ->
+    | (counts, budget : _) <- splitAt 5 rest ->
         [ say ("cancel_reason_" <> name) [P subject, N n, N budget, P (cancelShown say req [k])]
         | ((k, name), n) <- zip Cancel.kindNames counts
         , n > 0
+        , pick (kindTier req k)
         ]
   _ -> []
+
+-- | The Stop face's summary (plan v2.36 step 7): writes probed and
+-- refused since the session's previous Stop, the duplicate blocks, the
+-- tombstone and cancel sites at this Stop — silent when all are zero.
+stopSummary :: Say -> DocReq -> [Piece]
+stopSummary say req = case rows req "stop" of
+  [[probed, refused, dupBlocks']] | any (> 0) counts -> [say "stop_summary" (map N counts)]
+   where
+    counts = [probed, refused, dupBlocks', sitesOf "tomb", sitesOf "cancel"]
+  _ -> []
+ where
+  sitesOf t = case rows req t of
+    [1 : sites : _] -> sites
+    _ -> 0
 
 -- | The git-hook faces' cancel summary: the degraded line, or the sites
 -- with the incomplete note when the measurement was not whole.

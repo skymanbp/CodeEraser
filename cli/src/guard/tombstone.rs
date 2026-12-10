@@ -14,20 +14,21 @@
 //! the same `tool_use_id`, settle.rs), and a key the erasing file
 //! declares again on disk (restored outside the hook path) has stopped
 //! being erased. The class
-//! speaks at its OWN tier (`[tombstone] tier`, default observe), only
-//! when the core says the declared budget is exceeded, and only over a
+//! speaks at its OWN tier (`[tombstone] tier`, the core's factory value
+//! `deny` when undeclared, plan v2.36 step 7), only when the core says
+//! the budget (declared, or the factory 0) is exceeded, and only over a
 //! WHOLE measurement (a bounded diff reads untouched lines as written);
 //! no core = a degraded line, never a decision. Since plan v2.36 step
 //! 3 the session's live instructions bind too (instruct::Binding): a
-//! site only an instruction made speaks at `warn` at most, whatever
-//! the tier — warn at most until its own record clears the gate (step
-//! 7).
+//! site only an instruction made speaks at the factory table's
+//! `instructed_cap` (`warn`) at most, whatever the tier — its record
+//! holds no event, so no reading carries it higher.
 
 mod session;
 
 use super::envelope::Envelope;
 use super::speech::{Fence, Said};
-use crate::config::{Config, TOMBSTONE_DEFAULT};
+use crate::config::{Config, SILENT_TIER, TIERS};
 use crate::daemon::client;
 use crate::daemon::proto::Request;
 use crate::tombstone::instruct::Binding;
@@ -94,25 +95,27 @@ pub(super) fn observe(
     Some(Pending { line, speak })
 }
 
-/// The class's sentence, or nothing: its tier is not observe, a budget
-/// is declared (`over` is only ever true under one, knob 0), the core
-/// said `over`, and the measurement was whole — the sites it lists
-/// include the instructed ones. Else, under the same tier and
+/// The class's sentence, or nothing: its tier is not the silent one,
+/// the core said `over` (the budget always rides knob 0 since the
+/// factory budget is 0), and the measurement was whole — the sites it
+/// lists include the instructed ones. Else, under the same tier and
 /// wholeness, the core's `overInstructed`: the instructed sentence at
-/// `warn`, never above (plan v2.36 step 3, P2).
+/// the factory cap, never above (plan v2.36 step 3, P2; step 7).
 fn spoken(
     f: &tombstone::Findings,
     judged: &Judgment,
     tier: &'static str,
-    budget: Option<u32>,
+    budget: u32,
     fence: Fence,
 ) -> Option<(&'static str, Said)> {
     let j = judged.as_ref().ok()?;
-    let speaks = tier != TOMBSTONE_DEFAULT && f.degraded_pairs == 0;
+    let speaks = tier != SILENT_TIER && f.degraded_pairs == 0;
     if speaks && j.over_instructed && !j.over {
-        return Some(("warn", instructed(f, j)));
+        return Some((capped(tier), instructed(f, j)));
     }
-    let budget = budget.filter(|_| speaks && j.over)?;
+    if !(speaks && j.over) {
+        return None;
+    }
     let shown = f.judged_rows(j).take(3).cloned().collect();
     let said = Said::Tombstone {
         sites: j.sites.len(),
@@ -149,19 +152,31 @@ pub(super) fn record(root: &Path, env: &Envelope, pending: Option<Pending>, deci
     super::feed(root, env, p.line);
 }
 
-/// The class's tier and budget as declared (valid by load), or the
-/// route defaults when there is no config to read.
-fn knobs(cfg: Option<&Config>) -> (&'static str, Option<u32>) {
-    let declared = cfg.map_or(TOMBSTONE_DEFAULT, |c| c.tombstone.tier());
-    let tier = crate::config::static_tier(declared, TOMBSTONE_DEFAULT);
-    (tier, cfg.and_then(|c| c.tombstone.budget))
+/// The instruction-only sentence's tier: the class's, held at the
+/// factory table's cap.
+fn capped(tier: &'static str) -> &'static str {
+    let cap = crate::config::static_tier(
+        crate::config::tombstone_factory().instructed_cap,
+        SILENT_TIER,
+    );
+    let rank = |t: &str| TIERS.iter().position(|x| *x == t);
+    if rank(tier) <= rank(cap) { tier } else { cap }
+}
+
+/// The class's tier and budget as declared or the factory's (valid by
+/// load); a config that did not read arms nothing — the silent tier.
+fn knobs(cfg: Option<&Config>) -> (&'static str, u32) {
+    let declared = cfg.map_or(SILENT_TIER, |c| c.tombstone.tier());
+    let tier = crate::config::static_tier(declared, SILENT_TIER);
+    (tier, cfg.map_or(0, |c| c.tombstone.budget()))
 }
 
 /// The judgment over the daemon-owned core link: only the rows and the
 /// budget cross the socket, and every failure is named.
-fn judge(root: &Path, f: &tombstone::Findings, budget: Option<u32>) -> Judgment {
+fn judge(root: &Path, f: &tombstone::Findings, budget: u32) -> Judgment {
     let rows: Vec<Vec<u64>> = wire::rows(f).iter().map(|r| r.to_vec()).collect();
     let n = rows.len();
+    let budget = Some(budget);
     let reply = client::relay(root, &Request::Tombstone { rows, budget })?;
     wire::consume(&reply, n)
 }

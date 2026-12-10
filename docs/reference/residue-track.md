@@ -181,7 +181,7 @@ feed 行（`ce.observe/0.15.0`，事件 `instruct`；只在读到框、保全句
 - 同键多个单元配不上时不判：猜一个配法就会把插进来的声明读成被掏空的定义。
 - 钩子读的是整文件：PreToolUse 拿盘上的改动前全文与写入后全文，Stop / precommit / commitmsg 拿整个改动集；只有片段的读法（fragment）是仪器的上界，不是任何钩子的读法。
 
-**档位。** 每个 kind 的出厂值都是关：不声明 `[cancel] tier` 时没有一条腿为这一类读文件、解析或写行。声明了的 `[cancel] tier`（observe / warn / deny）是整类的一个值，五种 kind 都按这一档走，包括这一步没能核实记录的 kind。逐 kind 的记录在 `docs/FPR-RESIDUE.md`「抵消式改动」：只有 `commented` 有一份干净的独立记录（留出切片上 13 / 13），声明 `deny` 的项目也就连同其他几种 kind 的误报一起承担。出声那一步（步 7）只给自己的记录挣到档位的 kind 加一个出厂值。
+**档位。** 每个 kind 有自己的出厂档位，在核的出厂表里（`CE.Cancel.Factory`，经定义包的 `factory` 到测量侧，步 7）：按 §7 的判据，`commented`（73 / 73，事件 8,647）与 `overridden`（1 / 1，事件 4,000）为 deny，`switched`、`inverse` 没有真例、`shell` 在最终定义之下没有独立读数，三者为关；预算出厂 0。关着的 kind 不度量：没有一条腿为它读文件、解析或写行。`[cancel] tier`（off / observe / warn / deny）设所有没在 `[cancel.kinds]` 里点名的 kind，`[cancel.kinds]` 设单个 kind；`tier = "off"` 是退回的一行。预算是全类一个数，核按档位组比：deny 组的站点越过它就拦，warn 及以上组的站点越过它就提醒，observe 的站点只记；warn 的 kind 从不帮一次拦截凑数。
 
 - **与 flow 的关系**：kind 1 的（u）与 kind 2 的（d）读 flow 的 `flow/1` 判决，只多问一句「被判死的那一行改动前就在吗」。flow 报告死代码本身，cancel 报告「这次改动把活代码变成了死代码而没有删它」；同一处两类都命中时只由 cancel 出声（PreToolUse 腿里 flow 那句话去掉 cancel 为 kind 1、2 出声的那几行上的发现，`guard/flow.rs` 的 `Pending::spoken`；flow 的 feed 行照旧记下每一条）。两条腿共用的是判决：一次钩子调用里每一侧只向核问一次（PreToolUse 腿由 flow 腿问、cancel 腿读同一份；Stop / precommit / commitmsg 腿里 flow 腿问改动后一侧、cancel 腿把它读过的那些文件的改动前一侧放进一次请求）。cancel 腿保留它自己对两侧的解析与降表，与上一步一样：它要在降表旁边拿着树。cancel 关着时 flow 腿一个字节也不变。
 - **面**：PreToolUse 腿读单文件写入前后两侧；Stop / precommit / commitmsg 腿读整个改动集；doctor 的一行显示这一类的档位（不声明时是 `off`）。

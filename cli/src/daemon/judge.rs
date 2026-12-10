@@ -19,13 +19,14 @@
 //! retired on purpose (`retire_link`), which a parked session would not
 //! be.
 
+use super::backoff::Budget;
 use crate::corelink::Link;
 use crate::fourclass::batch::{BatchClassification, PairInput, classify_batch};
 use crate::fourclass::session;
 use crate::tombstone::texts::{self, Side};
 use serde_json::Value;
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 #[derive(Default)]
 pub struct Judge {
@@ -38,51 +39,6 @@ pub struct Judge {
     /// degraded reply until an open succeeds, where a bare
     /// `core_unavailable` hid it (a lazy daemon's stderr is the null device).
     open_error: Option<String>,
-}
-
-/// First wait after a failure; each further consecutive failure
-/// doubles it.
-const BACKOFF_BASE: Duration = Duration::from_secs(1);
-/// The longest wait between two spawn attempts.
-const BACKOFF_CAP: Duration = Duration::from_secs(60);
-
-/// The retry policy, pure over `Instant`s so a battery can drive it
-/// without spawning anything.
-#[derive(Default)]
-pub(crate) struct Budget {
-    failures: u32,
-    retry_at: Option<Instant>,
-}
-
-impl Budget {
-    /// May an attempt be made now? Always, until a failure has set a
-    /// wait; then only once the wait has run out.
-    pub(crate) fn open(&self, now: Instant) -> bool {
-        self.retry_at.is_none_or(|at| now >= at)
-    }
-
-    /// Record one failure; returns the wait before the next attempt.
-    pub(crate) fn failed(&mut self, now: Instant) -> Duration {
-        self.failures = self.failures.saturating_add(1);
-        let wait = Self::backoff(self.failures);
-        self.retry_at = Some(now + wait);
-        wait
-    }
-
-    /// Record a successful open: Some(failed attempts) when the link
-    /// had been lost, None when nothing was ever wrong.
-    pub(crate) fn recovered(&mut self) -> Option<u32> {
-        self.retry_at = None;
-        let n = std::mem::take(&mut self.failures);
-        (n > 0).then_some(n)
-    }
-
-    /// BACKOFF_BASE · 2^(failures−1), capped — the exponent saturates
-    /// so a daemon that has failed for a year still computes.
-    pub(crate) fn backoff(failures: u32) -> Duration {
-        let shift = failures.saturating_sub(1).min(16);
-        BACKOFF_CAP.min(BACKOFF_BASE * (1u32 << shift))
-    }
 }
 
 impl Judge {
@@ -151,8 +107,17 @@ impl Judge {
     /// daemon-owned link: the raw result, or a degraded object naming
     /// why there is none. The failure budget is classify's: a dead link
     /// counts, a core without the family does not (corelink::skew).
-    pub fn budgeted(&mut self, f: (&str, &str), rows: &[Vec<u64>], b: Option<u32>) -> Value {
-        self.family(f.0, f.1, crate::corelink::judged::budget_body(rows, b))
+    /// `tiers` are the tier knobs as the hook sent them (cancel/1 since
+    /// plan v2.36 step 7); tombstone passes none.
+    pub fn budgeted(
+        &mut self,
+        f: (&str, &str),
+        rows: &[Vec<u64>],
+        b: Option<u32>,
+        tiers: &[[u64; 2]],
+    ) -> Value {
+        let body = crate::corelink::judged::tiered_body(rows, b, tiers);
+        self.family(f.0, f.1, body)
     }
 
     /// The flow verdict over the same link, the same way (plan v2.31

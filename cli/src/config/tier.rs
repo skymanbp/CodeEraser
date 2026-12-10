@@ -39,6 +39,14 @@ pub const PROMOTED_DEFAULT: &str = "deny";
 /// `[guard] mode` is a TYPO, not a tier.
 pub const TIERS: [&str; 4] = ["observe", "warn", "ask", "deny"];
 
+/// The tier that does not speak: a class at it is measured and written
+/// to the feed, and says nothing to anyone. Not a factory value — each
+/// class's factory value is its own (the tombstone and cancel classes'
+/// come from the core's factory table, config::factory; flow's is
+/// FLOW_DEFAULT) — and the tier a broken ce.toml falls back to: a config
+/// that does not read never arms anything.
+pub const SILENT_TIER: &str = "observe";
+
 impl Guard {
     /// Effective tier for a `[guard]` class (`[tombstone]` and `[flow]`
     /// read their own `tier`): an explicit `[guard] mode` overrides it;

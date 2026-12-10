@@ -108,17 +108,17 @@ daemon	前台运行按项目守护进程；通常由 `ce ping` / 钩子探针惰
 daemon.root	要服务的项目根
 ping	经项目守护进程往返一次 ping（会惰启它）
 ping.root	项目根（默认当前目录）
-probe	PreToolUse 廉价门：从 stdin 读钩子信封，探守护进程，按 ce.toml [guard] 发权限决定；墓碑类与函数内死代码类各按自己的 [tombstone] tier、[flow] tier 记账，声明了 [cancel] tier 时禁用残留类按它记账
+probe	PreToolUse 廉价门：从 stdin 读钩子信封，探守护进程，按 ce.toml [guard] 发权限决定；墓碑类与函数内死代码类各按自己的 [tombstone] tier、[flow] tier 判决，禁用残留类的每种按自己的档位判决（[cancel.kinds]、[cancel] tier 或出厂值）
 probe.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 settle	PostToolUse 腿：从 stdin 读钩子信封；请已在运行的 daemon 在共享索引里重测刚写下的文件（从不启动 daemon）；本会话的 PreToolUse 对同一次工具调用答过 ask 时，记下工具已跑。从不出声
 settle.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 prompt	UserPromptSubmit 腿：从 stdin 读钩子信封；把提示里要求删除或避免的名字只记成指纹（键与计数，从不记文字）。从不出声
 prompt.hook	钩子模式：从 stdin 读 JSON 信封（必带）
-audit	Stop 审计：净行数 + 触及改动文件的重复块 + 墓碑残留（按其档位 / 预算）+ 声明后的禁用残留（按 [cancel] 档位 / 预算）+ 同角色顾问行（仅 deny 档拦停）
+audit	Stop 审计：净行数 + 触及改动文件的重复块 + 墓碑残留（按其档位 / 预算）+ 禁用残留（每种按其档位、全类一个预算）+ 同角色顾问行；仅 deny 判决越预算时拦停，否则向用户说一行小结（systemMessage）
 audit.hook	钩子模式：从 stdin 读 JSON 信封（必带）
 health	SessionStart 健康行 + 守护进程预热
 health.hook	钩子模式：从 stdin 读 JSON 信封（必带）
-precommit	pre-commit 门：暂存净行数、触及的重复、暂存集上的墓碑残留类与声明后的禁用残留类（deny 档触重、或 `[tombstone] tier` 或 `[cancel] tier` 为 deny 且越预算即退出 1）。FAIL-OPEN：核不可达、或读不了 ce.toml 时报跳过并退 0——缺核也放行的 CI 门
+precommit	pre-commit 门：暂存净行数、触及的重复、暂存集上的墓碑残留类与禁用残留类（deny 档触重、或墓碑类或某种 deny 档的禁用残留越预算即退出 1）。FAIL-OPEN：核不可达、或读不了 ce.toml 时报跳过并退 0——缺核也放行的 CI 门
 precommit.root	仓库根（默认当前目录）
 commitmsg	commit-msg 门：`ce precommit` 再跑一次，把 git 交给钩子的提交说明文件当作多一个面——在说明里把被删的名字论证掉，与 README 里一样是墓碑残留（feed 与拒绝句记为 COMMIT_EDITMSG:行）。接法：.git/hooks/commit-msg 里跑 `ce commitmsg \"$1\"`；PR 正文存成文件即同一个面（CI 配方，不是钩子）
 commitmsg.file	提交说明文件（git 的 `$1`）；其注释行不计

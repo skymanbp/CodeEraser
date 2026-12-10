@@ -7,8 +7,8 @@
 -- cli/src/audit/commitmsg.rs (the unreadable message); and the cancel
 -- class's lines (plan v2.36 steps 5 and 6): one reason per kind, each teaching
 -- the move that leaves nothing disabled behind, its summary and its
--- degraded line. A `\` line continuation there drops the next line's
--- leading space.
+-- degraded line; and the Stop face's summary (plan v2.36 step 7). A
+-- `\` line continuation there drops the next line's leading space.
 module CE.Text.Audit (catalogue) where
 
 import CE.Text (Catalogue, table)
@@ -28,6 +28,7 @@ catalogue =
     \cancel_reason_inverse\t{} leave {} pair(s) where one half undoes the other (a term added and subtracted, a call followed by its inverse), past the `[cancel] budget` of {}: {} — delete both halves of the pair instead of undoing one with the other.\t{}留下 {} 对互相抵消的操作（同一项加了又减、一次调用紧跟着它的逆操作），越过 `[cancel] budget` 的 {}：{} — 请把这一对的两半都删掉，不要用一半去抵消另一半。\n\
     \cancel_reason_shell\t{} leave {} unit(s) that keep their signature but no longer do their work, past the `[cancel] budget` of {}: {} — delete the unit and its callers, or keep its body; do not leave a signature that does nothing.\t{}留下 {} 个只剩签名、不再做原来那件事的单元，越过 `[cancel] budget` 的 {}：{} — 请删掉这个单元和它的调用方，或保留它的函数体；不要留下一个什么也不做的签名。\n\
     \cancel_sites\tce {}: {} cancel site(s) — {} commented / {} switched / {} overridden / {} inverse / {} shell: {} (tier {}; see .ce/observe.ndjson)\tce {}：{} 处禁用残留 — 注释掉 {} / 恒假开关 {} / 覆盖 {} / 抵消 {} / 空壳 {}：{}（档位 {}；详见 .ce/observe.ndjson）\n\
+    \stop_summary\tce audit: {} write(s) probed since the last stop, {} refused; at this stop {} duplicate block(s), {} tombstone site(s), {} cancel site(s) (see .ce/observe.ndjson)\tce audit：上次停止以来探测写入 {} 次、拒写 {} 次；本次停止时重复块 {} 个、墓碑残留 {} 处、禁用残留 {} 处（详见 .ce/observe.ndjson）\n\
     \cancel_degraded\tce {}: cancel verdict unavailable (DEGRADED: {})\tce {}：禁用残留判决不可用（已降级：{}）\n\
     \cancel_place\t{}:{}\n\
     \subject_stop\tce audit: this session's edits\tce audit：本会话的编辑\n\

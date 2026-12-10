@@ -8,9 +8,9 @@
 |---|---|---|
 | SessionStart | `ce health --hook` | 健康行（版本/guard 档/索引/daemon）+ daemon 预热；有新版本时另起一行更新通知（检查结果缓存一天，`CE_UPDATE_CHECK=0` 关闭，无网络即无此行） |
 | UserPromptSubmit | `ce prompt --hook` | 只记不说：提示里要求删除或回避的名字只记指纹（键、字数、计数，从不记文字），往观察账本写一行 `instruct`；目前还没有判决读这一行。`[tombstone] instructions = false` 关掉它 |
-| PreToolUse (Write\|Edit) | `ce probe --hook` | 对将写入的内容做 T1/T2 重复探针 + 硬预算（写后超过本文件那条硬线且比写前更长；不变长的写入只记账不拒）两类，按 `ce.toml [guard] mode` 决策；未超硬线而落在软线与硬线之间的写入由分级区观察器记账，`[guard] zone_tiers` 开启后才按落点出声；墓碑类按自己的 `[tombstone] tier` 与 budget 在核里判，只在核答 over 时出声；函数内死代码类按自己的 `[flow] tier`（出厂 observe）只在这次写入带来新的被判决发现时出声；抵消式改动类（把代码注释掉、用恒假条件关掉或留在跳转之后、写入或定义在被读到之前被覆盖、加了又减的和式或一做一撤的一对调用、把单元留成空壳）不声明 `[cancel] tier` 就不跑，声明后按该档、每种 kind 一句、只在核答 over 时出声 |
+| PreToolUse (Write\|Edit) | `ce probe --hook` | 对将写入的内容做 T1/T2 重复探针 + 硬预算（写后超过本文件那条硬线且比写前更长；不变长的写入只记账不拒）两类，按 `ce.toml [guard] mode` 决策；未超硬线而落在软线与硬线之间的写入由分级区观察器记账，`[guard] zone_tiers` 开启后才按落点出声；墓碑类按自己的 `[tombstone] tier`（出厂 deny）与 budget（出厂 0）在核里判，只在核答 over 时出声；函数内死代码类按自己的 `[flow] tier`（出厂 observe）只在这次写入带来新的被判决发现时出声；抵消式改动类（把代码注释掉、用恒假条件关掉或留在跳转之后、写入或定义在被读到之前被覆盖、加了又减的和式或一做一撤的一对调用、把单元留成空壳）每种 kind 按自己的档位判（出厂：commented 与 overridden 为 deny，其余三种关、不度量；`[cancel] tier` 定全部 kind，`[cancel.kinds]` 定单个 kind），每种有站点的 kind 一句，只在核对该 kind 所在档位组答 over 时出声：deny 组的站点越过预算就拒写，warn 及以上组的站点越过预算就提醒 |
 | PostToolUse (Write\|Edit) | `ce settle --hook` | 只记不说：本会话的 PreToolUse 对同一次工具调用（同一 `tool_use_id`）答过 `ask`、而工具真跑完了，就往观察账本追加一行 `settled`——人放行了这次写入；拒绝不触发任何钩子，所以没有这一行就是拒绝的记录。daemon 在跑时另请它把刚落盘的这一个文件在共享索引里重量一次，下一次写入的重复探针就能看见本会话自己刚写的代码；只量指纹语言、作用域内、本项目自己的文件，只在索引存在且是当前这一代时，从不建索引、从不起 daemon，失败只在 `settled` 行上记 `reindex.degraded` |
-| Stop | `ce audit --hook` | 净 LOC + 涉改重复块，仅 deny 档拦停；墓碑腿同样在核里按 `[tombstone] tier` 与 budget 判、也只有 deny 档拦停；声明了 `[cancel] tier` 的仓库，抵消式改动腿按它与 `[cancel] budget` 同样判。四分类汇总（跨文件搬迁 / 堆叠嫌疑）只记不判，账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)；同角色顾问行（本会话新增的单元其 top-1 带角色位时）只落进 observe 账本，永不拦停 |
+| Stop | `ce audit --hook` | 净 LOC + 涉改重复块，仅 deny 档拦停；墓碑腿同样在核里按 `[tombstone] tier` 与 budget 判、也只有 deny 档拦停；抵消式改动腿按每种 kind 的档位与 `[cancel] budget` 同样判。不拦停的 Stop 有话可说时向用户说一行（`systemMessage`：给用户看，不交给模型）：本会话上次停止以来探测与拒写的写入数，本次停止时的重复块、墓碑与抵消式站点数，以及 warn 档的判决；全为零时不出声，拦停时这一行并进拦停理由。四分类汇总（跨文件搬迁 / 堆叠嫌疑）只记不判，账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)；同角色顾问行（本会话新增的单元其 top-1 带角色位时）只落进 observe 账本，永不拦停 |
 
 拒写理由与 Stop / precommit / commitmsg 的每一行都由核按当时的语言写出（钩子经 daemon 的核链、审计经自己的核链问一次）；核说不出时决定照旧，句子换成一句英文兜底 `ce: rule … fired; the core could not phrase the reason: …`——只点名触发的规则、不说决定，各档位同一拼写（审计面是 `ce <面>: rule … fired; the core could not phrase the verdict: …`，本地规则不拦时没有 `rule … fired; ` 这一段）。
 
@@ -101,10 +101,11 @@ globs = ["gen/**"]
 [rules.class.knobs]
 file_lines_fail = 900   # 该类自己的硬预算——PreToolUse 按这条拒；至多 64 类，类名与 glob 永不过线
 
-[cancel]           # 可选：改动留在原处却被停用的代码——不声明就不跑
-tier   = "warn"    # observe | warn | deny：五种 kind 都按这一档；只有 `commented` 有一份干净的独立
-                  # 记录（docs/FPR-RESIDUE.md），声明 `deny` 就连同其他几种的误报一起承担
-budget = 0         # 一次改动集容许的站点数，超过才出声（不写 = 不求值）
+[cancel]           # 可选：改动留在原处却被停用的代码——不声明时每种 kind 按出厂档位
+tier   = "warn"    # off | observe | warn | deny：下面没点名的 kind 都按这一档；"off" = 不度量
+budget = 0         # 一次改动集容许的站点数，档位组超过才出声（出厂 0）
+[cancel.kinds]     # 可选：单个 kind 自己的档位，压过 `tier`（出厂：commented、overridden 为 deny，其余关）
+shell = "off"      # commented | switched | overridden | inverse | shell；各 kind 的记录见 docs/FPR-RESIDUE.md
 ```
 
 默认档位 = §4.2 路线第 3 级（2026-08-17 1.0 档位切换生效，依据见根目录
@@ -119,13 +120,13 @@ precommit 不在晋升类，默认仍 observe。显式 `mode` 统一覆盖全部
 `tombstone` 事件行（PreToolUse 一次写入删掉了名字、或它的标题 / 标识符 / 散文把本会话删掉的名字
 写回成「无 X」时才落一行，只记名字的哈希）、`settled` 事件行（PostToolUse 腿：PreToolUse 答 `ask` 后工具真跑了才落一行，只带 `file` 与 `tool_use_id`；同一次工具调用的各行都带 `tool_use_id`，`probe` 行另带钩子对这次事件的决定 `decision`，墓碑行的 `applied` 为 null 时按有无对应的 `settled` 行读）与 Stop / precommit / commitmsg 行上的 `tombstone` 对象
 （本次改动集的度量：删掉的名字数、候选面数 `rows`、changelog 定位豁免（整文件按路径、台账形或 `[tombstone] ledger` 声明，或只豁免一段而段条目带起始 `line`）与核的判决 `judged`：前几处站点 `file:line kind`、标签 / 散文分账、`over`）
-按类自己的 `[tombstone] tier`（默认 observe）出声，且只在核答 `over`（站点数超过 `[tombstone] budget`）时；observe 只记不拦，FPR 账本见 [docs/FPR-TOMBSTONE.md](../docs/FPR-TOMBSTONE.md)；
+按类自己的 `[tombstone] tier`（计划 v2.36 步 7 起默认 deny；`tier = "observe"` 只记不说）出声，且只在核答 `over`（站点数超过 `[tombstone] budget`，默认 0）时；observe 只记不拦，FPR 账本见 [docs/FPR-TOMBSTONE.md](../docs/FPR-TOMBSTONE.md)；
 `fourclass` 对象（跨文件搬迁与堆叠嫌疑）永不出声：它不属于任何档位，其改动集级
 FPR 账本见 [docs/FPR-L2.md](../docs/FPR-L2.md)：821 事件零跳过，严格 0/125、宽读法 0/820；唯一 copy 正例 `1035f6b1` 漏过（召回 0/1），本批无默认档位变更；
 `similar` 对象（本会话新增的单元逐个问过同角色顾问：`rev`、`new_units`、`queried`，以及核的 top-1 带角色位时的 `rows` 行 `{unit,twin,score}`；无核或读不到索引时只记 `degraded`）同样永不出声：顾问不判决，评估台账见 [docs/EVAL-SET-SIMILAR.md](../docs/EVAL-SET-SIMILAR.md)；
 `flow` 事件行（PreToolUse 一次写入的前后两侧各降表经核 flow/1 判一次，后侧有发现才落一行：`before` / `after` 发现数、按 `(单元名, 种类, 变量名)` 多重集相减得的 `novel`、按种类计数的 `kinds`、语言是否在判决掩码 `judged`；`mode` 是类自己的 `[flow] tier`，出厂 observe）与 Stop / precommit / commitmsg 行上的 `flow` 对象（改动集里有单元的文件数、单元数、发现数、`kinds`、被判决的条数）自 feed 0.12.0 起加性出现；Stop 腿在任何档位都不拦停，站点清单在 `ce flow` 里；
 核的定义包读不到（没有核、核的协议 major 与本构建不同）时钩子不度量、退 0、从不拒写，但每个钩子各落一行（PreToolUse `probe`、PostToolUse `settle`、Stop `stop_audit`、SessionStart `health`）：`degraded` 为真、`reason` 是 CLI 拒绝时的同一句，PreToolUse / PostToolUse 行另带 `file` 与 `tool_use_id`，自 feed 0.13.0 起加性出现；`ce doctor` 的降级计数把它们算进去，SessionStart 那一行写「tables: unavailable — <原因>」，每个会话说一次；
-feed 0.16.0 起加性出现，且只在声明了 `[cancel] tier` 时：`cancel` 事件行（PreToolUse 一次写入有候选时：`rows`；`judged` 带前几处站点 `file:line kind`、计数 `commented` / `switched` / `overridden` / `inverse` / `shell` 与 `over`，或 `judged.degraded`；大于零时写 `degraded_pairs` / `unparsed` / `flow_unread`；`mode`、`file`、`applied`），Stop / precommit / commitmsg 行同形的 `cancel` 对象（另有 `unread_pairs`）；不声明这张表的仓库一行也不变；
+feed 0.16.0 起加性出现，在有 kind 开着的仓库里（出厂开两种）：`cancel` 事件行（PreToolUse 一次写入有候选时：`rows`；`judged` 带前几处站点 `file:line kind`、计数 `commented` / `switched` / `overridden` / `inverse` / `shell`、`over`、`overWarn` 与 `overDeny`，或 `judged.degraded`；大于零时写 `degraded_pairs` / `unparsed` / `flow_unread`；`tiers`（开着的每种 kind 按名）、`mode`（其中最强的一档）、`file`、`applied`），Stop / precommit / commitmsg 行同形的 `cancel` 对象（另有 `unread_pairs`）；`[cancel] tier = "off"` 的仓库一行也不变；
 feed 0.15.0 起加性出现：`instruct` 事件行（UserPromptSubmit 腿：`names` `[[key,kind,shapes]]`、`wide` `[[key,chars,kind,shapes]]`、撤销的键 `revoked`、计数与 `index`，只有整数），名字还活着时每条提示一行节拍行（空表、零计数）；`tombstone` 行与对象多 `erased_wide` `[[key,chars]]`（被删的名字里整段宽字符的那些，带字符数）、`instructed_live`（这次度量绑定到的活指令名数），`judged` 里多 `instructed`（只凭指令成立的站点）与 `avoid_bare`（光秃秃提到的回避名：只计数、不成站点），各自大于零才写；
 feed 0.14.0 起加性出现：`budget` 行的 `before_lines` 与 `kind`（`crossing` 越线 / `growth` 增长）或 `carried: true`（已超线而不变长，放行），写前行数读不到时 `before_unread` 加一个 `degraded` 戳；`zone` 行的 `before_lines` 与不变长时的 `carried`；`probe` 行的 `unapplied`（Edit 套不上：`absent` / `unreadable` / `no_match` / `ambiguous`，`unreadable` 另带 `apply.degraded`）与 `relocated`（多少条匹配是搬移、按 HEAD 与写后树的计数由核 `relocate/1` 判），没有搬移信用时 `relocation` 写明原因；`settled` 行的 `reindex`（重量失败时）；读不成 JSON 的钩子信封、或没写工作目录的信封不判决，照样落一行 `degraded` 并写明原因（此前静默放行）；
 `session_id` 为 `null` 表示该条不属于任何会话；`ce precommit` / `ce commitmsg`（后者把提交说明也当一个面，站点记 `COMMIT_EDITMSG:行 prose`）跑在终端里、

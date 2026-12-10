@@ -43,7 +43,7 @@ wide req = case rowsOf req of
 -- the rows-and-knobs cap, the row contract of the request's width, and
 -- the two replies.
 respond :: Respond
-respond = budgeted F.tombstone tombstoneRowCap rowShape degraded judged
+respond = budgeted F.tombstone tombstoneRowCap 0 rowShape degraded judged
 
 -- | One row's contract at the request's width. A row of the other
 -- width (3 or 5) makes a mixed table, refused by name; any other width

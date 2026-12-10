@@ -200,9 +200,9 @@ pub(crate) enum Cmd {
     },
     /// PreToolUse cheap gate: read the hook envelope on stdin, probe
     /// the daemon, emit a permission decision per ce.toml [guard] — and
-    /// record the tombstone and flow classes at their own [tombstone]
-    /// and [flow] tiers, and the cancel class at [cancel] tier once
-    /// declared
+    /// judge the tombstone and flow classes at their own [tombstone]
+    /// and [flow] tiers, and each cancel kind at its own tier
+    /// ([cancel.kinds], [cancel] tier, or the factory value)
     Probe(HookArgs),
     /// PostToolUse leg: read the hook envelope on stdin; ask a daemon
     /// already running to re-measure the written file in the shared index
@@ -214,15 +214,16 @@ pub(crate) enum Cmd {
     /// (keys and counts, never text). Never speaks
     Prompt(HookArgs),
     /// Stop audit: net LOC + duplicate blocks touching changed files +
-    /// tombstone tier/budget + cancel tier/budget once declared +
-    /// same-role advisory (blocks the stop only in deny mode)
+    /// tombstone tier/budget + each cancel kind's tier and the budget +
+    /// same-role advisory; blocks the stop only on a deny verdict past its
+    /// budget, else says one summary line to the user (systemMessage)
     Audit(HookArgs),
     /// SessionStart health line + daemon warm-up
     Health(HookArgs),
     /// pre-commit gate: staged net LOC, touched duplicates and the
-    /// tombstone class over the staged set, and the cancel class once
-    /// declared (exit 1 in deny mode when duplicates are touched, or at
-    /// `[tombstone] tier` or `[cancel] tier` deny past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it
+    /// tombstone and cancel classes over the staged set (exit 1 in deny
+    /// mode when duplicates are touched, or when the tombstone class or a
+    /// cancel kind at deny is past its budget). FAIL-OPEN: with no reachable ce-core, or a ce.toml it
     /// cannot read, it reports the skip and exits 0 — a CI-facing gate
     /// that passes on a missing core
     Precommit {

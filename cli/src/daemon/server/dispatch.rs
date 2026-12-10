@@ -60,10 +60,14 @@ fn over_the_link(judge: &mut Judge, root: &std::path::Path, req: Request) -> Res
             report: judge.classify(root, &pairs),
         },
         Request::Tombstone { rows, budget } => Response::TombstoneReport {
-            reply: judge.budgeted(crate::tombstone::wire::FAMILY, &rows, budget),
+            reply: judge.budgeted(crate::tombstone::wire::FAMILY, &rows, budget, &[]),
         },
-        Request::Cancel { rows, budget } => Response::CancelReport {
-            reply: judge.budgeted(crate::cancel::wire::FAMILY, &rows, budget),
+        Request::Cancel {
+            rows,
+            budget,
+            tiers,
+        } => Response::CancelReport {
+            reply: judge.budgeted(crate::cancel::wire::FAMILY, &rows, budget, &tiers),
         },
         Request::Flow(tables) => Response::FlowReport {
             reply: judge.flow(&tables),

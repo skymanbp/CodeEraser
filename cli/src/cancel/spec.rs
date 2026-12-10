@@ -40,6 +40,10 @@ pub struct CancelSpec {
     /// not read when hollow; the word `=class` is the unit's own class's
     /// name (crate::cancel::stub::constructor).
     pub constructors: Vec<(String, Pos, String)>,
+    /// Kind 4: the grammar gives an empty unit no `body` field at all
+    /// (plan v2.36 step 7): such a unit reads as zero statements, and the
+    /// comments directly under it are the ones that explain it.
+    pub empty_body_absent: bool,
     /// Kind 2 way (n): the statement lists a definition and its
     /// redefinition are both members of.
     pub lists: Vec<String>,

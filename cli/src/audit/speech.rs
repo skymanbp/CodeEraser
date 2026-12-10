@@ -63,8 +63,12 @@ pub(super) struct Said<'a> {
     pub dups: Option<&'a Verdict>,
     /// The tombstone leg (None = no leg).
     pub tomb: Option<&'a Leg>,
-    /// The cancel leg (None = the class is off, or no leg).
+    /// The cancel leg (None = every kind is off, or no leg).
     pub cancel: Option<&'a CancelLeg>,
+    /// The Stop face's summary since the session's previous Stop (plan
+    /// v2.36 step 7): [writes probed, writes refused, duplicate blocks];
+    /// None on the git-hook faces.
+    pub stop: Option<[usize; 3]>,
 }
 
 impl Said<'_> {
@@ -81,6 +85,7 @@ impl Said<'_> {
             dups: None,
             tomb: None,
             cancel: None,
+            stop: None,
         }
     }
 
@@ -103,6 +108,20 @@ impl Said<'_> {
             && self.unreadable.is_none()
             && (self.dup_blocks() || self.tomb_blocks() || self.cancel_blocks())
     }
+
+    /// Whether the Stop face has anything to say (plan v2.36 step 7): it
+    /// blocks, or its summary holds a number — every warn-tier sentence
+    /// needs a site the summary counts, so an all-zero summary is a Stop
+    /// with nothing to say, and asks nothing.
+    pub(super) fn speaks(&self) -> bool {
+        let tomb = self
+            .tomb
+            .and_then(|t| t.judged.as_ref().ok())
+            .map_or(0, |j| j.sites.len());
+        let cancel =
+            (self.cancel.and_then(|c| c.judged.as_ref().ok())).map_or(0, |j| j.sites.len());
+        self.blocked() || self.stop.into_iter().flatten().sum::<usize>() + tomb + cancel > 0
+    }
 }
 
 impl super::Gathered {
@@ -119,6 +138,7 @@ impl super::Gathered {
             dups: self.dups.as_ref(),
             tomb: self.tomb.as_ref(),
             cancel: self.cancel.as_ref(),
+            stop: None,
         }
     }
 }
@@ -184,11 +204,7 @@ fn request(said: &Said) -> document::Request {
         .map(|v| [v.dups, usize::from(v.fail)])
         .into_iter()
         .collect();
-    let tomb: Vec<Vec<usize>> = said
-        .tomb
-        .map(|t| tomb_row(t, tier(&t.tier)))
-        .into_iter()
-        .collect();
+    let tomb: Vec<Vec<usize>> = said.tomb.map(Leg::row).into_iter().collect();
     let error: Vec<&String> = said
         .tomb
         .and_then(|t| t.judged.as_ref().err())
@@ -240,7 +256,9 @@ fn cancel_parts(mut req: document::Request, said: &Said, first: usize) -> docume
     let places: Vec<[usize; 3]> = (c.shown.iter().enumerate())
         .map(|(i, p)| [first + i, p.line, usize::from(p.kind)])
         .collect();
-    req = req.rows("cancel", [c.row()]);
+    req = req
+        .rows("cancel", [c.row()])
+        .rows("cancel_tiers", [c.tiers_row()]);
     if !places.is_empty() {
         req = req.rows("cancel_places", places);
     }
@@ -251,8 +269,12 @@ fn cancel_parts(mut req: document::Request, said: &Said, first: usize) -> docume
 }
 
 /// The request's parts a face carries only sometimes: the instructed
-/// sites' row (plan v2.36 step 3), the mount, the unreadable message.
+/// sites' row (plan v2.36 step 3), the Stop summary (step 7), the mount,
+/// the unreadable message.
 fn optional(mut req: document::Request, said: &Said) -> document::Request {
+    if let Some(stop) = said.stop {
+        req = req.rows("stop", [stop]);
+    }
     if let Some(row) = said.tomb.and_then(|t| t.instructed) {
         req = req.rows("instructed", [row]);
     }
@@ -263,25 +285,6 @@ fn optional(mut req: document::Request, said: &Said) -> document::Request {
         req = req.text("message", message);
     }
     req
-}
-
-/// The leg's row: [state, sites, label, prose, erased, budget, tier,
-/// over, unread, bounded] — state 1 judged, 2 degraded.
-fn tomb_row(t: &Leg, tier: Option<usize>) -> Vec<usize> {
-    let tail = [
-        t.erased,
-        t.budget.map_or(0, |b| b as usize),
-        tier.unwrap_or(0),
-    ];
-    let (state, counts, over) = match &t.judged {
-        Ok(j) => (1, [j.sites.len(), j.label, j.prose], j.over),
-        Err(_) => (2, [0; 3], false),
-    };
-    let mut row = vec![state];
-    row.extend(counts);
-    row.extend(tail);
-    row.extend([usize::from(over), t.unread, t.bounded]);
-    row
 }
 
 #[cfg(test)]

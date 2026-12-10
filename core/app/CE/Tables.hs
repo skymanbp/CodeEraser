@@ -13,6 +13,7 @@
 -- document, the one document a face can print without a judgment.
 module CE.Tables (package, respond, tablesDigest) where
 
+import CE.Cancel.Factory (factory)
 import CE.Document (catalogue)
 import CE.Lang (digestOf, pack)
 import CE.Lang.Contract (offence)
@@ -38,10 +39,12 @@ respond proto line = case decodeStrict line of
 -- (CE.Lang), the document catalogue and the families' limits (plan
 -- v2.33 W3, CE.Limits). The `tombstone` table also carries the row
 -- kinds by code (step 11a: the names a site's `file:line kind` spells,
--- CE.Tombstone.kindNames — the family's own list, not a transcription).
+-- CE.Tombstone.kindNames — the family's own list, not a transcription). Since
+-- plan v2.36 step 7 the package carries `factory`, the residue
+-- classes' factory tiers and budgets (CE.Cancel.Factory).
 package :: Value
 package = case pack of
-  Object keys -> Object (KM.mapWithKey withKinds (KM.insert "limits" limits (KM.insert "resolve" ResolveTables.table (KM.insert "document" catalogue keys))))
+  Object keys -> Object (KM.mapWithKey withKinds (KM.insert "factory" factory (KM.insert "limits" limits (KM.insert "resolve" ResolveTables.table (KM.insert "document" catalogue keys)))))
   v -> v
  where
   withKinds "tombstone" (Object t) = Object (KM.insert "kind_names" (toJSON kindNames) t)

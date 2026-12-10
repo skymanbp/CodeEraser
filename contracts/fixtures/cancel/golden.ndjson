@@ -1,14 +1,18 @@
 {"id":1,"proto":"10.0.0","rows":[[0,9,2,0,4],[4,3,2,1,0],[4,2,1,1,2],[0,2,1,0,2],[4,12,3,1,4],[4,2,1,1,3]],"knobs":[[0,1]],"type":"cancel.request"}
-{"counts":{"commented":1,"inverse":0,"overridden":0,"rows":6,"shell":2,"switched":0},"degraded":false,"id":1,"knobs":[[0,1]],"over":true,"proto":"10.2.0","sites":[0,2,4],"type":"cancel.result"}
+{"counts":{"commented":1,"inverse":0,"overridden":0,"rows":6,"shell":2,"switched":0},"degraded":false,"id":1,"knobs":[[0,1]],"over":true,"overDeny":false,"overWarn":false,"proto":"10.2.0","sites":[0,2,4],"type":"cancel.result"}
 {"id":2,"proto":"10.0.0","rows":[[0,4,0,1,4]],"type":"cancel.request"}
-{"counts":{"commented":1,"inverse":0,"overridden":0,"rows":1,"shell":0,"switched":0},"degraded":false,"id":2,"knobs":[],"over":false,"proto":"10.2.0","sites":[0],"type":"cancel.result"}
+{"counts":{"commented":1,"inverse":0,"overridden":0,"rows":1,"shell":0,"switched":0},"degraded":false,"id":2,"knobs":[],"over":false,"overDeny":false,"overWarn":false,"proto":"10.2.0","sites":[0],"type":"cancel.result"}
 {"id":3,"proto":"10.0.0","rows":[],"type":"cancel.request"}
-{"counts":{"commented":0,"inverse":0,"overridden":0,"rows":0,"shell":0,"switched":0},"degraded":false,"id":3,"knobs":[],"over":false,"proto":"10.2.0","sites":[],"type":"cancel.result"}
+{"counts":{"commented":0,"inverse":0,"overridden":0,"rows":0,"shell":0,"switched":0},"degraded":false,"id":3,"knobs":[],"over":false,"overDeny":false,"overWarn":false,"proto":"10.2.0","sites":[],"type":"cancel.result"}
 {"id":4,"proto":"10.0.0","rows":[[2,9,2,0,4]],"type":"cancel.request"}
 {"code":"contract","id":4,"message":"row 0: extra outside 0..1","proto":"10.2.0","type":"error"}
 {"id":5,"proto":"10.0.0","rows":[[4,9,2,1,1]],"knobs":[[0,0]],"type":"cancel.request"}
 {"code":"contract","id":5,"message":"row 0: a body row carries no fixed signature","proto":"10.2.0","type":"error"}
-{"id":6,"proto":"10.0.0","rows":[[0,9,2,0,4]],"knobs":[[1,5]],"type":"cancel.request"}
+{"id":6,"proto":"10.0.0","rows":[[0,9,2,0,4]],"knobs":[[6,5]],"type":"cancel.request"}
 {"code":"contract","id":6,"message":"knob 0: unknown knob code","proto":"10.2.0","type":"error"}
 {"id":7,"proto":"10.0.0","rows":[[1,4,2,0,0],[1,1,1,0,1],[2,9,1,1,1],[2,7,1,1,1],[3,2,1,1,1],[3,1,2,0,0]],"knobs":[[0,1]],"type":"cancel.request"}
-{"counts":{"commented":0,"inverse":1,"overridden":1,"rows":6,"shell":0,"switched":1},"degraded":false,"id":7,"knobs":[[0,1]],"over":true,"proto":"10.2.0","sites":[0,2,4],"type":"cancel.result"}
+{"counts":{"commented":0,"inverse":1,"overridden":1,"rows":6,"shell":0,"switched":1},"degraded":false,"id":7,"knobs":[[0,1]],"over":true,"overDeny":false,"overWarn":false,"proto":"10.2.0","sites":[0,2,4],"type":"cancel.result"}
+{"id":8,"proto":"10.0.0","rows":[[0,9,2,0,4],[2,3,1,1,0],[4,9,2,1,0],[1,4,2,0,0]],"knobs":[[0,1],[1,3],[2,0],[3,1],[5,1]],"type":"cancel.request"}
+{"counts":{"commented":1,"inverse":0,"overridden":1,"rows":4,"shell":1,"switched":1},"degraded":false,"id":8,"knobs":[[0,1],[1,3],[2,0],[3,1],[5,1]],"over":true,"overDeny":false,"overWarn":true,"proto":"10.2.0","sites":[0,1,2,3],"type":"cancel.result"}
+{"id":9,"proto":"10.0.0","rows":[[0,9,2,0,4]],"knobs":[[1,4]],"type":"cancel.request"}
+{"code":"contract","id":9,"message":"knob 0: tier knob outside 0..3","proto":"10.2.0","type":"error"}

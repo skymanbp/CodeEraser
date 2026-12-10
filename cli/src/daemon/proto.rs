@@ -94,12 +94,16 @@ pub enum Request {
         budget: Option<u32>,
     },
     /// The cancel verdict (plan v2.36 step 5): the measuring hook's
-    /// rows `[kind, tokens, old, new, extra]` and the declared budget,
-    /// judged over the daemon-owned core link (cancel/1). Only integers
-    /// cross this socket.
+    /// rows `[kind, tokens, old, new, extra]`, the budget and (step 7,
+    /// additive inside the unreleased 2.6.0: absent reads as none) each
+    /// kind's tier knob `[kind + 1, tier code]`, judged over the
+    /// daemon-owned core link (cancel/1). Only integers cross this
+    /// socket.
     Cancel {
         rows: Vec<Vec<u64>>,
         budget: Option<u32>,
+        #[serde(default)]
+        tiers: Vec<[u64; 2]>,
     },
     /// The flow verdict (plan v2.31 step 5): one side of a write's
     /// lowered units, judged over the daemon-owned core link (flow/1).

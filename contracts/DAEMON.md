@@ -29,7 +29,7 @@
   64），dispatch 经 judge 互斥锁逐条执行——ADR-003 的一次一请求
   纪律不变。
 - 版本常量：`cli/src/daemon/proto.rs::DAEMON_PROTO`（当前 **<!--ce:ver:daemon#v-->2.6.0<!--/ce-->**：
-  2.6.0 = 加性请求 `cancel{rows,budget?}`〔计划 v2.36 步 5：抵消式改动族 cancel/1 的度量行 `[kind,tokens,old,new,extra]` 与声明预算，daemon 原样送核；只加不改，按 §4 是 minor；2.6.0 客户端遇 2.5.0 daemon 同走 §2 的 stale 路，先换掉旧 daemon 再发〕；
+  2.6.0 = 加性请求 `cancel{rows,budget?}`〔计划 v2.36 步 5：抵消式改动族 cancel/1 的度量行 `[kind,tokens,old,new,extra]` 与声明预算，daemon 原样送核；只加不改，按 §4 是 minor；2.6.0 客户端遇 2.5.0 daemon 同走 §2 的 stale 路，先换掉旧 daemon 再发；计划 v2.36 步 7 在未发布的 2.6.0 内加性加可选 `tiers`（`[[kind+1, 档位码]]`，缺席读作没有）〕；
   2.5.0 = `tombstone{rows}` 的行可取两种宽度〔计划 v2.36 步 3：2.4.0 客户端的三列 `[kind,marks,erasedNames]` 照旧解析、含义不变，2.5.0 客户端发五列 `[kind,marks,names,negs,source]`，daemon 原样送核（tombstone/2）；只加不改，按 §4 是 minor；2.5.0 客户端遇 2.4.0 daemon 同走 §2 回执校验的 stale 路〕；
   2.4.0 = 加性 `relocate{rows}` 请求与 `relocate_report{reply}` 应答、加性 `reindex{file_path}` 请求与 `reindex_report{report}` 应答，
   `probe_report.matches` 每条加性 `at`（片段一侧的起始 token；有多份副本时取第一份的起点）与 `copies`（片段里这一段源码的副本数：
@@ -141,7 +141,7 @@
 | `dedup{min_tokens?,min_distinct?}` | 对 daemon 根跑 dedup 管线 | `dedup_report{report}` |
 | `probe{file_path,content}` | M3 廉价门：即将写入内容的 T1/T2 证实匹配（排除自身路径，零刷新） | `probe_report{matches,elapsed_ms}` |
 | `four_class{pairs}` | M4 判决：(before,after) 路径对走 daemon 持有的 ce-core link；只有**路径**过 socket，内容 daemon 侧读（ADR-002） | `four_class_report{report}` |
-| `cancel{rows,budget?}` | v2.36 步 5 抵消式改动判决：度量钩子的行 `[kind,tokens,old,new,extra]` 与声明预算走同一条 ce-core link（cancel/1）；只有**整数**过 socket，钩子把应答的行下标回贴成站点 | `cancel_report{reply}`（原样 `cancel.result`，或 `{degraded:true,reason}`——核缺席 / 无此能力 / 链断各具名） |
+| `cancel{rows,budget?,tiers?}` | v2.36 步 5 抵消式改动判决：度量钩子的行 `[kind,tokens,old,new,extra]`、预算与（步 7）每个开着的 kind 的档位码走同一条 ce-core link（cancel/1）；只有**整数**过 socket，钩子把应答的行下标回贴成站点 | `cancel_report{reply}`（原样 `cancel.result`，或 `{degraded:true,reason}`——核缺席 / 无此能力 / 链断各具名） |
 | `tombstone{rows,budget?}` | v2.27 墓碑判决：度量钩子的行（2.5.0 起五列 `[kind,marks,names,negs,source]`，2.4.0 客户端的三列照旧）与声明预算走同一条 ce-core link（tombstone/2）；只有**整数**过 socket，行序由钩子回贴成站点 | `tombstone_report{reply}`（原样 `tombstone.result`，或 `{degraded:true,reason}`——核缺席 / 无此能力 / 链断各具名） |
 | `flow{units,stmts,vars,uses}` | v2.31 函数内死代码判决：写入一侧的降表四表（`flow::wire::body` 的原样）走同一条 ce-core link（flow/1）；只有**整数**过 socket，发现由钩子按自己的图例回标 | `flow_report{reply}`（原样 `flow.result`，或 `{degraded:true,reason}`——同上具名） |
 | `document{body}` | v2.32 守卫的句子：钩子拼好的 `document.request` 体（`guard` 族，`lang` 随钩子进程的语言）走同一条 ce-core link（document/1）；规则码与数字是整数，路径与名字是引用，钩子按自己的字符串绑回 | `document_report{reply}`（原样 `document.result`，或 `{degraded:true,reason}`——同上具名） |

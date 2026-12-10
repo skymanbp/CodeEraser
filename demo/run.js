@@ -69,13 +69,27 @@ function stopAudit(dir, lang) {
   const envelope = JSON.stringify({ session_id: "demo", transcript_path: "demo", cwd: slashed(dir), hook_event_name: "Stop", stop_hook_active: false });
   const r = run(CE, ["audit", "--hook"], dir, envelope, { CE_LANG: lang });
   const line = r.out.trim();
-  return line ? JSON.parse(line).reason : null;
+  // since plan v2.36 step 7 a Stop that does not block may speak a
+  // `systemMessage` to the user; only a `decision: block` refuses the turn
+  const said = line ? JSON.parse(line) : {};
+  return said.decision === "block" ? said.reason : null;
 }
 
-/** The audit is read-only, so it is asked once per language: each language's table
- *  then quotes the verdict in its own language instead of the English one. */
+/** The audit is asked once per language: each language's table then quotes
+ *  the verdict in its own language instead of the English one. Its summary
+ *  counts the writes since the session's previous Stop line (plan v2.36
+ *  step 7), so the second call is asked over the feed the first one saw,
+ *  and both calls' lines are kept, in order. */
 function stopAudits(dir) {
-  return { en: stopAudit(dir, "en"), zh: stopAudit(dir, "zh") };
+  const feed = path.join(dir, ".ce", "observe.ndjson");
+  const before = fs.existsSync(feed) ? fs.readFileSync(feed, "utf8") : "";
+  const en = stopAudit(dir, "en");
+  const afterEn = fs.readFileSync(feed, "utf8");
+  fs.writeFileSync(feed, before);
+  const zh = stopAudit(dir, "zh");
+  const zhLines = fs.readFileSync(feed, "utf8").slice(before.length);
+  fs.writeFileSync(feed, afterEn + zhLines);
+  return { en, zh };
 }
 
 /** One agent move: narrate, ask the guard when it is in the loop, hold

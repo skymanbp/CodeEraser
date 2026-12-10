@@ -7,7 +7,9 @@
 //! (commented.rs) and 4 `shell` (shell.rs, params.rs), plan v2.36 step 5;
 //! 1 `switched` (switched.rs), 2 `overridden` (overridden.rs) and 3
 //! `inverse` (inverse.rs, undone.rs), step 6. The hook legs read it
-//! through leg.rs, off unless `[cancel] tier` is declared.
+//! through leg.rs, each kind at its tier (plan v2.36 step 7: the
+//! core's factory value unless declared); a kind that is off is not
+//! measured (`On`).
 
 mod arity;
 pub mod commented;
@@ -18,6 +20,7 @@ pub mod flowed;
 pub(crate) mod inverse;
 pub mod leg;
 pub mod lines;
+mod on;
 pub(crate) mod overridden;
 mod pairing;
 pub mod params;
@@ -32,6 +35,7 @@ pub mod wire;
 use crate::flow::lower::Lowered;
 use crate::flow_report::Placed;
 use crate::scan::lang::Lang;
+pub use on::On;
 
 /// The kind codes (CE.Cancel.Cost); kinds 1-3's codes are their
 /// modules' `KIND` (switched.rs, overridden.rs, inverse.rs).
@@ -156,29 +160,43 @@ pub fn measure(before: &str, after: &str, lang: Lang) -> Measured {
 /// (the core's judgment, asked by the caller over its own link).
 pub type Judge<'j> = dyn FnMut(&Lowered) -> Result<Vec<Placed>, String> + 'j;
 
-/// Every kind over one file's two sides: each side parsed and lowered
-/// once, the flow judgment asked once per side, the before side first
+/// Every kind over one file's two sides (measure_on with On::ALL).
+pub fn measure_with(before: &str, after: &str, lang: Lang, judge: &mut Judge<'_>) -> Measured {
+    measure_on(before, after, lang, judge, On::ALL)
+}
+
+/// The kinds `on` over one file's two sides: each side parsed and,
+/// when a kind past 0 is on, lowered once; the flow judgment asked
+/// once per side only when kind 1 or 2 is on, the before side first
 /// (only when the after side has a unit), and shared by ways (u) and
 /// (d). A side that does not parse measures nothing.
-pub fn measure_with(before: &str, after: &str, lang: Lang, judge: &mut Judge<'_>) -> Measured {
+pub fn measure_on(
+    before: &str,
+    after: &str,
+    lang: Lang,
+    judge: &mut Judge<'_>,
+    on: On,
+) -> Measured {
     let mut out = Measured::default();
     let parse = |text: &str| crate::scan::ast::parse_lang(text, lang);
     let (Some(tb), Some(ta)) = (parse(before), parse(after)) else {
         return out;
     };
     let lower = |tree, text| {
-        shell_reads(lang)
+        (on.lowered() && shell_reads(lang))
             .then(|| crate::flow::lower::lower_tree(tree, text, lang))
             .flatten()
     };
     let (lb, la) = (lower(&tb, before), lower(&ta, after));
     let flow = match (&lb, &la) {
-        (Some(b), Some(a)) if !a.units.is_empty() => Some(judge(b).and_then(|before| {
-            Ok(flowed::Findings {
-                before,
-                after: judge(a)?,
-            })
-        })),
+        (Some(b), Some(a)) if on.flowed() && !a.units.is_empty() => {
+            Some(judge(b).and_then(|before| {
+                Ok(flowed::Findings {
+                    before,
+                    after: judge(a)?,
+                })
+            }))
+        }
         _ => None,
     };
     let units = |tree, text, lowered: Option<Lowered>| {
@@ -188,7 +206,8 @@ pub fn measure_with(before: &str, after: &str, lang: Lang, judge: &mut Judge<'_>
         before: (before, &tb, units(&tb, before, lb)),
         after: (after, &ta, units(&ta, after, la)),
     };
-    sides.measure(lang, flow, &mut out);
+    sides.measure(lang, flow, on, &mut out);
+    out.rows.retain(|r| on.has(r.kind));
     // `unparsed` counts pairs: a line or any number of units dropped
     out.unparsed = out.unparsed.min(1);
     out
@@ -205,6 +224,7 @@ impl Sides<'_> {
         &self,
         lang: Lang,
         flow: Option<Result<flowed::Findings, String>>,
+        on: On,
         out: &mut Measured,
     ) {
         if !commented_reads(lang) {
@@ -215,23 +235,28 @@ impl Sides<'_> {
         let a = commented::Side::new(at, atree.root_node(), lang);
         out.unparsed += usize::from(b.roles.dropped() || a.roles.dropped());
         let delta = delta::Delta::of(bt, at);
+        // kind 0's rows only when kind 0 or 4 reads them (way (h)
+        // reads kind 0's candidates); kinds 1-3 run under their own bits
         match &delta {
-            Some(d) => {
+            Some(d) if on.has(KIND_COMMENTED) || on.has(KIND_SHELL) => {
                 let rows = commented::rows(&b, &a, lang, d, out);
                 out.rows.extend(rows);
             }
+            Some(_) => {}
             None => out.degraded += 1,
         }
         let (Some(bu), Some(au)) = (bu, au) else {
             return;
         };
         // after kind 0: way (h) reads kind 0's candidates in `out.rows`
-        let rows = shell::rows(bu, au, lang, out);
-        out.rows.extend(rows);
+        if on.has(KIND_SHELL) {
+            let rows = shell::rows(bu, au, lang, out);
+            out.rows.extend(rows);
+        }
         let (Some(delta), Some(table)) = (&delta, spec::spec(lang)) else {
             return;
         };
-        let findings = flow_findings(flow, out);
+        let findings = flowed::read(flow, out);
         let c = ctx::Ctx {
             lang,
             table,
@@ -240,34 +265,25 @@ impl Sides<'_> {
             after: ctx::Side::new(at, atree, &a.roles, au),
             flow: findings.as_ref(),
         };
-        let rows = steps(&c, out);
+        let rows = steps(&c, on, out);
         out.rows.extend(rows);
     }
 }
 
-/// The flow judgment as kinds 1 and 2 read it; an unavailable one is
-/// counted, with its first reason.
-fn flow_findings(
-    flow: Option<Result<flowed::Findings, String>>,
-    out: &mut Measured,
-) -> Option<flowed::Findings> {
-    match flow? {
-        Ok(found) => Some(found),
-        Err(why) => {
-            out.flow_unread += 1;
-            out.flow_why.get_or_insert(why);
-            None
-        }
+/// Kinds 1-3's rows of one pair, in kind order, each kind only when on.
+fn steps(c: &ctx::Ctx<'_>, on: On, out: &mut Measured) -> Vec<Row> {
+    let mut rows = Vec::new();
+    if on.has(switched::KIND) {
+        rows.extend(switched::rows(c, out));
     }
-}
-
-/// Kinds 1-3's rows of one pair, in kind order.
-fn steps(c: &ctx::Ctx<'_>, out: &mut Measured) -> Vec<Row> {
-    let mut rows = switched::rows(c, out);
-    rows.extend(overridden::rows(c, out));
-    rows.extend(redefined::rows(c, out));
-    rows.extend(inverse::rows(c, out));
-    rows.extend(undone::rows(c, out));
+    if on.has(overridden::KIND) {
+        rows.extend(overridden::rows(c, out));
+        rows.extend(redefined::rows(c, out));
+    }
+    if on.has(inverse::KIND) {
+        rows.extend(inverse::rows(c, out));
+        rows.extend(undone::rows(c, out));
+    }
     rows
 }
 

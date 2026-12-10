@@ -94,22 +94,31 @@ pub fn healthy(d: &Value) -> bool {
 /// through `config::tier_of` for all four — never as a deliberate
 /// observe). Tombstone, flow and cancel judge a changeset inside a
 /// hook, so they have no report family of their own; this row is their
-/// face. The cancel class reads `off` until `[cancel] tier` declares
-/// it (plan v2.36 step 5).
+/// face. The cancel class reads each kind that is on with its tier
+/// (`commented deny, overridden deny` by the factory table, plan v2.36
+/// step 7), or `off` when none is.
 fn classes(loaded: &Result<crate::config::Config, String>) -> Value {
     use crate::config::{PROMOTED_DEFAULT, tier_of};
-    let class = |c: fn(&crate::config::Config) -> String| match loaded {
+    // the tombstone and cancel rows read the core's factory table: with no
+    // package they say `unknown` (the `tables` fact says why) — never the
+    // exit `tables::get` takes, which would kill the MCP server and the GUI
+    let read = crate::tables::load().is_ok();
+    let class = |c: fn(&crate::config::Config) -> String, factory: bool| match loaded {
+        Ok(_) if factory && !read => UNKNOWN.to_string(),
         Ok(cfg) => c(cfg),
         Err(_) => tier_of(loaded, "observe"),
     };
     json!([
         {"class": "guard", "key": "[guard] mode", "tier": tier_of(loaded, PROMOTED_DEFAULT)},
-        {"class": "flow", "key": "[flow] tier", "tier": class(|c| c.flow.tier().to_string())},
+        {"class": "flow", "key": "[flow] tier", "tier": class(|c| c.flow.tier().to_string(), false)},
         {"class": "tombstone", "key": "[tombstone] tier",
-         "tier": class(|c| c.tombstone.tier().to_string())},
-        {"class": "cancel", "key": "[cancel] tier", "tier": class(|c| c.cancel.shown().to_string())},
+         "tier": class(|c| c.tombstone.tier().to_string(), true)},
+        {"class": "cancel", "key": "[cancel] tier", "tier": class(|c| c.cancel.shown(), true)},
     ])
 }
+
+/// A class row's tier when the factory table it needs could not be read.
+const UNKNOWN: &str = "unknown";
 
 /// Read one `{state, <count>}` object back out of the document. The
 /// console renders from the DOCUMENT, not from a second measurement —

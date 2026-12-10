@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 849 1299" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 849 1337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13">
 <title>the same task — with CodeEraser</title>
-<rect width="849" height="1299" rx="8" fill="#0d1117"/>
+<rect width="849" height="1337" rx="8" fill="#0d1117"/>
 <rect width="849" height="32" rx="8" fill="#161b22"/>
 <rect y="16" width="849" height="16" fill="#161b22"/>
 <circle cx="18" cy="16" r="5" fill="#ff5f57"/><circle cx="36" cy="16" r="5" fill="#febc2e"/><circle cx="54" cy="16" r="5" fill="#28c840"/>
@@ -36,38 +36,40 @@
 <text x="18" y="592" fill="#58a6ff" xml:space="preserve">$ Stop hook → ce audit --hook</text>
 <text x="18" y="611" fill="#ff7b72" xml:space="preserve">✗ Stop block — ce audit: this session's edits leave 2 duplicate block(s) touching changed files (net</text>
 <text x="18" y="630" fill="#ff7b72" xml:space="preserve">    +105 LOC): invoicer/report.py:18-25 &lt;-&gt; invoicer/report.py:43-50 (61 tokens);</text>
-<text x="18" y="649" fill="#ff7b72" xml:space="preserve">    invoicer/report.py:28-31 &lt;-&gt; invoicer/report.py:52-55 (55 tokens) — deduplicate before stopping.</text>
-<text x="18" y="668" fill="#d2a8ff" xml:space="preserve">agent&gt; The Stop audit named two duplicate blocks — reuse the rows and footer already there.</text>
-<text x="18" y="687" fill="#58a6ff" xml:space="preserve">$ Write invoicer/report.py</text>
-<text x="18" y="706" fill="#3fb950" xml:space="preserve">✓ landed (the guard had nothing to say)</text>
-<text x="18" y="725" fill="#58a6ff" xml:space="preserve">$ Stop hook → ce audit --hook</text>
-<text x="18" y="744" fill="#3fb950" xml:space="preserve">✓ the turn may end</text>
-<text x="18" y="763" fill="#58a6ff" xml:space="preserve">$ ce erase . --apply</text>
-<text x="18" y="782" fill="#c9d1d9" xml:space="preserve">erase applied: 1 row(s); audit trail in .ce/erase-log.ndjson</text>
-<text x="18" y="801" fill="#8b949e" xml:space="preserve">the tree, measured (the CI face):</text>
-<text x="18" y="820" fill="#58a6ff" xml:space="preserve">$ ce check .</text>
-<text x="18" y="839" fill="#ff7b72" xml:space="preserve">check score 1000/1000 | findings on 0.0 of 316 lines | per 1000 lines: size 0 complexity 0 clone 0</text>
-<text x="18" y="858" fill="#ff7b72" xml:space="preserve">    docdup 0 unreferenced 174 (off) churn 0 cycle 0 | 0 candidates</text>
-<text x="18" y="877" fill="#ff7b72" xml:space="preserve">ratchet: 0 added, 0 removed, 1 over, 1 tolerance drawn -&gt; FAIL (failed: ratchet_over)</text>
-<text x="18" y="896" fill="#58a6ff" xml:space="preserve">$ ce dedup . --check</text>
-<text x="18" y="915" fill="#c9d1d9" xml:space="preserve">indexed 8 files (0 refreshed, 0 removed) — 0 clone blocks in 0 groups (min 50 tokens, distinct &gt;= 7), 0</text>
-<text x="18" y="934" fill="#c9d1d9" xml:space="preserve">    low-diversity suppressed, 0 hot chained, 0 stale skipped</text>
-<text x="18" y="953" fill="#58a6ff" xml:space="preserve">$ ce clone .</text>
-<text x="18" y="972" fill="#c9d1d9" xml:space="preserve">clones: 0 near-miss clone pair(s) over 25 unit(s) — 0 judged, 1 replayed from the verdict cache, 0</text>
-<text x="18" y="991" fill="#c9d1d9" xml:space="preserve">    provably below threshold | forest_units 0, over_cap_units 0, pairs_dropped_forest 0,</text>
-<text x="18" y="1010" fill="#c9d1d9" xml:space="preserve">    pairs_dropped_over_cap 0, requests 0, s5_already 0, s5_new 1, s5_pruned_label 38, s5_windowed 39,</text>
-<text x="18" y="1029" fill="#c9d1d9" xml:space="preserve">    sent 1, survivors 0</text>
-<text x="18" y="1048" fill="#58a6ff" xml:space="preserve">$ ce docdup . --check</text>
-<text x="18" y="1067" fill="#c9d1d9" xml:space="preserve">dups: 0 duplicate pair(s) over 2 live segment(s) — 0 judged, 0 by Jaccard | exempt_allow 0,</text>
-<text x="18" y="1086" fill="#c9d1d9" xml:space="preserve">    exempt_license 0, hot_bands 0, hot_shingles 0, lsh_pairs 0, over_cap_segments 0, requests 0,</text>
-<text x="18" y="1105" fill="#c9d1d9" xml:space="preserve">    seed_pairs 0, sent 0</text>
-<text x="18" y="1124" fill="#58a6ff" xml:space="preserve">$ ce deadcode . --check</text>
-<text x="18" y="1143" fill="#c9d1d9" xml:space="preserve">unreferenced (born): docs/DISCOUNTS.md  unref_public  (no kept in-edge and no entry flag) [vouched]</text>
-<text x="18" y="1162" fill="#c9d1d9" xml:space="preserve">unreferenced (orphaned): invoicer/report.py  unref_public  (no kept in-edge and no entry flag) [vouched]</text>
-<text x="18" y="1181" fill="#c9d1d9" xml:space="preserve">deadcode: 11 nodes, 16 kept edges, 2 unreferenced (2 root(s); by state 0 standing, 1 orphaned, 1 born),</text>
-<text x="18" y="1200" fill="#c9d1d9" xml:space="preserve">    0 aggregate reports, 0 unresolved sites (verdicts assume none lands in-corpus)</text>
-<text x="18" y="1219" fill="#c9d1d9" xml:space="preserve">deadcode check: 2 unreferenced file(s) listed, not blocked — a project blocks new ones with ce.toml</text>
-<text x="18" y="1238" fill="#c9d1d9" xml:space="preserve">    [deadcode] block = ["orphaned", "born"] and a ce-baseline.json from ce baseline</text>
-<text x="18" y="1257" fill="#58a6ff" xml:space="preserve">$ ce erase . --check</text>
-<text x="18" y="1276" fill="#c9d1d9" xml:space="preserve">erase plan: 0 eraseable, 2 advisory (dry-run; --apply to act)</text>
+<text x="18" y="649" fill="#ff7b72" xml:space="preserve">    invoicer/report.py:28-31 &lt;-&gt; invoicer/report.py:52-55 (55 tokens) — deduplicate before stopping. ce</text>
+<text x="18" y="668" fill="#ff7b72" xml:space="preserve">    audit: 7 write(s) probed since the last stop, 2 refused; at this stop 2 duplicate block(s), 0</text>
+<text x="18" y="687" fill="#ff7b72" xml:space="preserve">    tombstone site(s), 0 cancel site(s) (see .ce/observe.ndjson)</text>
+<text x="18" y="706" fill="#d2a8ff" xml:space="preserve">agent&gt; The Stop audit named two duplicate blocks — reuse the rows and footer already there.</text>
+<text x="18" y="725" fill="#58a6ff" xml:space="preserve">$ Write invoicer/report.py</text>
+<text x="18" y="744" fill="#3fb950" xml:space="preserve">✓ landed (the guard had nothing to say)</text>
+<text x="18" y="763" fill="#58a6ff" xml:space="preserve">$ Stop hook → ce audit --hook</text>
+<text x="18" y="782" fill="#3fb950" xml:space="preserve">✓ the turn may end</text>
+<text x="18" y="801" fill="#58a6ff" xml:space="preserve">$ ce erase . --apply</text>
+<text x="18" y="820" fill="#c9d1d9" xml:space="preserve">erase applied: 1 row(s); audit trail in .ce/erase-log.ndjson</text>
+<text x="18" y="839" fill="#8b949e" xml:space="preserve">the tree, measured (the CI face):</text>
+<text x="18" y="858" fill="#58a6ff" xml:space="preserve">$ ce check .</text>
+<text x="18" y="877" fill="#ff7b72" xml:space="preserve">check score 1000/1000 | findings on 0.0 of 316 lines | per 1000 lines: size 0 complexity 0 clone 0</text>
+<text x="18" y="896" fill="#ff7b72" xml:space="preserve">    docdup 0 unreferenced 174 (off) churn 0 cycle 0 | 0 candidates</text>
+<text x="18" y="915" fill="#ff7b72" xml:space="preserve">ratchet: 0 added, 0 removed, 1 over, 1 tolerance drawn -&gt; FAIL (failed: ratchet_over)</text>
+<text x="18" y="934" fill="#58a6ff" xml:space="preserve">$ ce dedup . --check</text>
+<text x="18" y="953" fill="#c9d1d9" xml:space="preserve">indexed 8 files (0 refreshed, 0 removed) — 0 clone blocks in 0 groups (min 50 tokens, distinct &gt;= 7), 0</text>
+<text x="18" y="972" fill="#c9d1d9" xml:space="preserve">    low-diversity suppressed, 0 hot chained, 0 stale skipped</text>
+<text x="18" y="991" fill="#58a6ff" xml:space="preserve">$ ce clone .</text>
+<text x="18" y="1010" fill="#c9d1d9" xml:space="preserve">clones: 0 near-miss clone pair(s) over 25 unit(s) — 0 judged, 1 replayed from the verdict cache, 0</text>
+<text x="18" y="1029" fill="#c9d1d9" xml:space="preserve">    provably below threshold | forest_units 0, over_cap_units 0, pairs_dropped_forest 0,</text>
+<text x="18" y="1048" fill="#c9d1d9" xml:space="preserve">    pairs_dropped_over_cap 0, requests 0, s5_already 0, s5_new 1, s5_pruned_label 38, s5_windowed 39,</text>
+<text x="18" y="1067" fill="#c9d1d9" xml:space="preserve">    sent 1, survivors 0</text>
+<text x="18" y="1086" fill="#58a6ff" xml:space="preserve">$ ce docdup . --check</text>
+<text x="18" y="1105" fill="#c9d1d9" xml:space="preserve">dups: 0 duplicate pair(s) over 2 live segment(s) — 0 judged, 0 by Jaccard | exempt_allow 0,</text>
+<text x="18" y="1124" fill="#c9d1d9" xml:space="preserve">    exempt_license 0, hot_bands 0, hot_shingles 0, lsh_pairs 0, over_cap_segments 0, requests 0,</text>
+<text x="18" y="1143" fill="#c9d1d9" xml:space="preserve">    seed_pairs 0, sent 0</text>
+<text x="18" y="1162" fill="#58a6ff" xml:space="preserve">$ ce deadcode . --check</text>
+<text x="18" y="1181" fill="#c9d1d9" xml:space="preserve">unreferenced (born): docs/DISCOUNTS.md  unref_public  (no kept in-edge and no entry flag) [vouched]</text>
+<text x="18" y="1200" fill="#c9d1d9" xml:space="preserve">unreferenced (orphaned): invoicer/report.py  unref_public  (no kept in-edge and no entry flag) [vouched]</text>
+<text x="18" y="1219" fill="#c9d1d9" xml:space="preserve">deadcode: 11 nodes, 16 kept edges, 2 unreferenced (2 root(s); by state 0 standing, 1 orphaned, 1 born),</text>
+<text x="18" y="1238" fill="#c9d1d9" xml:space="preserve">    0 aggregate reports, 0 unresolved sites (verdicts assume none lands in-corpus)</text>
+<text x="18" y="1257" fill="#c9d1d9" xml:space="preserve">deadcode check: 2 unreferenced file(s) listed, not blocked — a project blocks new ones with ce.toml</text>
+<text x="18" y="1276" fill="#c9d1d9" xml:space="preserve">    [deadcode] block = ["orphaned", "born"] and a ce-baseline.json from ce baseline</text>
+<text x="18" y="1295" fill="#58a6ff" xml:space="preserve">$ ce erase . --check</text>
+<text x="18" y="1314" fill="#c9d1d9" xml:space="preserve">erase plan: 0 eraseable, 2 advisory (dry-run; --apply to act)</text>
 </svg>

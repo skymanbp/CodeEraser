@@ -167,6 +167,16 @@ leaked! {
     /// The walk's config basenames whose text a resolve/1 request
     /// carries (9.0.0): the core's rule, read here.
     Resolve { configs: Names }
+    /// The tombstone class's factory row (plan v2.36 step 7,
+    /// CE.Cancel.Factory): its tier and budget when nothing is
+    /// declared, and the tier an instruction-only site speaks at most.
+    TombstoneFactory { tier: Text, budget: u32, instructed_cap: Text }
+    /// The cancel class's factory rows: the class budget, and every
+    /// judged kind in code order as `[name, tier]` - the only copy of
+    /// the kinds' names this side reads (`off` = not measured).
+    CancelFactory { budget: u32, kinds: &'static [(Text, Text)] }
+    /// The residue classes' factory values.
+    Factory { tombstone: TombstoneFactory, cancel: CancelFactory }
     /// Every table, as the core answers them less the envelope.
     Tables {
         languages: Languages,
@@ -178,6 +188,7 @@ leaked! {
         calls: Calls, fourclass: Fourclass, ladder: Ladder, walk: Walk, outputs: Rows,
         docdup: Docdup, keys: Keys, flags: Flags, tombstone: Tombstone, compdb: Compdb,
         protocol: Protocol, document: DocCatalogue, store: Store, resolve: Resolve, limits: Limits,
+        factory: Factory,
     }
 }
 

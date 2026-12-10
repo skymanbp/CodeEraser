@@ -6,14 +6,17 @@
 //! and one request for the before sides of those pairs, judged over the
 //! audit's core link (cancel/1), and the `cancel` object the audit's
 //! feed line carries.
-//! OFF unless `[cancel] tier` is declared: then the leg returns before it
-//! reads a text. The decision reads two bits — the class's tier and the
-//! core's `over` — and blocks only when both say so over a whole
-//! measurement; no core = a degraded object, never a block.
+//! Each kind judges at its own tier (plan v2.36 step 7, leg::Armed); a
+//! kind that is off is not measured, and with every kind off the leg
+//! returns before it reads a text. The decision reads the core's tier
+//! groups: it blocks when the deny kinds' sites exceed the budget
+//! (`overDeny`) over a whole measurement, and the Stop face speaks the
+//! warn group's (`overWarn`, CE.Audit.Document); no core = a degraded
+//! object, never a block.
 
 use super::flow::{Afters, per_file};
 use crate::cancel::flowed;
-use crate::cancel::leg::{self, Findings, Flow, Pair, Place};
+use crate::cancel::leg::{self, Armed, Findings, Flow, Pair, Place};
 use crate::cancel::wire::{self, Judged};
 use crate::config::Config;
 use crate::corelink::Link;
@@ -25,9 +28,8 @@ pub(super) struct Leg {
     /// The feed object (cancel::leg::Findings::feed_json).
     pub feed: serde_json::Value,
     pub judged: Result<Judged, String>,
-    /// The class's declared tier.
-    pub tier: &'static str,
-    pub budget: Option<u32>,
+    /// Each kind's tier and the class budget.
+    pub armed: Armed,
     /// The first judged sites.
     pub shown: Vec<Place>,
     /// Pairs the batch could not read, pairs whose diff was bounded:
@@ -37,18 +39,18 @@ pub(super) struct Leg {
 }
 
 impl Leg {
-    /// The deny tier AND the core's condition AND a whole measurement.
+    /// The deny group's condition AND a whole measurement.
     pub fn blocks(&self) -> bool {
-        self.unread + self.bounded == 0
-            && self.tier == "deny"
-            && self.judged.as_ref().is_ok_and(|j| j.over)
+        self.unread + self.bounded == 0 && self.judged.as_ref().is_ok_and(|j| j.over_deny)
     }
 
     /// The leg's row in the audit document (CE.Audit.Document): [state
     /// (1 judged, 2 degraded), sites, each kind's sites in kind order,
-    /// budget, tier, over, unread, bounded].
+    /// budget, tier (the strongest kind's), over, unread, bounded].
     pub fn row(&self) -> [usize; 12] {
-        let tier = crate::config::TIERS.iter().position(|t| *t == self.tier);
+        let tier = crate::config::TIERS
+            .iter()
+            .position(|t| *t == self.armed.mode());
         let j = self.judged.as_ref().ok();
         let kinds = j.map_or([0; 5], |j| j.by_kind().map(|(_, n)| n));
         let mut row = [0; 12];
@@ -56,12 +58,27 @@ impl Leg {
         row[1] = j.map_or(0, |j| j.sites.len());
         row[2..7].copy_from_slice(&kinds);
         row[7..].copy_from_slice(&[
-            self.budget.map_or(0, |b| b as usize),
+            self.armed.budget as usize,
             tier.unwrap_or(0),
             j.map_or(0, |j| usize::from(j.over)),
             self.unread,
             self.bounded,
         ]);
+        row
+    }
+
+    /// The document's `cancel_tiers` row (plan v2.36 step 7): each kind's
+    /// tier code (4 = off), then the core's overWarn and overDeny.
+    pub fn tiers_row(&self) -> Vec<usize> {
+        let j = self.judged.as_ref().ok();
+        let mut row = self.armed.codes();
+        row.extend(
+            [
+                j.is_some_and(|j| j.over_warn),
+                j.is_some_and(|j| j.over_deny),
+            ]
+            .map(usize::from),
+        );
         row
     }
 }
@@ -75,7 +92,7 @@ pub(super) fn leg(
     cfg: Option<&Config>,
     (mut link, afters): (Option<&mut Link>, Afters),
 ) -> Option<Leg> {
-    let (tier, budget) = leg::armed(cfg)?;
+    let armed = leg::armed(cfg)?;
     let (loaded, unread) = match (changed, texts) {
         (false, _) => (&[][..], 0),
         (true, Some((loaded, unread))) => (loaded.as_slice(), *unread),
@@ -90,10 +107,11 @@ pub(super) fn leg(
             after: &l.after,
         })
         .collect();
-    let flows = flows(loaded, afters, link.as_deref_mut());
-    let f = leg::measure(&pairs, flows);
-    let judged = judge(&f, budget, link);
+    let flows = flows(loaded, afters, link.as_deref_mut(), armed.on().flowed());
+    let f = leg::measure(&pairs, flows, armed.on());
+    let judged = judge(&f, &armed, link);
     let mut feed = f.feed_json(&judged);
+    feed["tiers"] = armed.tiers_json();
     if unread > 0 {
         feed["unread_pairs"] = serde_json::json!(unread);
     }
@@ -104,8 +122,7 @@ pub(super) fn leg(
     Some(Leg {
         feed,
         judged,
-        tier,
-        budget,
+        armed,
         shown,
         unread,
         bounded: f.measured.degraded,
@@ -116,8 +133,12 @@ pub(super) fn leg(
 /// pairs it judged, their before sides asked together in one request
 /// (the before side's reason first, as crate::cancel::measure_with
 /// reads it). The pairs and the after sides are walked together: a
-/// pair with no after side, or an after side with no pair, reads none.
-fn flows(loaded: &[Loaded], afters: Afters, link: Option<&mut Link>) -> Vec<Flow> {
+/// pair with no after side, or an after side with no pair, reads none;
+/// with kinds 1 and 2 off (`flowed` false) no before side is asked.
+fn flows(loaded: &[Loaded], afters: Afters, link: Option<&mut Link>, flowed: bool) -> Vec<Flow> {
+    if !flowed {
+        return Vec::new();
+    }
     let pairs: Vec<_> = loaded.iter().zip(afters).collect();
     let asked = pairs.iter().filter(|(_, a)| a.is_some());
     let befores: Vec<Lowered> = asked.map(|(l, _)| lowered(l)).collect();
@@ -150,10 +171,10 @@ fn lowered(l: &Loaded) -> Lowered {
     })
 }
 
-fn judge(f: &Findings, budget: Option<u32>, link: Option<&mut Link>) -> Result<Judged, String> {
+fn judge(f: &Findings, armed: &Armed, link: Option<&mut Link>) -> Result<Judged, String> {
     match (f.measured.rows.is_empty(), link) {
         (true, _) => Ok(Judged::default()),
-        (false, Some(l)) => wire::judge(l, &f.measured, budget),
+        (false, Some(l)) => wire::judge(l, &f.measured, armed),
         (false, None) => Err("core unavailable".into()),
     }
 }
